@@ -1,0 +1,180 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminCommerceController;
+use App\Http\Controllers\Admin\AdminContentController;
+use App\Http\Controllers\Admin\AdminCourseController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminLandingBuilderController;
+use App\Http\Controllers\Admin\AdminMediaController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\FreeSessionController;
+use App\Http\Controllers\LearningController;
+use App\Http\Controllers\PublicController;
+use App\Http\Controllers\StudentController;
+use Illuminate\Support\Facades\Route;
+
+// Public Website
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/about', [PublicController::class, 'about'])->name('about');
+Route::get('/courses', [PublicController::class, 'courses'])->name('courses.index');
+Route::get('/courses/{course:slug}', [PublicController::class, 'courseShow'])->name('courses.show');
+Route::get('/blog', [PublicController::class, 'blog'])->name('blog.index');
+Route::get('/blog/{post:slug}', [PublicController::class, 'blogShow'])->name('blog.show');
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'submitEnquiry'])->name('contact.submit');
+Route::get('/certificates/verify', [PublicController::class, 'verifyCertificate'])->name('certificates.verify');
+Route::get('/pages/{page:slug}', [PublicController::class, 'page'])->name('pages.show');
+
+// Dedicated Free Session Booking Landing Page
+Route::get('/free-session', [FreeSessionController::class, 'show'])->name('free-session.show');
+Route::post('/free-session', [FreeSessionController::class, 'book'])->name('free-session.book');
+Route::get('/free-session/confirmed', [FreeSessionController::class, 'confirmation'])->name('free-session.confirmation');
+
+// Cart (Guest + Authenticated)
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{course}', [CartController::class, 'add'])->name('cart.add');
+Route::delete('/cart/remove/{cart}', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+
+// Authentication
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// New Device Email OTP Verification
+Route::get('/device/verify', [AuthController::class, 'showDeviceVerify'])->name('device.verify.show');
+Route::post('/device/verify', [AuthController::class, 'verifyDeviceOtp'])->name('device.verify.submit');
+Route::post('/device/verify/resend', [AuthController::class, 'resendDeviceOtp'])->name('device.verify.resend');
+Route::delete('/device/verify/{registeredDevice}', [AuthController::class, 'removeDeviceDuringVerify'])->name('device.verify.remove');
+Route::post('/device/verify/assist', [AuthController::class, 'requestDeviceAssistance'])->name('device.verify.assist');
+
+// Checkout & Server-Verified Payments
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
+    Route::get('/payment/gateway/{payment}', [CheckoutController::class, 'gateway'])->name('payment.gateway');
+    Route::post('/payment/callback', [CheckoutController::class, 'callback'])->name('payment.callback');
+});
+
+// Student Portal & Protected Learning
+Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
+    Route::get('/dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
+    Route::get('/courses', [StudentController::class, 'courses'])->name('courses');
+    Route::get('/orders', [StudentController::class, 'orders'])->name('orders');
+    Route::get('/orders/{order}/invoice', [StudentController::class, 'invoice'])->name('invoice');
+    Route::get('/profile', [StudentController::class, 'profile'])->name('profile');
+    Route::put('/profile', [StudentController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/verify-contact', [StudentController::class, 'verifyContact'])->name('profile.verify');
+    Route::get('/sessions', [StudentController::class, 'sessions'])->name('sessions');
+    Route::delete('/sessions/{deviceSession}', [StudentController::class, 'revokeSession'])->name('sessions.revoke');
+    Route::delete('/devices/{registeredDevice}', [StudentController::class, 'removeRegisteredDevice'])->name('devices.remove');
+    Route::post('/playback/{activePlaybackSession}/end', [StudentController::class, 'endPlaybackSession'])->name('playback.end');
+    Route::get('/notifications', [StudentController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/read', [StudentController::class, 'markNotificationsRead'])->name('notifications.read');
+    Route::get('/tickets', [StudentController::class, 'tickets'])->name('tickets');
+    Route::post('/tickets', [StudentController::class, 'storeTicket'])->name('tickets.store');
+});
+
+// Protected Video Player, Tokenized Streaming & Private Resources
+Route::middleware('auth')->prefix('learn')->name('learn.')->group(function () {
+    Route::get('/{course:slug}/{lesson:slug?}', [LearningController::class, 'player'])->name('player');
+    Route::post('/lesson/{lesson}/progress', [LearningController::class, 'saveProgress'])->name('progress');
+    Route::post('/session/{playbackSession}/heartbeat', [LearningController::class, 'heartbeat'])->name('session.heartbeat');
+    Route::post('/session/{playbackSession}/end', [LearningController::class, 'endPlaybackSession'])->name('session.end');
+    Route::get('/resource/{resource}/download', [LearningController::class, 'downloadResource'])->name('resource.download');
+});
+Route::get('/stream/lesson/{lesson}', [LearningController::class, 'stream'])->name('learn.stream');
+
+// Admin Panel (Role & Permission Restricted)
+Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('staff:courses.manage')->group(function () {
+        Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/create', [AdminCourseController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [AdminCourseController::class, 'store'])->name('courses.store');
+        Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
+        Route::put('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
+        Route::post('/courses/{course}/variants', [AdminCourseController::class, 'storeVariant'])->name('courses.variants.store');
+        Route::post('/courses/{course}/variants/generate', [AdminCourseController::class, 'generateVariants'])->name('courses.variants.generate');
+        Route::put('/courses/{course}/variants/{variant}', [AdminCourseController::class, 'updateVariant'])->name('courses.variants.update');
+        Route::delete('/courses/{course}/variants/{variant}', [AdminCourseController::class, 'destroyVariant'])->name('courses.variants.destroy');
+        Route::post('/courses/{course}/modules', [AdminCourseController::class, 'storeModule'])->name('courses.modules.store');
+        Route::post('/courses/{course}/modules/reorder', [AdminCourseController::class, 'reorderModules'])->name('courses.modules.reorder');
+        Route::put('/courses/{course}/modules/{module}', [AdminCourseController::class, 'updateModule'])->name('courses.modules.update');
+        Route::delete('/courses/{course}/modules/{module}', [AdminCourseController::class, 'destroyModule'])->name('courses.modules.destroy');
+        Route::post('/courses/{course}/modules/{module}/lessons', [AdminCourseController::class, 'storeLesson'])->name('courses.lessons.store');
+        Route::post('/courses/{course}/modules/{module}/lessons/reorder', [AdminCourseController::class, 'reorderLessons'])->name('courses.lessons.reorder');
+        Route::put('/courses/{course}/lessons/{lesson}', [AdminCourseController::class, 'updateLesson'])->name('courses.lessons.update');
+        Route::delete('/courses/{course}/lessons/{lesson}', [AdminCourseController::class, 'destroyLesson'])->name('courses.lessons.destroy');
+        Route::post('/lessons/{lesson}/resources', [AdminCourseController::class, 'storeResource'])->name('lessons.resources.store');
+        Route::put('/lessons/{lesson}/resources/{resource}', [AdminCourseController::class, 'updateResource'])->name('lessons.resources.update');
+        Route::delete('/lessons/{lesson}/resources/{resource}', [AdminCourseController::class, 'destroyResource'])->name('lessons.resources.destroy');
+
+        Route::get('/media', [AdminMediaController::class, 'index'])->name('media.index');
+        Route::post('/media', [AdminMediaController::class, 'store'])->name('media.store');
+        Route::delete('/media/{media}', [AdminMediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    Route::middleware('staff:batches.manage')->group(function () {
+        Route::post('/courses/{course}/batches', [AdminCourseController::class, 'storeBatch'])->name('courses.batches.store');
+        Route::post('/batches/{batch}/attendance', [AdminCourseController::class, 'markAttendance'])->name('batches.attendance');
+    });
+
+    Route::middleware('staff:orders.manage')->group(function () {
+        Route::get('/orders', [AdminCommerceController::class, 'orders'])->name('orders.index');
+        Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])->name('payments.verify');
+        Route::post('/payments/{payment}/refund', [AdminCommerceController::class, 'refundPayment'])->name('payments.refund');
+    });
+
+    Route::middleware('staff:students.manage')->group(function () {
+        Route::get('/students', [AdminCommerceController::class, 'students'])->name('students.index');
+        Route::post('/students/{user}/toggle-status', [AdminCommerceController::class, 'toggleStudentStatus'])->name('students.toggle');
+        Route::post('/devices/{registeredDevice}/revoke', [AdminCommerceController::class, 'revokeDevice'])->name('devices.revoke');
+        Route::put('/enrollments/{enrollment}', [AdminCommerceController::class, 'updateEnrollment'])->name('enrollments.update');
+    });
+
+    Route::middleware('staff:support.manage')->group(function () {
+        Route::get('/tickets', [AdminCommerceController::class, 'tickets'])->name('tickets.index');
+        Route::post('/tickets/{ticket}/reply', [AdminCommerceController::class, 'replyTicket'])->name('tickets.reply');
+    });
+
+    Route::middleware('staff:content.manage')->group(function () {
+        Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
+        Route::post('/content/posts', [AdminContentController::class, 'storePost'])->name('content.posts.store');
+        Route::post('/content/testimonials', [AdminContentController::class, 'storeTestimonial'])->name('content.testimonials.store');
+        Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');
+        Route::post('/content/settings', [AdminContentController::class, 'updateSettings'])->name('content.settings.update');
+        Route::put('/content/enquiries/{enquiry}', [AdminContentController::class, 'updateEnquiry'])->name('content.enquiries.update');
+
+        Route::get('/landing-builder', [AdminLandingBuilderController::class, 'index'])->name('landing-builder');
+        Route::post('/landing-builder', [AdminLandingBuilderController::class, 'save'])->name('landing-builder.save');
+        Route::post('/landing-builder/reset', [AdminLandingBuilderController::class, 'reset'])->name('landing-builder.reset');
+    });
+
+    Route::middleware('staff:roles.manage')->group(function () {
+        Route::get('/roles', [AdminCommerceController::class, 'staffRoles'])->name('roles.index');
+        Route::post('/roles/assign/{user}', [AdminCommerceController::class, 'assignRole'])->name('roles.assign');
+    });
+
+    Route::middleware('staff:reports.view')->group(function () {
+        Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
+        Route::get('/reports/export-sales', [AdminDashboardController::class, 'exportSalesCsv'])->name('reports.export');
+    });
+
+    Route::middleware('staff:logs.view')->group(function () {
+        Route::get('/logs', [AdminDashboardController::class, 'logs'])->name('logs');
+    });
+});

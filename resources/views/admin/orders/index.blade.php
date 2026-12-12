@@ -1,0 +1,73 @@
+@extends('layouts.admin')
+
+@section('title', 'Orders & Payments')
+@section('heading', 'Order & Payment Verification')
+
+@section('content')
+@php $currency = \App\Models\Setting::getValue('currency_symbol', '৳'); @endphp
+
+<div class="bg-white rounded-xl border border-stone-200 overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-stone-500">
+            <tr>
+                <th class="px-4 py-3">Order</th>
+                <th class="px-4 py-3">Student</th>
+                <th class="px-4 py-3">Total</th>
+                <th class="px-4 py-3">Method &amp; Sender Details</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+            @foreach($orders as $order)
+                @php
+                    $payment = $order->payments->first();
+                    $payload = $payment?->gateway_payload ?? [];
+                    $sender = $payload['sender_number'] ?? null;
+                    $trx = $payload['submitted_trx_id'] ?? $payment?->transaction_reference;
+                @endphp
+                <tr>
+                    <td class="px-4 py-3 font-mono text-xs font-bold">{{ $order->order_number }}</td>
+                    <td class="px-4 py-3 text-xs">{{ $order->student_name }}<br><span class="text-stone-400">{{ $order->student_email }}</span></td>
+                    <td class="px-4 py-3 font-semibold">{{ $currency }}{{ number_format($order->total_amount) }}</td>
+                    <td class="px-4 py-3 text-xs">
+                        <span class="inline-block px-2 py-0.5 rounded bg-stone-950 text-amber-400 font-semibold uppercase text-[10px]">{{ $order->payment_method }}</span>
+                        @if($trx)
+                            <div class="font-mono font-semibold text-stone-800 mt-1">TrxID: {{ $trx }}</div>
+                        @endif
+                        @if($sender)
+                            <div class="text-stone-500">From: {{ $sender }}</div>
+                        @endif
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $order->status === 'paid' ? 'bg-emerald-100 text-emerald-800' : ($order->status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">
+                            {{ ucfirst($order->status) }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        @if($payment && $payment->status === 'pending')
+                            <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
+                                @csrf <input type="hidden" name="status" value="paid">
+                                <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600">Verify &amp; Unlock</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
+                                @csrf <input type="hidden" name="status" value="failed">
+                                <button class="px-2.5 py-1 rounded bg-stone-200 text-stone-700 text-xs font-semibold hover:bg-stone-300">Reject</button>
+                            </form>
+                        @endif
+                        @if($payment && $payment->status === 'paid')
+                            <form method="POST" action="{{ route('admin.payments.refund', $payment) }}" class="inline">
+                                @csrf
+                                <input type="hidden" name="amount" value="{{ $payment->amount }}">
+                                <input type="hidden" name="reason" value="Admin refund">
+                                <button class="px-2.5 py-1 rounded bg-rose-700 text-white text-xs font-semibold">Refund &amp; Revoke</button>
+                            </form>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+<div class="mt-4">{{ $orders->links() }}</div>
+@endsection

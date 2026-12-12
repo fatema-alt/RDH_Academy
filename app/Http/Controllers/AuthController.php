@@ -1,0 +1,304 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\DeviceSession;
+use App\Models\RegisteredDevice;
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\SupportTicket;
+use App\Models\User;
+use App\Services\DeviceSecurityService;
+use App\Services\SessionSecurityService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class AuthController extends Controller
+{
+    public function showLogin(): View
+    {
+        return view('auth.login');
+    }
+
+    public function login(Request $request, SessionSecurityService $sessionSecurity, DeviceSecurityService $deviceSecurity): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $loginInput = trim($credentials['email']);
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        if (!Auth::attempt([$field => $loginInput, 'password' => $credentials['password']], $request->boolean('remember'))) {
+            AuditLog::record('auth.login_failed', null, ['login' => $loginInput], null, $request);
+            return back()->withErrors(['email' => 'Invalid email/mobile number or password.'])->onlyInput('email');
+        }
+
+        $user = Auth::user();
+        if ($user->status !== 'active') {
+            Auth::logout();
+            return back()->withErrors(['email' => 'Your account is suspended. Contact support.']);
+        }
+
+        $rawDeviceToken = $deviceSecurity->getOrCreateRawDeviceToken($request);
+
+        // New Device Email OTP Verification (never triggered by IP change alone)
+        if ($deviceSecurity->isNewDeviceVerificationRequired($user, $request)) {
+            [$ok, $err, $otp] = $deviceSecurity->issueDeviceOtp($user, $rawDeviceToken, $request);
+            Auth::logout();
+            if (!$ok) {
+                return back()->withErrors(['email' => $err]);
+            }
+
+            $request->session()->put('pending_device_user_id', $user->id);
+            $request->session()->put('pending_device_remember', $request->boolean('remember'));
+            $request->session()->put('pending_device_token', $rawDeviceToken);
+
+            return redirect()->route('device.verify.show')
+                ->with('status', "A 6-digit verification code has been sent to {$user->maskedEmail()}.")
+                ->with('demo_device_otp', $otp);
+        }
+
+        // Register device if unverified-email student/staff within limit, or update existing device
+        $existingDevice = $deviceSecurity->findRegisteredDevice($user, $request);
+        if (!$existingDevice && $user->registeredDevices()->where('is_active', true)->whereNull('revoked_at')->count() < $deviceSecurity->maxDevices()) {
+            $existingDevice = $deviceSecurity->registerDevice($user, $request, $rawDeviceToken);
+        } elseif ($existingDevice) {
+            $deviceSecurity->monitorIpChange($user, $request, $existingDevice, 'login_ip_changed');
+        }
+
+        $request->session()->regenerate();
+        $sessionSecurity->registerLoginSession($user, $request);
+
+        if ($user->isStaff()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        return redirect()->intended(route('student.dashboard'));
+    }
+
+    public function showDeviceVerify(Request $request, DeviceSecurityService $deviceSecurity): View|RedirectResponse
+    {
+        $userId = $request->session()->get('pending_device_user_id');
+        if (!$userId) {
+            return redirect()->route('login');
+        }
+
+        $user = User::findOrFail($userId);
+        $devices = $user->registeredDevices()->where('is_active', true)->whereNull('revoked_at')->get();
+        $limitReached = $devices->count() >= $deviceSecurity->maxDevices();
+        $removalAllowed = Setting::getValue('student_device_removal_allowed', '1') === '1';
+
+        return view('auth.device-verify', compact('user', 'devices', 'limitReached', 'removalAllowed'));
+    }
+
+    public function verifyDeviceOtp(Request $request, DeviceSecurityService $deviceSecurity, SessionSecurityService $sessionSecurity): RedirectResponse
+    {
+        $userId = $request->session()->get('pending_device_user_id');
+        $rawToken = $request->session()->get('pending_device_token');
+        if (!$userId || !$rawToken) {
+            return redirect()->route('login');
+        }
+
+        $data = $request->validate(['otp' => ['required', 'string', 'size:6']]);
+        $user = User::findOrFail($userId);
+
+        $result = $deviceSecurity->verifyDeviceOtp($user, $rawToken, $data['otp'], $request);
+        if (!$result['ok']) {
+            return back()->withErrors(['otp' => $result['error']]);
+        }
+
+        if (!empty($result['limit_reached'])) {
+            $request->session()->put('pending_device_otp_verified', true);
+            return back()->withErrors([
+                'otp' => 'Maximum registered device limit reached. Remove an existing device below or request admin assistance.',
+            ]);
+        }
+
+        return $this->completeDeviceLogin($request, $user, $sessionSecurity);
+    }
+
+    public function removeDeviceDuringVerify(Request $request, RegisteredDevice $registeredDevice, DeviceSecurityService $deviceSecurity, SessionSecurityService $sessionSecurity): RedirectResponse
+    {
+        $userId = $request->session()->get('pending_device_user_id');
+        $rawToken = $request->session()->get('pending_device_token');
+        if (!$userId || !$rawToken || !$request->session()->get('pending_device_otp_verified')) {
+            return redirect()->route('login');
+        }
+
+        if (Setting::getValue('student_device_removal_allowed', '1') !== '1') {
+            return back()->withErrors(['otp' => 'Device removal is disabled by admin policy. Please request admin assistance.']);
+        }
+
+        $user = User::findOrFail($userId);
+        abort_unless($registeredDevice->user_id === $user->id, 403);
+
+        $deviceSecurity->removeDevice($user, $registeredDevice->id, $user, $request);
+        $deviceSecurity->registerDevice($user, $request, $rawToken);
+
+        return $this->completeDeviceLogin($request, $user, $sessionSecurity);
+    }
+
+    public function requestDeviceAssistance(Request $request): RedirectResponse
+    {
+        $userId = $request->session()->get('pending_device_user_id');
+        if (!$userId) {
+            return redirect()->route('login');
+        }
+
+        SupportTicket::create([
+            'ticket_number' => 'TKT-' . strtoupper(Str::random(7)),
+            'user_id' => $userId,
+            'subject' => 'Device Limit Reached — Assistance Requested',
+            'category' => 'course_access',
+            'message' => 'Student requested admin assistance to reset or manage registered devices.',
+            'status' => 'open',
+        ]);
+
+        return back()->with('status', 'Admin assistance ticket submitted. Our support team will help you shortly.');
+    }
+
+    public function resendDeviceOtp(Request $request, DeviceSecurityService $deviceSecurity): RedirectResponse
+    {
+        $userId = $request->session()->get('pending_device_user_id');
+        $rawToken = $request->session()->get('pending_device_token');
+        if (!$userId || !$rawToken) {
+            return redirect()->route('login');
+        }
+
+        $user = User::findOrFail($userId);
+        [$ok, $err, $otp] = $deviceSecurity->issueDeviceOtp($user, $rawToken, $request);
+        if (!$ok) {
+            return back()->withErrors(['otp' => $err]);
+        }
+
+        return back()->with('status', "A new verification code was sent to {$user->maskedEmail()}.")
+            ->with('demo_device_otp', $otp);
+    }
+
+    protected function completeDeviceLogin(Request $request, User $user, SessionSecurityService $sessionSecurity): RedirectResponse
+    {
+        $remember = (bool) $request->session()->pull('pending_device_remember', false);
+        $request->session()->forget(['pending_device_user_id', 'pending_device_token', 'pending_device_otp_verified']);
+
+        Auth::login($user, $remember);
+        $request->session()->regenerate();
+        $sessionSecurity->registerLoginSession($user, $request);
+
+        return redirect()->intended(route('student.dashboard'))
+            ->with('status', 'New device verified and registered.');
+    }
+
+    public function showRegister(): View
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request, SessionSecurityService $sessionSecurity): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'],
+            'password' => Hash::make($data['password']),
+            'status' => 'active',
+            'max_concurrent_sessions' => 2,
+        ]);
+
+        $studentRole = Role::where('slug', 'student')->first();
+        if ($studentRole) {
+            $user->roles()->sync([$studentRole->id]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $sessionSecurity->registerLoginSession($user, $request);
+
+        return redirect()->route('student.dashboard')
+            ->with('status', 'Welcome to RDH Academy! Please verify your email or phone from your profile.');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if ($user) {
+            DeviceSession::where('user_id', $user->id)
+                ->where('session_id', $request->session()->getId())
+                ->update(['is_active' => false]);
+            AuditLog::record('auth.logout', $user, [], $user->id, $request);
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
+
+    public function showForgotPassword(): View
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email' => ['required', 'string']]);
+        $input = trim($data['email']);
+        $user = User::where('email', $input)->orWhere('phone', $input)->first();
+
+        if ($user) {
+            $token = Str::random(64);
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $user->email],
+                ['token' => Hash::make($token), 'created_at' => now()]
+            );
+
+            // Surface reset link in session flash for local/dev testing without SMTP
+            return back()->with('status', 'Password reset link generated.')
+                ->with('demo_reset_url', route('password.reset', ['token' => $token, 'email' => $user->email]));
+        }
+
+        return back()->with('status', 'If that account exists in our system, a reset link has been generated.');
+    }
+
+    public function showResetPassword(Request $request, string $token): View
+    {
+        return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $record = DB::table('password_reset_tokens')->where('email', $data['email'])->first();
+        if (!$record || !Hash::check($data['token'], $record->token)) {
+            return back()->withErrors(['email' => 'Invalid or expired password reset token.']);
+        }
+
+        $user = User::where('email', $data['email'])->firstOrFail();
+        $user->update(['password' => Hash::make($data['password'])]);
+        DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+
+        AuditLog::record('auth.password_reset', $user, [], $user->id, $request);
+
+        return redirect()->route('login')->with('status', 'Password updated. Please sign in.');
+    }
+}

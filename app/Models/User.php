@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'whatsapp',
+        'password',
+        'avatar',
+        'bio',
+        'status',
+        'max_concurrent_sessions',
+        'email_verified_at',
+        'phone_verified_at',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class);
+    }
+
+    public function hasRole(string|array $roles): bool
+    {
+        $roles = (array) $roles;
+        return $this->roles()->whereIn('slug', $roles)->exists();
+    }
+
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        return $this->roles()
+            ->whereHas('permissions', fn ($q) => $q->where('slug', $permissionSlug))
+            ->exists();
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->hasRole(['super-admin', 'course-manager', 'instructor', 'support-staff']);
+    }
+
+    public function deviceSessions(): HasMany
+    {
+        return $this->hasMany(DeviceSession::class);
+    }
+
+    public function registeredDevices(): HasMany
+    {
+        return $this->hasMany(RegisteredDevice::class);
+    }
+
+    public function activePlaybackSessions(): HasMany
+    {
+        return $this->hasMany(ActivePlaybackSession::class);
+    }
+
+    public function ipChangeLogs(): HasMany
+    {
+        return $this->hasMany(IpChangeLog::class);
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
+
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+    public function lessonProgress(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    public function maskedEmail(): string
+    {
+        $parts = explode('@', $this->email);
+        if (count($parts) !== 2) {
+            return '***';
+        }
+        $name = $parts[0];
+        $visible = substr($name, 0, min(2, strlen($name)));
+        return $visible . str_repeat('*', max(3, strlen($name) - 2)) . '@' . $parts[1];
+    }
+}
