@@ -163,11 +163,18 @@ class AdminBackupController extends Controller
             '',
         ];
 
-        $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'migrations' ORDER BY name")
+        $skip = ['migrations', 'access_tokens', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'sessions', 'password_reset_tokens'];
+        $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
             ->fetchAll(\PDO::FETCH_COLUMN);
 
         foreach ($tables as $name) {
+            if (in_array($name, $skip, true)) {
+                continue;
+            }
             $rows = $pdo->query("SELECT * FROM `{$name}`")->fetchAll(\PDO::FETCH_ASSOC);
+            if (empty($rows)) {
+                continue;
+            }
             $lines[] = "TRUNCATE TABLE `{$name}`;";
             foreach ($rows as $row) {
                 $cols = implode('`, `', array_keys($row));
