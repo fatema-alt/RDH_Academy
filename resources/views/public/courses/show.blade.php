@@ -70,12 +70,15 @@
                                     </div>
                                 </div>
                             @endforeach
+                            @php
+                                $variantPayload = $course->variants->map(fn ($v) => [
+                                    'id' => $v->id,
+                                    'attribute_values' => $v->attribute_values ?? [],
+                                    'price_label' => $currency . number_format($v->effectivePrice()),
+                                ])->values();
+                            @endphp
                             <script>
-                            const rdhVariants = @json($course->variants->map(fn($v) => [
-                                'id' => $v->id,
-                                'attribute_values' => $v->attribute_values ?? [],
-                                'price_label' => $currency . number_format($v->effectivePrice()),
-                            ])->values());
+                            const rdhVariants = @json($variantPayload);
                             const selectedAttrs = {};
                             document.querySelectorAll('[data-attr-group]').forEach(g => {
                                 const first = g.querySelector('.attr-pill');
