@@ -63,6 +63,10 @@ class AdminBackupController extends Controller
             }
             $filename = "rdh-backup-{$stamp}.sqlite";
             File::copy($source, $dir . DIRECTORY_SEPARATOR . $filename);
+        } elseif ($driver === 'sqlite' && $format === 'mysql') {
+            $filename = "rdh-mysql-data-{$stamp}.sql";
+            $sql = $this->generateMySqlDataDumpFromSqlite();
+            File::put($dir . DIRECTORY_SEPARATOR . $filename, $sql);
         } else {
             $filename = "rdh-backup-{$stamp}.sql";
             $sql = $this->generateSqlDump($driver);
@@ -142,6 +146,48 @@ class AdminBackupController extends Controller
             }
             $lines[] = 'SET FOREIGN_KEY_CHECKS=1;';
         }
+
+        return implode("\n", $lines) . "\n";
+    }
+
+    private function generateMySqlDataDumpFromSqlite(): string
+    {
+        $pdo = DB::connection()->getPdo();
+        $lines = [
+            '-- RDH Academy MySQL-Compatible Data Export (from SQLite)',
+            '-- Generated: ' . now()->toDateTimeString(),
+            '-- Import into an already-migrated MySQL/MariaDB database via phpMyAdmin',
+            '',
+            'SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";',
+            'SET FOREIGN_KEY_CHECKS=0;',
+            '',
+        ];
+
+        $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'migrations' ORDER BY name")
+            ->fetchAll(\PDO::FETCH_COLUMN);
+
+        foreach ($tables as $name) {
+            $rows = $pdo->query("SELECT * FROM `{$name}`")->fetchAll(\PDO::FETCH_ASSOC);
+            $lines[] = "TRUNCATE TABLE `{$name}`;";
+            foreach ($rows as $row) {
+                $cols = implode('`, `', array_keys($row));
+                $vals = implode(', ', array_map(function ($v) {
+                    if ($v === null) {
+                        return 'NULL';
+                    }
+                    $escaped = str_replace(
+                        ['\\', "\0", "\n", "\r", "'", '"', "\x1a"],
+                        ['\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'],
+                        (string) $v
+                    );
+                    return "'" . $escaped . "'";
+                }, array_values($row)));
+                $lines[] = "INSERT INTO `{$name}` (`{$cols}`) VALUES ({$vals});";
+            }
+            $lines[] = '';
+        }
+
+        $lines[] = 'SET FOREIGN_KEY_CHECKS=1;';
 
         return implode("\n", $lines) . "\n";
     }

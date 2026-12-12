@@ -43,6 +43,14 @@
                         Backup SQLite (.sqlite)
                     </button>
                 </form>
+                <form method="POST" action="{{ route('admin.backups.store') }}">
+                    @csrf
+                    <input type="hidden" name="format" value="mysql">
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+                        Export for MySQL / phpMyAdmin (.sql)
+                    </button>
+                </form>
             @endif
             <form method="POST" action="{{ route('admin.backups.store') }}">
                 @csrf
