@@ -15,8 +15,10 @@ use App\Models\Payment;
 use App\Models\PlaybackLog;
 use App\Models\SupportTicket;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -151,5 +153,27 @@ class AdminDashboardController extends Controller
         $ipChangeLogs = IpChangeLog::with(['user', 'device'])->latest()->paginate(20, ['*'], 'ip_page');
 
         return view('admin.logs', compact('auditLogs', 'playbackLogs', 'ipChangeLogs'));
+    }
+
+    public function account(): View
+    {
+        return view('admin.account', ['user' => auth()->user()]);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+        $user->update([
+            'password' => Hash::make($request->input('password')),
+        ]);
+
+        AuditLog::record('admin.password_updated', $user, ['email' => $user->email]);
+
+        return back()->with('status', 'Admin password updated successfully.');
     }
 }

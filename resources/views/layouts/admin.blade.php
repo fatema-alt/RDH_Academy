@@ -45,7 +45,9 @@
             @endif
             @if(auth()->user()->hasPermission('logs.view'))
                 <a href="{{ route('admin.logs') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.logs') ? 'bg-amber-500 text-stone-950 font-semibold' : 'hover:bg-stone-800' }}">Audit & Playback Logs</a>
+                <a href="{{ route('admin.backups.index') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.backups.*') ? 'bg-amber-500 text-stone-950 font-semibold' : 'hover:bg-stone-800' }}">Database Backups</a>
             @endif
+            <a href="{{ route('admin.account.edit') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.account.*') ? 'bg-amber-500 text-stone-950 font-semibold' : 'hover:bg-stone-800' }}">Account &amp; Password</a>
         </nav>
         <div class="p-4 border-t border-stone-800 text-xs space-y-2">
             <a href="{{ route('home') }}" class="block text-stone-400 hover:text-white">&larr; Public Website</a>
@@ -83,6 +85,10 @@
                 <a href="{{ route('admin.landing-builder') }}" class="block px-3 py-2 rounded-lg hover:bg-stone-800">Landing Page Builder</a>
                 <a href="{{ route('admin.content.index') }}" class="block px-3 py-2 rounded-lg hover:bg-stone-800">Content &amp; Settings</a>
             @endif
+            @if(auth()->user()->hasPermission('logs.view'))
+                <a href="{{ route('admin.backups.index') }}" class="block px-3 py-2 rounded-lg hover:bg-stone-800">Database Backups</a>
+            @endif
+            <a href="{{ route('admin.account.edit') }}" class="block px-3 py-2 rounded-lg hover:bg-stone-800">Account &amp; Password</a>
         </div>
 
         <main class="p-6 flex-1">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminBackupController;
 use App\Http\Controllers\Admin\AdminCommerceController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCourseController;
@@ -100,6 +101,8 @@ Route::get('/stream/lesson/{lesson}', [LearningController::class, 'stream'])->na
 // Admin Panel (Role & Permission Restricted)
 Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/account', [AdminDashboardController::class, 'account'])->name('account.edit');
+    Route::put('/account/password', [AdminDashboardController::class, 'updatePassword'])->name('account.password.update');
 
     Route::middleware('staff:courses.manage')->group(function () {
         Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
@@ -176,5 +179,9 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
 
     Route::middleware('staff:logs.view')->group(function () {
         Route::get('/logs', [AdminDashboardController::class, 'logs'])->name('logs');
+        Route::get('/backups', [AdminBackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [AdminBackupController::class, 'store'])->name('backups.store');
+        Route::get('/backups/{filename}/download', [AdminBackupController::class, 'download'])->name('backups.download');
+        Route::delete('/backups/{filename}', [AdminBackupController::class, 'destroy'])->name('backups.destroy');
     });
 });
