@@ -33,12 +33,6 @@
         <p class="text-xs text-center text-stone-600">
             New student? <a href="{{ route('register') }}" class="text-amber-700 font-semibold hover:underline">Create an account</a>
         </p>
-
-        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600 space-y-1">
-            <div class="font-semibold text-stone-800">Demo Accounts (password: <code>password</code>)</div>
-            <div>Admin: <code>admin@rdhacademy.com</code></div>
-            <div>Student: <code>student@rdhacademy.com</code></div>
-        </div>
     </div>
 </div>
 @endsection
