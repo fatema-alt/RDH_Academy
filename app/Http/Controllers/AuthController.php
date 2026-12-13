@@ -17,6 +17,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -315,12 +318,30 @@ class AuthController extends Controller
         $data = $request->validate(['email' => ['required', 'string']]);
         $input = trim($data['email']);
         $lowerInput = mb_strtolower($input);
-        $resetQuery = User::whereRaw('LOWER(email) = ?', [$lowerInput])
-            ->orWhere('phone', $input);
-        if (Schema::hasColumn('users', 'username')) {
-            $resetQuery->orWhereRaw('LOWER(username) = ?', [$lowerInput]);
+
+        $rateKey = 'password-reset:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            return back()->withErrors(['email' => "Too many reset requests. Please try again in {$seconds} seconds."]);
         }
-        $user = $resetQuery->first();
+        RateLimiter::hit($rateKey, 600);
+
+        $cleanPhone = preg_replace('/[^0-9+]/', '', $input);
+        $hasUsername = Schema::hasColumn('users', 'username');
+
+        $user = User::query()
+            ->where(function ($q) use ($input, $lowerInput, $cleanPhone, $hasUsername) {
+                $q->whereRaw('LOWER(email) = ?', [$lowerInput])
+                    ->orWhere('phone', $input);
+                if ($cleanPhone !== '' && $cleanPhone !== $input) {
+                    $q->orWhere('phone', $cleanPhone);
+                }
+                if ($hasUsername) {
+                    $q->orWhereRaw('LOWER(username) = ?', [$lowerInput]);
+                }
+                $q->orWhereRaw('LOWER(email) LIKE ?', [$lowerInput . '@%']);
+            })
+            ->first();
 
         if ($user) {
             $token = Str::random(64);
@@ -329,12 +350,30 @@ class AuthController extends Controller
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
-            // Surface reset link in session flash for local/dev testing without SMTP
-            return back()->with('status', 'Password reset link generated.')
-                ->with('demo_reset_url', route('password.reset', ['token' => $token, 'email' => $user->email]));
+            $resetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
+
+            try {
+                Mail::send('emails.password-reset', ['user' => $user, 'resetUrl' => $resetUrl], function ($message) use ($user) {
+                    $message->to($user->email, $user->name)
+                        ->subject('Reset Your RDH Academy Password');
+                });
+            } catch (\Throwable $e) {
+                Log::warning('Password reset email failed to send', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            AuditLog::record('auth.password_reset_requested', $user, [], $user->id, $request);
+
+            $resp = back()->with('status', 'If an account matches those details, a password reset link has been sent to its registered email address.');
+            if (app()->environment('local', 'testing')) {
+                $resp->with('demo_reset_url', $resetUrl);
+            }
+            return $resp;
         }
 
-        return back()->with('status', 'If that account exists in our system, a reset link has been generated.');
+        return back()->with('status', 'If an account matches those details, a password reset link has been sent to its registered email address.');
     }
 
     public function showResetPassword(Request $request, string $token): View
@@ -355,12 +394,17 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Invalid or expired password reset token.']);
         }
 
+        if ($record->created_at && now()->diffInMinutes($record->created_at) > 60) {
+            DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+            return back()->withErrors(['email' => 'This password reset link has expired. Please request a new one.']);
+        }
+
         $user = User::where('email', $data['email'])->firstOrFail();
         $user->update(['password' => Hash::make($data['password'])]);
         DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
 
         AuditLog::record('auth.password_reset', $user, [], $user->id, $request);
 
-        return redirect()->route('login')->with('status', 'Password updated. Please sign in.');
+        return redirect()->route('login')->with('status', 'Password updated. Please sign in with your new password.');
     }
 }
