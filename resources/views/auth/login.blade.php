@@ -11,7 +11,6 @@
         <div>
             <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-[#A8844A] block">Welcome Back</span>
             <h1 class="font-serif text-3xl font-medium text-[#2B2118] mt-1">Sign In to RDH Academy</h1>
-            <p class="text-xs text-[#7B6B58] mt-1">Access your student portal, courses, or staff dashboard.</p>
         </div>
 
         <form method="POST" action="{{ route('login.submit') }}" class="space-y-4">
@@ -20,7 +19,6 @@
                 <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Username, Email, or Mobile Number</label>
                 <input type="text" name="email" value="{{ old('email') }}" required placeholder="username, you@example.com, or 01XXXXXXXXX"
                        class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                <p class="text-[11px] text-[#7B6B58] mt-1">Existing members can sign in with their WordPress username, email, or phone.</p>
             </div>
             <div>
                 <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Password</label>
