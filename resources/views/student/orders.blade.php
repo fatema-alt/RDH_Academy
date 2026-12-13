@@ -5,40 +5,43 @@
 @section('content')
 @php $currency = \App\Models\Setting::getValue('currency_symbol', '৳'); @endphp
 
-<div class="bg-[#0c0a09] text-stone-100 min-h-[75vh] py-8">
+<div class="rdh-marble-bg min-h-[78vh] py-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <h1 class="font-serif text-3xl font-bold text-white">Order History &amp; Invoices</h1>
+        <div>
+            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Billing</span>
+            <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">Order History &amp; Invoices</h1>
+        </div>
 
-        <div class="rounded-2xl bg-stone-900/90 border border-stone-800 overflow-x-auto">
+        <div class="bg-[#FFFDF9] border border-[#E3D2B4] overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-stone-950 border-b border-stone-800 text-xs uppercase text-stone-400">
+                <thead class="bg-[#F0E5D1] border-b border-[#E3D2B4] text-[11px] tracking-[0.14em] uppercase text-[#2B2118]">
                     <tr>
-                        <th class="px-4 py-3">Order ID</th>
-                        <th class="px-4 py-3">Courses</th>
-                        <th class="px-4 py-3">Total</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Date</th>
-                        <th class="px-4 py-3 text-right">Invoice</th>
+                        <th class="px-4 py-3.5 font-medium">Order ID</th>
+                        <th class="px-4 py-3.5 font-medium">Courses</th>
+                        <th class="px-4 py-3.5 font-medium">Total</th>
+                        <th class="px-4 py-3.5 font-medium">Status</th>
+                        <th class="px-4 py-3.5 font-medium">Date</th>
+                        <th class="px-4 py-3.5 text-right font-medium">Invoice</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-800">
+                <tbody class="divide-y divide-[#E3D2B4]">
                     @forelse($orders as $order)
                         <tr>
-                            <td class="px-4 py-3 font-mono text-xs font-bold text-amber-400">{{ $order->order_number }}</td>
-                            <td class="px-4 py-3 text-stone-200">{{ $order->items->pluck('title')->join(', ') }}</td>
-                            <td class="px-4 py-3 font-semibold text-white">{{ $currency }}{{ number_format($order->total_amount) }}</td>
-                            <td class="px-4 py-3">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $order->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300' : ($order->status === 'pending' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
+                            <td class="px-4 py-3.5 font-mono text-xs font-medium text-[#A8844A]">{{ $order->order_number }}</td>
+                            <td class="px-4 py-3.5 text-[#2B2118]">{{ $order->items->pluck('title')->join(', ') }}</td>
+                            <td class="px-4 py-3.5 font-medium text-[#2B2118]">{{ $currency }}{{ number_format($order->total_amount) }}</td>
+                            <td class="px-4 py-3.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ $order->status === 'paid' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($order->status === 'pending' ? 'bg-[#F0E5D1] text-[#2B2118] border border-[#A8844A]/40' : 'bg-rose-50 text-rose-800 border border-rose-200') }}">
                                     {{ ucfirst($order->status) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-xs text-stone-400">{{ $order->created_at->format('d M Y') }}</td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route('student.invoice', $order) }}" class="text-xs font-semibold text-amber-400 hover:underline">View Receipt &rarr;</a>
+                            <td class="px-4 py-3.5 text-xs text-[#7B6B58]">{{ $order->created_at->format('d M Y') }}</td>
+                            <td class="px-4 py-3.5 text-right">
+                                <a href="{{ route('student.invoice', $order) }}" class="text-xs font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline">View Receipt &rarr;</a>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-8 text-center text-stone-500">No orders yet.</td></tr>
+                        <tr><td colspan="6" class="px-4 py-8 text-center text-[#7B6B58]">No orders yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

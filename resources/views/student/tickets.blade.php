@@ -3,16 +3,16 @@
 @section('title', 'Support Tickets — RDH Academy')
 
 @section('content')
-
-<div class="bg-[#0c0a09] text-stone-100 min-h-[75vh] py-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 rounded-2xl bg-stone-900/90 border border-stone-800 p-6 h-fit">
-            <h1 class="font-serif text-2xl font-bold text-white mb-4">Submit Support Request</h1>
-            <form method="POST" action="{{ route('student.tickets.store') }}" class="space-y-3 text-sm">
+<div class="rdh-marble-bg min-h-[78vh] py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 bg-[#FFFDF9] border border-[#E3D2B4] p-7 h-fit">
+            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Help Desk</span>
+            <h1 class="font-serif text-3xl font-medium text-[#2B2118] mb-5">Submit Support Request</h1>
+            <form method="POST" action="{{ route('student.tickets.store') }}" class="space-y-4 text-sm">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-1">Category</label>
-                    <select name="category" class="w-full rounded-xl border border-stone-700 bg-stone-950 text-white px-3 py-2">
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Category</label>
+                    <select name="category" class="w-full border border-[#E3D2B4] bg-[#FBF7F0] text-[#2B2118] px-3.5 py-2.5 focus:outline-none focus:border-[#A8844A]">
                         <option value="course_access">Course Access</option>
                         <option value="payment">Payment &amp; Billing</option>
                         <option value="technical">Video Playback / Technical</option>
@@ -20,12 +20,12 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-1">Subject</label>
-                    <input type="text" name="subject" required class="w-full rounded-xl border border-stone-700 bg-stone-950 text-white px-3 py-2">
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Subject</label>
+                    <input type="text" name="subject" required class="w-full border border-[#E3D2B4] bg-[#FBF7F0] text-[#2B2118] px-3.5 py-2.5 focus:outline-none focus:border-[#A8844A]">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-1">Related Course (Optional)</label>
-                    <select name="course_id" class="w-full rounded-xl border border-stone-700 bg-stone-950 text-white px-3 py-2">
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Related Course (Optional)</label>
+                    <select name="course_id" class="w-full border border-[#E3D2B4] bg-[#FBF7F0] text-[#2B2118] px-3.5 py-2.5 focus:outline-none focus:border-[#A8844A]">
                         <option value="">None</option>
                         @foreach($courses as $c)
                             <option value="{{ $c->id }}">{{ $c->title }}</option>
@@ -33,31 +33,31 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-1">Message</label>
-                    <textarea name="message" rows="4" required class="w-full rounded-xl border border-stone-700 bg-stone-950 text-white px-3 py-2"></textarea>
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Message</label>
+                    <textarea name="message" rows="4" required class="w-full border border-[#E3D2B4] bg-[#FBF7F0] text-[#2B2118] px-3.5 py-2.5 focus:outline-none focus:border-[#A8844A]"></textarea>
                 </div>
-                <button class="w-full py-2.5 rounded-xl bg-amber-500 text-stone-950 font-bold hover:bg-amber-400">Submit Ticket</button>
+                <button class="rdh-btn-gold w-full cursor-pointer">Submit Ticket</button>
             </form>
         </div>
 
         <div class="lg:col-span-7 space-y-4">
-            <h2 class="font-serif text-2xl font-bold text-white">Your Tickets</h2>
+            <h2 class="font-serif text-3xl font-medium text-[#2B2118]">Your Tickets</h2>
             @forelse($tickets as $t)
-                <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-5 space-y-2 text-sm">
+                <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 space-y-2.5 text-sm">
                     <div class="flex justify-between items-center">
-                        <span class="font-mono text-xs font-bold text-amber-400">{{ $t->ticket_number }}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs bg-stone-800 text-stone-200">{{ ucfirst(str_replace('_', ' ', $t->status)) }}</span>
+                        <span class="font-mono text-xs font-medium text-[#A8844A]">{{ $t->ticket_number }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs bg-[#F0E5D1] text-[#2B2118] border border-[#E3D2B4]">{{ ucfirst(str_replace('_', ' ', $t->status)) }}</span>
                     </div>
-                    <div class="font-semibold text-white">{{ $t->subject }}</div>
-                    <p class="text-stone-300 text-xs">{{ $t->message }}</p>
+                    <div class="font-medium text-[#2B2118]">{{ $t->subject }}</div>
+                    <p class="text-[#7B6B58] text-xs leading-relaxed">{{ $t->message }}</p>
                     @if($t->admin_reply)
-                        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 mt-2">
+                        <div class="p-3.5 bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 mt-2">
                             <strong>Support Reply:</strong> {{ $t->admin_reply }}
                         </div>
                     @endif
                 </div>
             @empty
-                <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-8 text-center text-stone-500 text-sm">No support tickets yet.</div>
+                <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-10 text-center text-[#7B6B58] text-sm">No support tickets yet.</div>
             @endforelse
         </div>
     </div>

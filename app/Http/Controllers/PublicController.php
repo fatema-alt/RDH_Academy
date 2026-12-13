@@ -14,13 +14,14 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Testimonial;
+use App\Services\LandingPageBuilderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PublicController extends Controller
 {
-    public function home(): View
+    public function home(LandingPageBuilderService $builder): View
     {
         $featuredCourses = Course::with(['category', 'courseType', 'instructor', 'variants'])
             ->published()
@@ -35,6 +36,7 @@ class PublicController extends Controller
         $founder = Instructor::where('is_founder', true)->where('is_active', true)->first();
         $faqs = Faq::where('is_active', true)->orderBy('sort_order')->take(6)->get();
         $recentPosts = Post::published()->latest('published_at')->take(3)->get();
+        $pageSections = $builder->getSectionsForPage('home');
 
         return view('public.home', compact(
             'featuredCourses',
@@ -43,18 +45,20 @@ class PublicController extends Controller
             'testimonials',
             'founder',
             'faqs',
-            'recentPosts'
+            'recentPosts',
+            'pageSections'
         ));
     }
 
-    public function about(): View
+    public function about(LandingPageBuilderService $builder): View
     {
         $instructors = Instructor::where('is_active', true)->orderBy('sort_order')->get();
         $gallery = Media::where('collection', 'gallery')->latest()->take(12)->get();
-        return view('public.about', compact('instructors', 'gallery'));
+        $pageSections = $builder->getSectionsForPage('about');
+        return view('public.about', compact('instructors', 'gallery', 'pageSections'));
     }
 
-    public function courses(Request $request): View
+    public function courses(Request $request, LandingPageBuilderService $builder): View
     {
         $query = Course::with(['category', 'courseType', 'instructor', 'batches', 'variants'])
             ->published();
@@ -85,8 +89,9 @@ class PublicController extends Controller
         $courses = $query->paginate(12)->withQueryString();
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
         $courseTypes = CourseType::all();
+        $pageSections = $builder->getSectionsForPage('courses');
 
-        return view('public.courses.index', compact('courses', 'categories', 'courseTypes'));
+        return view('public.courses.index', compact('courses', 'categories', 'courseTypes', 'pageSections'));
     }
 
     public function courseShow(Course $course): View
@@ -128,7 +133,7 @@ class PublicController extends Controller
         return view('public.courses.show', compact('course', 'relatedCourses', 'pageConfig'));
     }
 
-    public function blog(Request $request): View
+    public function blog(Request $request, LandingPageBuilderService $builder): View
     {
         $query = Post::published()->latest('published_at');
         if ($cat = $request->query('category')) {
@@ -136,8 +141,9 @@ class PublicController extends Controller
         }
         $posts = $query->paginate(9)->withQueryString();
         $categories = Post::published()->distinct()->pluck('category_name');
+        $pageSections = $builder->getSectionsForPage('blog');
 
-        return view('public.blog.index', compact('posts', 'categories'));
+        return view('public.blog.index', compact('posts', 'categories', 'pageSections'));
     }
 
     public function blogShow(Post $post): View
@@ -147,9 +153,10 @@ class PublicController extends Controller
         return view('public.blog.show', compact('post', 'related'));
     }
 
-    public function contact(): View
+    public function contact(LandingPageBuilderService $builder): View
     {
-        return view('public.contact');
+        $pageSections = $builder->getSectionsForPage('contact');
+        return view('public.contact', compact('pageSections'));
     }
 
     public function submitEnquiry(Request $request): RedirectResponse
@@ -167,7 +174,7 @@ class PublicController extends Controller
         return back()->with('status', 'Thank you! Your enquiry has been received. Our admissions team will reach out shortly.');
     }
 
-    public function verifyCertificate(Request $request): View
+    public function verifyCertificate(Request $request, LandingPageBuilderService $builder): View
     {
         $code = trim((string) $request->query('code'));
         $certificate = null;
@@ -176,8 +183,9 @@ class PublicController extends Controller
                 ->where('certificate_code', $code)
                 ->first();
         }
+        $pageSections = $builder->getSectionsForPage('verify');
 
-        return view('public.certificates.verify', compact('code', 'certificate'));
+        return view('public.certificates.verify', compact('code', 'certificate', 'pageSections'));
     }
 
     public function page(Page $page): View

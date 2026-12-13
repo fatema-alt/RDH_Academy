@@ -3,95 +3,93 @@
 @section('title', 'Device & Security — RDH Academy')
 
 @section('content')
-<div class="bg-[#0c0a09] text-stone-100 min-h-[75vh] py-8">
+<div class="rdh-marble-bg min-h-[78vh] py-10">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
-            <h1 class="font-serif text-3xl font-bold text-white">Device &amp; Security</h1>
-            <p class="text-sm text-stone-400 mt-1">
-                Up to <strong class="text-amber-400">{{ $maxDevices }}</strong> registered devices and <strong class="text-amber-400">1</strong> active video playback session are permitted. Normal Wi-Fi / mobile data IP changes never interrupt your access.
+            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Security</span>
+            <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">Device &amp; Security</h1>
+            <p class="text-sm text-[#7B6B58] mt-1">
+                Up to <strong class="text-[#A8844A]">{{ $maxDevices }}</strong> registered devices and <strong class="text-[#A8844A]">1</strong> active video playback session are permitted. Normal Wi-Fi / mobile data IP changes never interrupt your access.
             </p>
         </div>
 
-        {{-- Registered Devices --}}
         <section class="space-y-3">
-            <h2 class="font-serif text-xl font-bold text-white">Registered Devices ({{ $registeredDevices->count() }}/{{ $maxDevices }})</h2>
-            <div class="rounded-2xl bg-stone-900/90 border border-stone-800 divide-y divide-stone-800">
+            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Registered Devices ({{ $registeredDevices->count() }}/{{ $maxDevices }})</h2>
+            <div class="bg-[#FFFDF9] border border-[#E3D2B4] divide-y divide-[#E3D2B4]">
                 @forelse($registeredDevices as $dev)
                     <div class="p-4 flex flex-wrap items-center justify-between gap-4 text-sm">
                         <div>
-                            <div class="font-semibold text-white">
+                            <div class="font-medium text-[#2B2118]">
                                 {{ $dev->device_name }}
                                 @if($dev->id === $currentDeviceId)
-                                    <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">This Device</span>
+                                    <span class="ml-2 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">This Device</span>
                                 @endif
                             </div>
-                            <div class="text-xs text-stone-400 mt-1">
-                                Registered: {{ $dev->registered_at?->format('d M Y, H:i') }} • Last activity: {{ $dev->last_active_at?->diffForHumans() }}
-                                @if($dev->last_ip) • Last IP (audit): {{ $dev->last_ip }} @endif
+                            <div class="text-xs text-[#7B6B58] mt-1">
+                                Registered: {{ $dev->registered_at?->format('d M Y, H:i') }} &middot; Last activity: {{ $dev->last_active_at?->diffForHumans() }}
+                                @if($dev->last_ip) &middot; Last IP (audit): {{ $dev->last_ip }} @endif
                             </div>
                         </div>
                         @if($removalAllowed)
                             <form method="POST" action="{{ route('student.devices.remove', $dev) }}" onsubmit="return rdhConfirmForm(event, 'Remove this registered device?');">
                                 @csrf @method('DELETE')
-                                <button class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                                <button class="px-3.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium hover:bg-rose-100 cursor-pointer">
                                     Remove Device
                                 </button>
                             </form>
                         @endif
                     </div>
                 @empty
-                    <div class="p-6 text-xs text-stone-400">No registered devices yet.</div>
+                    <div class="p-6 text-xs text-[#7B6B58]">No registered devices yet.</div>
                 @endforelse
             </div>
         </section>
 
-        {{-- Active Playback Sessions --}}
         <section class="space-y-3">
-            <h2 class="font-serif text-xl font-bold text-white">Active Video Playback Sessions ({{ $activePlaybackSessions->count() }})</h2>
-            <div class="rounded-2xl bg-stone-900/90 border border-stone-800 divide-y divide-stone-800">
+            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Active Video Playback Sessions ({{ $activePlaybackSessions->count() }})</h2>
+            <div class="bg-[#FFFDF9] border border-[#E3D2B4] divide-y divide-[#E3D2B4]">
                 @forelse($activePlaybackSessions as $ps)
                     <div class="p-4 flex flex-wrap items-center justify-between gap-4 text-sm">
                         <div>
-                            <div class="font-semibold text-amber-400">{{ $ps->lesson?->title ?? 'Lesson' }}</div>
-                            <div class="text-xs text-stone-400 mt-0.5">
-                                Device: {{ $ps->device?->device_name ?? 'Active browser' }} • Started: {{ $ps->started_at?->diffForHumans() }} • Expires: {{ $ps->expires_at?->diffForHumans() }}
+                            <div class="font-medium text-[#A8844A]">{{ $ps->lesson?->title ?? 'Lesson' }}</div>
+                            <div class="text-xs text-[#7B6B58] mt-0.5">
+                                Device: {{ $ps->device?->device_name ?? 'Active browser' }} &middot; Started: {{ $ps->started_at?->diffForHumans() }} &middot; Expires: {{ $ps->expires_at?->diffForHumans() }}
                             </div>
                         </div>
                         <form method="POST" action="{{ route('student.playback.end', $ps) }}">
                             @csrf
-                            <button class="px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400">
+                            <button class="rdh-btn-gold cursor-pointer">
                                 End Playback Session
                             </button>
                         </form>
                     </div>
                 @empty
-                    <div class="p-6 text-xs text-stone-400">No active video playback sessions right now.</div>
+                    <div class="p-6 text-xs text-[#7B6B58]">No active video playback sessions right now.</div>
                 @endforelse
             </div>
         </section>
 
-        {{-- Browser Login Sessions --}}
         <section class="space-y-3">
-            <h2 class="font-serif text-xl font-bold text-white">Active Login Sessions</h2>
-            <div class="rounded-2xl bg-stone-900/90 border border-stone-800 divide-y divide-stone-800">
+            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Active Login Sessions</h2>
+            <div class="bg-[#FFFDF9] border border-[#E3D2B4] divide-y divide-[#E3D2B4]">
                 @foreach($sessions as $s)
                     <div class="p-4 flex items-center justify-between gap-4 text-sm">
                         <div>
-                            <div class="font-semibold text-white">
+                            <div class="font-medium text-[#2B2118]">
                                 {{ $s->device_name }}
                                 @if($s->session_id === $currentSessionId)
-                                    <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">Current Session</span>
+                                    <span class="ml-2 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">Current Session</span>
                                 @endif
                                 @if(!$s->is_active)
-                                    <span class="ml-2 px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 text-xs">Signed Out</span>
+                                    <span class="ml-2 px-2.5 py-0.5 rounded-full bg-[#F0E5D1] text-[#7B6B58] text-xs">Signed Out</span>
                                 @endif
                             </div>
-                            <div class="text-xs text-stone-400 mt-0.5">IP (audit): {{ $s->ip_address }} • Last active: {{ $s->last_active_at?->diffForHumans() }}</div>
+                            <div class="text-xs text-[#7B6B58] mt-0.5">IP (audit): {{ $s->ip_address }} &middot; Last active: {{ $s->last_active_at?->diffForHumans() }}</div>
                         </div>
                         @if($s->is_active && $s->session_id !== $currentSessionId)
                             <form method="POST" action="{{ route('student.sessions.revoke', $s) }}">
                                 @csrf @method('DELETE')
-                                <button class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">Remote Logout</button>
+                                <button class="px-3.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium hover:bg-rose-100 cursor-pointer">Remote Logout</button>
                             </form>
                         @endif
                     </div>

@@ -204,6 +204,8 @@
                 @endforeach
             </div>
         </section>
+    @else
+        @include('partials.builder-custom-section', ['sec' => $sec])
     @endif
 @endforeach
 
