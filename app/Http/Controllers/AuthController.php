@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -39,9 +40,14 @@ class AuthController extends Controller
         if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
             $candidate = User::whereRaw('LOWER(email) = ?', [$lowerInput])->first();
         } else {
-            $candidate = User::whereRaw('LOWER(username) = ?', [$lowerInput])
-                ->orWhere('phone', $loginInput)
-                ->first();
+            $query = User::query();
+            if (Schema::hasColumn('users', 'username')) {
+                $query->whereRaw('LOWER(username) = ?', [$lowerInput])
+                    ->orWhere('phone', $loginInput);
+            } else {
+                $query->where('phone', $loginInput);
+            }
+            $candidate = $query->first();
 
             if (!$candidate) {
                 $nameMatches = User::whereRaw('LOWER(name) = ?', [$lowerInput])->take(2)->get();
@@ -218,23 +224,31 @@ class AuthController extends Controller
 
     public function register(Request $request, SessionSecurityService $sessionSecurity): RedirectResponse
     {
-        $data = $request->validate([
+        $hasUsername = Schema::hasColumn('users', 'username');
+        $rules = [
             'name' => ['required', 'string', 'max:120'],
-            'username' => ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        ];
+        if ($hasUsername) {
+            $rules['username'] = ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username'];
+        }
+        $data = $request->validate($rules);
 
-        $user = User::create([
+        $attrs = [
             'name' => $data['name'],
-            'username' => $data['username'] ?: null,
             'email' => $data['email'],
             'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
             'status' => 'active',
             'max_concurrent_sessions' => 2,
-        ]);
+        ];
+        if ($hasUsername) {
+            $attrs['username'] = !empty($data['username']) ? $data['username'] : null;
+        }
+
+        $user = User::create($attrs);
 
         $studentRole = Role::where('slug', 'student')->first();
         if ($studentRole) {
@@ -276,10 +290,12 @@ class AuthController extends Controller
         $data = $request->validate(['email' => ['required', 'string']]);
         $input = trim($data['email']);
         $lowerInput = mb_strtolower($input);
-        $user = User::whereRaw('LOWER(email) = ?', [$lowerInput])
-            ->orWhere('phone', $input)
-            ->orWhereRaw('LOWER(username) = ?', [$lowerInput])
-            ->first();
+        $resetQuery = User::whereRaw('LOWER(email) = ?', [$lowerInput])
+            ->orWhere('phone', $input);
+        if (Schema::hasColumn('users', 'username')) {
+            $resetQuery->orWhereRaw('LOWER(username) = ?', [$lowerInput]);
+        }
+        $user = $resetQuery->first();
 
         if ($user) {
             $token = Str::random(64);
