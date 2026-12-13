@@ -45,23 +45,23 @@
     @endif
 
     @if($sec['type'] === 'home_hero')
-        <header class="relative overflow-hidden pt-24 pb-32 sm:pt-32 sm:pb-40 text-center bg-[#2B2118]">
+        <header class="relative overflow-hidden pt-16 pb-20 sm:pt-32 sm:pb-40 text-center bg-[#2B2118]">
             <img src="{{ asset(ltrim($sec['image'] ?? '/images/hero-salon.jpg', '/')) }}"
                  alt="{{ $sec['heading'] ?? 'RDH Academy of Beautification Studio' }}"
                  class="absolute inset-0 w-full h-full object-cover object-center">
             <div class="absolute inset-0 bg-gradient-to-b from-[#2B2118]/75 via-[#2B2118]/55 to-[#2B2118]/85"></div>
 
             <div class="max-w-6xl mx-auto px-6 relative z-10">
-                <h1 class="rdh-gold-text font-serif font-normal text-[clamp(48px,10.5vw,124px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-sm">
+                <h1 class="rdh-gold-text font-serif font-normal text-[clamp(42px,10.5vw,124px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-sm">
                     {{ $sec['heading'] ?? 'RDH ACADEMY' }}
                 </h1>
                 @if(!empty($sec['subtitle']))
-                    <p class="font-serif italic text-[clamp(20px,2.5vw,30px)] text-[#FBF7F0] mt-1 mb-2">
+                    <p class="font-serif italic text-[clamp(18px,2.5vw,30px)] text-[#FBF7F0] mt-1 mb-2">
                         {{ $sec['subtitle'] }}
                     </p>
                 @endif
                 @if(!empty($sec['tagline']))
-                    <p class="text-[12px] tracking-[0.22em] uppercase text-[#E3D2B4] mb-9">
+                    <p class="text-[11px] sm:text-[12px] tracking-[0.2em] uppercase text-[#E3D2B4] mb-7 sm:mb-9">
                         {{ $sec['tagline'] }}
                     </p>
                 @endif
@@ -81,42 +81,42 @@
         </header>
 
     @elseif($sec['type'] === 'home_trust_cards')
-        <div class="relative z-20 -mt-14 sm:-mt-16 pb-4">
-            <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_12px_30px_rgba(43,33,24,0.08)] pt-10 pb-6 px-5 text-center mt-5 sm:mt-0">
-                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-4 grid place-items-center text-[#A8844A]">
-                        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-gem"/></svg>
+        <div class="relative z-20 -mt-10 sm:-mt-16 pb-2 sm:pb-4">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_10px_24px_rgba(43,33,24,0.08)] pt-7 pb-4 px-3 sm:pt-10 sm:pb-6 sm:px-5 text-center mt-3 sm:mt-0">
+                    <div class="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2 w-9 h-10 sm:w-12 sm:h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[3px] sm:-outline-offset-4 grid place-items-center text-[#A8844A]">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-gem"/></svg>
                     </div>
-                    <div class="font-serif text-2xl sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card1_value'] ?? '10,000+' }}</div>
-                    <div class="text-[11px] font-medium tracking-[0.18em] uppercase text-[#A8844A] mt-1">{{ $sec['card1_label'] ?? 'Salon Clients' }}</div>
-                    <div class="text-[13px] text-[#7B6B58] mt-1">{{ $sec['card1_sub'] ?? 'real salon experience' }}</div>
+                    <div class="font-serif text-lg sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card1_value'] ?? '10,000+' }}</div>
+                    <div class="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#A8844A] mt-0.5 sm:mt-1">{{ $sec['card1_label'] ?? 'Salon Clients' }}</div>
+                    <div class="text-[11px] sm:text-[13px] text-[#7B6B58] mt-0.5 sm:mt-1 leading-snug">{{ $sec['card1_sub'] ?? 'real salon experience' }}</div>
                 </div>
 
-                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_12px_30px_rgba(43,33,24,0.08)] pt-10 pb-6 px-5 text-center mt-5 sm:mt-0">
-                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-4 grid place-items-center text-[#A8844A]">
-                        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-users"/></svg>
+                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_10px_24px_rgba(43,33,24,0.08)] pt-7 pb-4 px-3 sm:pt-10 sm:pb-6 sm:px-5 text-center mt-3 sm:mt-0">
+                    <div class="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2 w-9 h-10 sm:w-12 sm:h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[3px] sm:-outline-offset-4 grid place-items-center text-[#A8844A]">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-users"/></svg>
                     </div>
-                    <div class="font-serif text-2xl sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card2_value'] ?? '5,000+' }}</div>
-                    <div class="text-[11px] font-medium tracking-[0.18em] uppercase text-[#A8844A] mt-1">{{ $sec['card2_label'] ?? 'Learners' }}</div>
-                    <div class="text-[13px] text-[#7B6B58] mt-1">{{ $sec['card2_sub'] ?? 'across Bangladesh' }}</div>
+                    <div class="font-serif text-lg sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card2_value'] ?? '5,000+' }}</div>
+                    <div class="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#A8844A] mt-0.5 sm:mt-1">{{ $sec['card2_label'] ?? 'Learners' }}</div>
+                    <div class="text-[11px] sm:text-[13px] text-[#7B6B58] mt-0.5 sm:mt-1 leading-snug">{{ $sec['card2_sub'] ?? 'across Bangladesh' }}</div>
                 </div>
 
-                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_12px_30px_rgba(43,33,24,0.08)] pt-10 pb-6 px-5 text-center mt-5 sm:mt-0">
-                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-4 grid place-items-center text-[#A8844A]">
-                        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-sparkle"/></svg>
+                <div class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_10px_24px_rgba(43,33,24,0.08)] pt-7 pb-4 px-3 sm:pt-10 sm:pb-6 sm:px-5 text-center mt-3 sm:mt-0">
+                    <div class="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2 w-9 h-10 sm:w-12 sm:h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[3px] sm:-outline-offset-4 grid place-items-center text-[#A8844A]">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-sparkle"/></svg>
                     </div>
-                    <div class="font-serif text-2xl sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card3_value'] ?? '80%' }}</div>
-                    <div class="text-[11px] font-medium tracking-[0.18em] uppercase text-[#A8844A] mt-1">{{ $sec['card3_label'] ?? 'Practical' }}</div>
-                    <div class="text-[13px] text-[#7B6B58] mt-1">{{ $sec['card3_sub'] ?? 'hands-on in our studio' }}</div>
+                    <div class="font-serif text-lg sm:text-[26px] font-medium text-[#2B2118] leading-tight">{{ $sec['card3_value'] ?? '80%' }}</div>
+                    <div class="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#A8844A] mt-0.5 sm:mt-1">{{ $sec['card3_label'] ?? 'Practical' }}</div>
+                    <div class="text-[11px] sm:text-[13px] text-[#7B6B58] mt-0.5 sm:mt-1 leading-snug">{{ $sec['card3_sub'] ?? 'hands-on in our studio' }}</div>
                 </div>
 
-                <a href="{{ route('certificates.verify') }}" class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_12px_30px_rgba(43,33,24,0.08)] pt-10 pb-6 px-5 text-center mt-5 sm:mt-0 group hover:border-[#A8844A] transition block">
-                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-4 grid place-items-center text-[#A8844A] group-hover:border-[#A8844A] transition">
-                        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-award"/></svg>
+                <a href="{{ route('certificates.verify') }}" class="relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_10px_24px_rgba(43,33,24,0.08)] pt-7 pb-4 px-3 sm:pt-10 sm:pb-6 sm:px-5 text-center mt-3 sm:mt-0 group hover:border-[#A8844A] transition block">
+                    <div class="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2 w-9 h-10 sm:w-12 sm:h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[3px] sm:-outline-offset-4 grid place-items-center text-[#A8844A] group-hover:border-[#A8844A] transition">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><use href="#rdh-ic-award"/></svg>
                     </div>
-                    <div class="font-serif text-2xl sm:text-[26px] font-medium text-[#2B2118] group-hover:text-[#A8844A] transition leading-tight">{{ $sec['card4_value'] ?? 'Verified' }}</div>
-                    <div class="text-[11px] font-medium tracking-[0.18em] uppercase text-[#A8844A] mt-1">{{ $sec['card4_label'] ?? 'Certificate' }}</div>
-                    <div class="text-[13px] text-[#7B6B58] mt-1">{{ $sec['card4_sub'] ?? 'check it online' }}</div>
+                    <div class="font-serif text-lg sm:text-[26px] font-medium text-[#2B2118] group-hover:text-[#A8844A] transition leading-tight">{{ $sec['card4_value'] ?? 'Verified' }}</div>
+                    <div class="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#A8844A] mt-0.5 sm:mt-1">{{ $sec['card4_label'] ?? 'Certificate' }}</div>
+                    <div class="text-[11px] sm:text-[13px] text-[#7B6B58] mt-0.5 sm:mt-1 leading-snug">{{ $sec['card4_sub'] ?? 'check it online' }}</div>
                 </a>
             </div>
         </div>
