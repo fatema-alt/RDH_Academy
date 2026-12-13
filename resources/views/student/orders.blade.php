@@ -7,9 +7,14 @@
 
 <div class="rdh-marble-bg min-h-[78vh] py-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div>
-            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Billing</span>
-            <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">Order History &amp; Invoices</h1>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Billing</span>
+                <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">Order History &amp; Invoices</h1>
+            </div>
+            <a href="{{ route('student.dashboard') }}" class="rdh-btn-gold">
+                Go to Dashboard &rarr;
+            </a>
         </div>
 
         <div class="bg-[#FFFDF9] border border-[#E3D2B4] overflow-x-auto">
