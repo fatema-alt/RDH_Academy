@@ -350,7 +350,9 @@ class AuthController extends Controller
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
-            $resetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
+            $baseUrl = rtrim((string) config('app.url'), '/');
+            $resetPath = route('password.reset', ['token' => $token, 'email' => $user->email], false);
+            $resetUrl = $baseUrl ? ($baseUrl . $resetPath) : url($resetPath);
 
             try {
                 Mail::send('emails.password-reset', ['user' => $user, 'resetUrl' => $resetUrl], function ($message) use ($user) {
@@ -378,10 +380,33 @@ class AuthController extends Controller
 
     public function showResetPassword(Request $request, string $token): View
     {
-        return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
+        $email = (string) $request->query('email', '');
+        $tokenValid = false;
+        $tokenError = null;
+
+        if ($email === '') {
+            $tokenError = 'Missing email address in reset link. Please request a new password reset.';
+        } else {
+            $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+            if (!$record || !Hash::check($token, $record->token)) {
+                $tokenError = 'This password reset link is invalid or has already been used.';
+            } elseif ($record->created_at && now()->diffInMinutes($record->created_at) > 60) {
+                DB::table('password_reset_tokens')->where('email', $email)->delete();
+                $tokenError = 'This password reset link has expired. Please request a new one.';
+            } else {
+                $tokenValid = true;
+            }
+        }
+
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $email,
+            'tokenValid' => $tokenValid,
+            'tokenError' => $tokenError,
+        ]);
     }
 
-    public function resetPassword(Request $request): RedirectResponse
+    public function resetPassword(Request $request, SessionSecurityService $sessionSecurity, DeviceSecurityService $deviceSecurity): RedirectResponse
     {
         $data = $request->validate([
             'token' => ['required', 'string'],
@@ -405,6 +430,22 @@ class AuthController extends Controller
 
         AuditLog::record('auth.password_reset', $user, [], $user->id, $request);
 
-        return redirect()->route('login')->with('status', 'Password updated. Please sign in with your new password.');
+        if ($user->status !== 'active') {
+            return redirect()->route('login')->withErrors(['email' => 'Your account is suspended. Contact support.']);
+        }
+
+        $oldSessionId = $request->session()->getId();
+        Auth::login($user);
+        $rawDeviceToken = $deviceSecurity->getOrCreateRawDeviceToken($request);
+        $existingDevice = $deviceSecurity->findRegisteredDevice($user, $request);
+        if (!$existingDevice && $user->registeredDevices()->where('is_active', true)->whereNull('revoked_at')->count() < $deviceSecurity->maxDevices()) {
+            $deviceSecurity->registerDevice($user, $request, $rawDeviceToken);
+        }
+        $request->session()->regenerate();
+        $sessionSecurity->registerLoginSession($user, $request);
+
+        $defaultRoute = $user->isStaff() ? route('admin.dashboard') : route('student.dashboard');
+        return $this->postAuthRedirect($request, $user, $oldSessionId, $defaultRoute)
+            ->with('status', 'Your password has been updated and you are now signed in!');
     }
 }
