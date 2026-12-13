@@ -17,8 +17,8 @@
         <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Email Address or Mobile Number</label>
-                <input type="text" name="email" required placeholder="you@example.com or 01XXXXXXXXX"
+                <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Username, Email, or Mobile Number</label>
+                <input type="text" name="email" required placeholder="username, you@example.com, or 01XXXXXXXXX"
                        class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
             </div>
             <button class="rdh-btn-gold w-full cursor-pointer">Send Reset Link</button>

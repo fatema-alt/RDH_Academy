@@ -34,11 +34,26 @@ class AuthController extends Controller
         ]);
 
         $loginInput = trim($credentials['email']);
-        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $lowerInput = mb_strtolower($loginInput);
 
-        if (!Auth::attempt([$field => $loginInput, 'password' => $credentials['password']], $request->boolean('remember'))) {
+        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+            $candidate = User::whereRaw('LOWER(email) = ?', [$lowerInput])->first();
+        } else {
+            $candidate = User::whereRaw('LOWER(username) = ?', [$lowerInput])
+                ->orWhere('phone', $loginInput)
+                ->first();
+
+            if (!$candidate) {
+                $nameMatches = User::whereRaw('LOWER(name) = ?', [$lowerInput])->take(2)->get();
+                if ($nameMatches->count() === 1) {
+                    $candidate = $nameMatches->first();
+                }
+            }
+        }
+
+        if (!$candidate || !Auth::attempt(['id' => $candidate->id, 'password' => $credentials['password']], $request->boolean('remember'))) {
             AuditLog::record('auth.login_failed', null, ['login' => $loginInput], null, $request);
-            return back()->withErrors(['email' => 'Invalid email/mobile number or password.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Invalid username, email/mobile number, or password.'])->onlyInput('email');
         }
 
         $user = Auth::user();
@@ -205,6 +220,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'username' => ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -212,6 +228,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $data['name'],
+            'username' => $data['username'] ?: null,
             'email' => $data['email'],
             'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
@@ -258,7 +275,11 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'string']]);
         $input = trim($data['email']);
-        $user = User::where('email', $input)->orWhere('phone', $input)->first();
+        $lowerInput = mb_strtolower($input);
+        $user = User::whereRaw('LOWER(email) = ?', [$lowerInput])
+            ->orWhere('phone', $input)
+            ->orWhereRaw('LOWER(username) = ?', [$lowerInput])
+            ->first();
 
         if ($user) {
             $token = Str::random(64);
