@@ -173,7 +173,7 @@
             </form>
         </div>
 
-        {{-- Right Column: Order Summary + Multi-Course Add-on + Coupon --}}
+        {{-- Right Column: Order Summary + Coupon --}}
         <div class="lg:col-span-5 bg-[#FFFDF9] border border-[#E3D2B4] p-7 outline outline-1 outline-[#A8844A]/40 -outline-offset-[8px] space-y-5 h-fit">
             <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Order Summary</h2>
 
@@ -201,25 +201,6 @@
                     </li>
                 @endforeach
             </ul>
-
-            {{-- Add Another Course (Multi-Course Bundle without a separate Cart page) --}}
-            @if(isset($addOnCourses) && $addOnCourses->isNotEmpty())
-                <div class="pt-3 border-t border-[#E3D2B4] space-y-2">
-                    <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A8844A]">+ Add Another Course</div>
-                    <form method="POST" id="addon-course-form" onsubmit="const s=document.getElementById('addon-course-select'); if(!s.value){return false;} this.action=s.value;" class="flex gap-2">
-                        @csrf
-                        <select id="addon-course-select" class="flex-1 min-w-0 border border-[#E3D2B4] bg-[#FBF7F0] px-3 py-2 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                            <option value="">Select another course to bundle...</option>
-                            @foreach($addOnCourses as $ac)
-                                <option value="{{ route('cart.add', $ac) }}">{{ $ac->title }} ({{ $currency }}{{ number_format($ac->effectivePrice()) }})</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="px-3.5 py-2 bg-[#2B2118] text-[#DCC38B] text-xs tracking-[0.1em] uppercase font-medium hover:bg-[#3A2D21] transition cursor-pointer shrink-0">
-                            Add
-                        </button>
-                    </form>
-                </div>
-            @endif
 
             {{-- Coupon Box --}}
             <div class="pt-3 border-t border-[#E3D2B4]">
@@ -254,6 +235,41 @@
             </button>
         </div>
     </div>
+
+    {{-- Full-Width Recommended Add-On Courses Below Both Cards --}}
+    @if(isset($addOnCourses) && $addOnCourses->isNotEmpty())
+        <div class="mt-10 bg-[#F0E5D1]/70 border border-[#E3D2B4] p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-[#A8844A] block">Bundle &amp; Learn More</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#2B2118]">Recommended Add-On Courses</h2>
+                    <p class="text-xs text-[#7B6B58] mt-1">Want to enroll in multiple courses in one payment? Add them below — your entered details are saved automatically.</p>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($addOnCourses->take(6) as $ac)
+                    <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-5 flex flex-col justify-between gap-4 hover:border-[#A8844A] transition">
+                        <div>
+                            <h3 class="font-serif text-xl font-medium text-[#2B2118] leading-snug">{{ $ac->title }}</h3>
+                            <div class="mt-2 font-serif text-xl font-medium text-[#A8844A]">
+                                @if($ac->hasDiscount())
+                                    <s class="font-sans text-xs font-light text-[#7B6B58] mr-1.5">{{ $currency }}{{ number_format($ac->regular_price) }}</s>
+                                @endif
+                                <span>{{ $currency }}{{ number_format($ac->effectivePrice()) }}</span>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ route('cart.add', $ac) }}">
+                            @csrf
+                            <button type="submit" class="rdh-btn-outline w-full cursor-pointer py-2.5 text-[11px]">
+                                + Add to Order
+                            </button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
 
 <script>
@@ -341,6 +357,41 @@ function copyMfsNumber() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const draftKey = 'rdh_checkout_draft';
+    const form = document.getElementById('checkout-process-form');
+    const draftFields = ['student_name', 'student_email', 'student_phone', 'billing_address', 'sender_number', 'transaction_reference'];
+
+    if (form) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+            draftFields.forEach(name => {
+                const el = form.querySelector(`[name="${name}"]`);
+                if (el && saved[name] && (name === 'billing_address' || !el.value)) {
+                    el.value = saved[name];
+                }
+                if (el) {
+                    el.addEventListener('input', () => {
+                        const cur = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+                        cur[name] = el.value;
+                        sessionStorage.setItem(draftKey, JSON.stringify(cur));
+                    });
+                }
+            });
+            if (saved.payment_method) {
+                const radio = form.querySelector(`input[name="payment_method"][value="${saved.payment_method}"]`);
+                if (radio) radio.checked = true;
+            }
+            form.querySelectorAll('input[name="payment_method"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    const cur = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+                    cur.payment_method = r.value;
+                    sessionStorage.setItem(draftKey, JSON.stringify(cur));
+                });
+            });
+            form.addEventListener('submit', () => sessionStorage.removeItem(draftKey));
+        } catch (e) {}
+    }
+
     const checked = document.querySelector('input[name="payment_method"]:checked');
     selectMfs(checked ? checked.value : 'bkash');
 });
