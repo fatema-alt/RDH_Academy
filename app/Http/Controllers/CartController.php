@@ -59,7 +59,7 @@ class CartController extends Controller
             'quantity' => 1,
         ]);
 
-        return redirect()->route('cart.index')->with('status', "{$course->title} added to your cart.");
+        return redirect()->route('checkout.show')->with('status', "{$course->title} selected. Complete your enrollment below.");
     }
 
     public function remove(Request $request, Cart $cart): RedirectResponse

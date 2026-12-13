@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout — RDH Academy')
+@section('title', 'Checkout & Payment — RDH Academy')
 
 @section('content')
 @php
@@ -12,107 +12,235 @@
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
     <div class="mb-8">
-        <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block mb-1">Enrollment</span>
-        <h1 class="font-serif text-[clamp(30px,4vw,44px)] font-medium text-[#2B2118]">Checkout &amp; Enrollment</h1>
+        <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block mb-1">Direct Enrollment</span>
+        <h1 class="font-serif text-[clamp(30px,4vw,44px)] font-medium text-[#2B2118]">Checkout &amp; Payment</h1>
     </div>
 
-    <form method="POST" action="{{ route('checkout.process') }}" class="grid lg:grid-cols-12 gap-8 items-start">
-        @csrf
-        <div class="lg:col-span-7 bg-[#FFFDF9] border border-[#E3D2B4] p-7 space-y-5">
-            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Student &amp; Billing Information</h2>
-            <div>
-                <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Full Name</label>
-                <input type="text" name="student_name" value="{{ old('student_name', auth()->user()->name) }}" required
-                       class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-            </div>
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Email</label>
-                    <input type="email" name="student_email" value="{{ old('student_email', auth()->user()->email) }}" required
-                           class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                </div>
-                <div>
-                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Phone</label>
-                    <input type="text" name="student_phone" value="{{ old('student_phone', auth()->user()->phone) }}" required
-                           class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                </div>
-            </div>
-            <div>
-                <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Billing Address</label>
-                <textarea name="billing_address" rows="2" required
-                          class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">{{ old('billing_address', 'Dhaka, Bangladesh') }}</textarea>
-            </div>
-
-            <div class="pt-5 border-t border-[#E3D2B4] space-y-4">
-                <div>
-                    <h3 class="font-serif text-xl font-medium text-[#2B2118]">Select Payment Method</h3>
-                    <p class="text-xs text-[#7B6B58] mt-0.5">Choose bKash, Nagad, or Rocket, send the exact amount, and paste your Transaction ID below.</p>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method', 'bkash') === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                        <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked(old('payment_method', 'bkash') === 'bkash') onchange="selectMfs('bkash')">
-                        <div class="font-bold text-sm text-pink-700">bKash</div>
-                        <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                    </label>
-
-                    <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                        <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked(old('payment_method') === 'nagad') onchange="selectMfs('nagad')">
-                        <div class="font-bold text-sm text-orange-700">Nagad</div>
-                        <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                    </label>
-
-                    <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                        <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked(old('payment_method') === 'rocket') onchange="selectMfs('rocket')">
-                        <div class="font-bold text-sm text-purple-700">Rocket</div>
-                        <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                    </label>
-                </div>
-
-                <div id="mfs-instructions" class="bg-[#2B2118] text-[#F3E8D4] p-5 border border-[#A8844A]/40 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+        {{-- Left Column: Account (if Guest) + Payment --}}
+        <div class="lg:col-span-7 space-y-6">
+            @guest
+                <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 sm:p-7 space-y-4">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
                         <div>
-                            <div class="text-[11px] uppercase tracking-[0.14em] text-[#DCC38B] font-medium" id="mfs-label">bKash Personal / Merchant Number</div>
-                            <div class="text-2xl font-mono font-bold text-[#FBF7F0] mt-0.5" id="mfs-number">{{ $bkashNo }}</div>
+                            <span class="text-[11px] font-medium tracking-[0.18em] uppercase text-[#A8844A] block">Step 1</span>
+                            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Student Account</h2>
                         </div>
-                        <button type="button" onclick="copyMfsNumber()" class="px-3.5 py-2 bg-[#A8844A] text-white text-xs tracking-[0.12em] uppercase font-medium hover:bg-[#8f6e3a] cursor-pointer">
-                            Copy Number
-                        </button>
+                        <div class="inline-flex border border-[#E3D2B4] bg-[#FBF7F0] p-1 text-xs">
+                            <button type="button" onclick="switchCheckoutAuth('new')" id="tab-auth-new"
+                                    class="px-3.5 py-1.5 font-medium transition cursor-pointer bg-[#2B2118] text-[#DCC38B]">
+                                New Student
+                            </button>
+                            <button type="button" onclick="switchCheckoutAuth('login')" id="tab-auth-login"
+                                    class="px-3.5 py-1.5 font-medium transition cursor-pointer text-[#7B6B58] hover:text-[#2B2118]">
+                                Existing Student (Sign In)
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="text-xs text-[#CDBB9C] space-y-1 border-t border-[#A8844A]/25 pt-3" id="mfs-steps"></div>
+                    {{-- Inline Sign In Form (redirects right back to /checkout) --}}
+                    <form method="POST" action="{{ route('login.submit') }}" id="checkout-login-box" class="hidden space-y-4 pt-2 border-t border-[#E3D2B4]">
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="{{ route('checkout.show') }}">
+                        <div>
+                            <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Username, Email, or Mobile Number</label>
+                            <input type="text" name="email" value="{{ old('email') }}" required placeholder="username, you@example.com, or 01XXXXXXXXX"
+                                   class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Password</label>
+                            <div class="relative">
+                                <input type="password" name="password" required
+                                       class="w-full border border-[#E3D2B4] bg-[#FBF7F0] pl-3.5 pr-10 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                                <button type="button" aria-label="Toggle password visibility"
+                                        onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.querySelector('.eye-open').classList.toggle('hidden'); this.querySelector('.eye-closed').classList.toggle('hidden');"
+                                        class="absolute inset-y-0 right-0 px-3 flex items-center text-[#7B6B58] hover:text-[#A8844A] cursor-pointer">
+                                    <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg class="eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-[#7B6B58]">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="remember" class="accent-[#A8844A]"> Remember me</label>
+                            <a href="{{ route('password.request') }}" class="text-[#A8844A] hover:underline">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="rdh-btn-gold w-full cursor-pointer">Sign In &amp; Continue to Payment</button>
+                    </form>
                 </div>
+            @endguest
 
+            {{-- Main Checkout & Payment Form --}}
+            <form method="POST" action="{{ route('checkout.process') }}" id="checkout-process-form" class="bg-[#FFFDF9] border border-[#E3D2B4] p-7 space-y-5">
+                @csrf
+                <h2 class="font-serif text-2xl font-medium text-[#2B2118]">
+                    @guest Create Account &amp; Student Details @else Student &amp; Billing Information @endguest
+                </h2>
+                <div>
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Full Name</label>
+                    <input type="text" name="student_name" value="{{ old('student_name', auth()->user()?->name) }}" required
+                           class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                </div>
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Sender Mobile Number <span class="text-rose-700">*</span></label>
-                        <input type="text" name="sender_number" value="{{ old('sender_number') }}" required placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)"
+                        <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Email</label>
+                        <input type="email" name="student_email" value="{{ old('student_email', auth()->user()?->email) }}" required
                                class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
                     </div>
                     <div>
-                        <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Transaction ID (TrxID) <span class="text-rose-700">*</span></label>
-                        <input type="text" name="transaction_reference" value="{{ old('transaction_reference') }}" required placeholder="e.g. 9A7B6C5D4E"
-                               class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm font-mono text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                        <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Phone</label>
+                        <input type="text" name="student_phone" value="{{ old('student_phone', auth()->user()?->phone) }}" required
+                               class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
                     </div>
                 </div>
-            </div>
+                @guest
+                    <div>
+                        <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Create Password (min 8 chars)</label>
+                        <div class="relative">
+                            <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters for future login"
+                                   class="w-full border border-[#E3D2B4] bg-[#FBF7F0] pl-3.5 pr-10 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                            <button type="button" aria-label="Toggle password visibility"
+                                    onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.querySelector('.eye-open').classList.toggle('hidden'); this.querySelector('.eye-closed').classList.toggle('hidden');"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-[#7B6B58] hover:text-[#A8844A] cursor-pointer">
+                                <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                @endguest
+                <div>
+                    <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Billing Address</label>
+                    <textarea name="billing_address" rows="2" required
+                              class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">{{ old('billing_address', 'Dhaka, Bangladesh') }}</textarea>
+                </div>
 
-            <label class="flex items-start gap-2.5 text-xs text-[#7B6B58] pt-2">
-                <input type="checkbox" name="terms_accepted" value="1" required class="mt-0.5 accent-[#A8844A]">
-                <span>I accept the <a href="{{ route('pages.show', 'terms-and-content-policy') }}" target="_blank" class="text-[#A8844A] underline">Terms &amp; Content Protection Policy</a>. I understand my course will unlock after admin verification of the payment, and that no website can guarantee screen recording is 100% impossible.</span>
-            </label>
+                <div class="pt-5 border-t border-[#E3D2B4] space-y-4">
+                    <div>
+                        <h3 class="font-serif text-xl font-medium text-[#2B2118]">Select Payment Method</h3>
+                        <p class="text-xs text-[#7B6B58] mt-0.5">Choose bKash, Nagad, or Rocket, send the exact amount, and paste your Transaction ID below.</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method', 'bkash') === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked(old('payment_method', 'bkash') === 'bkash') onchange="selectMfs('bkash')">
+                            <div class="font-bold text-sm text-pink-700">bKash</div>
+                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                        </label>
+
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked(old('payment_method') === 'nagad') onchange="selectMfs('nagad')">
+                            <div class="font-bold text-sm text-orange-700">Nagad</div>
+                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                        </label>
+
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked(old('payment_method') === 'rocket') onchange="selectMfs('rocket')">
+                            <div class="font-bold text-sm text-purple-700">Rocket</div>
+                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                        </label>
+                    </div>
+
+                    <div id="mfs-instructions" class="bg-[#2B2118] text-[#F3E8D4] p-5 border border-[#A8844A]/40 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-[0.14em] text-[#DCC38B] font-medium" id="mfs-label">bKash Personal / Merchant Number</div>
+                                <div class="text-2xl font-mono font-bold text-[#FBF7F0] mt-0.5" id="mfs-number">{{ $bkashNo }}</div>
+                            </div>
+                            <button type="button" onclick="copyMfsNumber()" class="px-3.5 py-2 bg-[#A8844A] text-white text-xs tracking-[0.12em] uppercase font-medium hover:bg-[#8f6e3a] cursor-pointer">
+                                Copy Number
+                            </button>
+                        </div>
+                        <div class="text-xs text-[#CDBB9C] space-y-1 border-t border-[#A8844A]/25 pt-3" id="mfs-steps"></div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Sender Mobile Number <span class="text-rose-700">*</span></label>
+                            <input type="text" name="sender_number" value="{{ old('sender_number') }}" required placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)"
+                                   class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Transaction ID (TrxID) <span class="text-rose-700">*</span></label>
+                            <input type="text" name="transaction_reference" value="{{ old('transaction_reference') }}" required placeholder="e.g. 9A7B6C5D4E"
+                                   class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm font-mono text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                        </div>
+                    </div>
+                </div>
+
+                <label class="flex items-start gap-2.5 text-xs text-[#7B6B58] pt-2">
+                    <input type="checkbox" name="terms_accepted" value="1" required class="mt-0.5 accent-[#A8844A]">
+                    <span>I accept the <a href="{{ route('pages.show', 'terms-and-content-policy') }}" target="_blank" class="text-[#A8844A] underline">Terms &amp; Content Protection Policy</a>. I understand my course will unlock after admin verification of the payment, and that no website can guarantee screen recording is 100% impossible.</span>
+                </label>
+            </form>
         </div>
 
+        {{-- Right Column: Order Summary + Multi-Course Add-on + Coupon --}}
         <div class="lg:col-span-5 bg-[#FFFDF9] border border-[#E3D2B4] p-7 outline outline-1 outline-[#A8844A]/40 -outline-offset-[8px] space-y-5 h-fit">
             <h2 class="font-serif text-2xl font-medium text-[#2B2118]">Order Summary</h2>
+
             <ul class="divide-y divide-[#E3D2B4] text-sm">
                 @foreach($items as $item)
-                    <li class="py-2.5 flex justify-between gap-3 text-[#2B2118]">
-                        <span>{{ $item->course->title }}</span>
-                        <span class="font-medium">{{ $currency }}{{ number_format($item->unitPrice()) }}</span>
+                    <li class="py-3 flex items-start justify-between gap-3 text-[#2B2118]">
+                        <div>
+                            <div class="font-medium">{{ $item->course->title }}</div>
+                            @if($item->variant)
+                                <div class="text-xs text-[#7B6B58]">Package: {{ $item->variant->name }}</div>
+                            @endif
+                            @if($item->batch)
+                                <div class="text-xs text-[#7B6B58]">Batch: {{ $item->batch->name }}</div>
+                            @endif
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-medium">{{ $currency }}{{ number_format($item->unitPrice()) }}</div>
+                            @if($items->count() > 1)
+                                <form method="POST" action="{{ route('cart.remove', $item) }}" class="mt-1">
+                                    @csrf @method('DELETE')
+                                    <button class="text-[11px] text-rose-700 hover:underline cursor-pointer">Remove</button>
+                                </form>
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ul>
+
+            {{-- Add Another Course (Multi-Course Bundle without a separate Cart page) --}}
+            @if(isset($addOnCourses) && $addOnCourses->isNotEmpty())
+                <div class="pt-3 border-t border-[#E3D2B4] space-y-2">
+                    <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A8844A]">+ Add Another Course</div>
+                    <form method="POST" id="addon-course-form" onsubmit="const s=document.getElementById('addon-course-select'); if(!s.value){return false;} this.action=s.value;" class="flex gap-2">
+                        @csrf
+                        <select id="addon-course-select" class="flex-1 min-w-0 border border-[#E3D2B4] bg-[#FBF7F0] px-3 py-2 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                            <option value="">Select another course to bundle...</option>
+                            @foreach($addOnCourses as $ac)
+                                <option value="{{ route('cart.add', $ac) }}">{{ $ac->title }} ({{ $currency }}{{ number_format($ac->effectivePrice()) }})</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="px-3.5 py-2 bg-[#2B2118] text-[#DCC38B] text-xs tracking-[0.1em] uppercase font-medium hover:bg-[#3A2D21] transition cursor-pointer shrink-0">
+                            Add
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+            {{-- Coupon Box --}}
+            <div class="pt-3 border-t border-[#E3D2B4]">
+                @if(!$coupon)
+                    <form method="POST" action="{{ route('cart.coupon.apply') }}" class="flex gap-2">
+                        @csrf
+                        <input type="text" name="code" placeholder="Coupon code (e.g. RDH10)"
+                               class="flex-1 border border-[#E3D2B4] bg-[#FBF7F0] px-3 py-2 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                        <button class="px-4 py-2 bg-[#2B2118] text-[#F3E8D4] text-xs tracking-[0.12em] uppercase hover:bg-[#3A2D21] transition cursor-pointer">Apply</button>
+                    </form>
+                @else
+                    <div class="flex items-center justify-between text-xs bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-900">
+                        <span>Coupon <strong>{{ $coupon->code }}</strong> applied</span>
+                        <form method="POST" action="{{ route('cart.coupon.remove') }}">
+                            @csrf @method('DELETE')
+                            <button class="text-rose-700 underline cursor-pointer">Remove</button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
             <div class="space-y-2 text-sm border-t border-[#E3D2B4] pt-4 text-[#7B6B58]">
                 <div class="flex justify-between"><span>Subtotal</span><span class="text-[#2B2118]">{{ $currency }}{{ number_format($subtotal) }}</span></div>
                 <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-{{ $currency }}{{ number_format($discount) }}</span></div>
@@ -120,14 +248,38 @@
                     <span>Total Payable</span><span class="text-[#A8844A]">{{ $currency }}{{ number_format($total) }}</span>
                 </div>
             </div>
-            <button class="rdh-btn-gold w-full cursor-pointer">
+
+            <button type="submit" form="checkout-process-form" id="checkout-submit-btn" class="rdh-btn-gold w-full cursor-pointer">
                 Submit Payment &amp; Complete Order
             </button>
         </div>
-    </form>
+    </div>
 </div>
 
 <script>
+function switchCheckoutAuth(mode) {
+    const loginBox = document.getElementById('checkout-login-box');
+    const processForm = document.getElementById('checkout-process-form');
+    const submitBtn = document.getElementById('checkout-submit-btn');
+    const tabNew = document.getElementById('tab-auth-new');
+    const tabLogin = document.getElementById('tab-auth-login');
+    if (!loginBox || !processForm) return;
+
+    if (mode === 'login') {
+        loginBox.classList.remove('hidden');
+        processForm.classList.add('hidden');
+        if (submitBtn) submitBtn.classList.add('hidden');
+        tabLogin.className = 'px-3.5 py-1.5 font-medium transition cursor-pointer bg-[#2B2118] text-[#DCC38B]';
+        tabNew.className = 'px-3.5 py-1.5 font-medium transition cursor-pointer text-[#7B6B58] hover:text-[#2B2118]';
+    } else {
+        loginBox.classList.add('hidden');
+        processForm.classList.remove('hidden');
+        if (submitBtn) submitBtn.classList.remove('hidden');
+        tabNew.className = 'px-3.5 py-1.5 font-medium transition cursor-pointer bg-[#2B2118] text-[#DCC38B]';
+        tabLogin.className = 'px-3.5 py-1.5 font-medium transition cursor-pointer text-[#7B6B58] hover:text-[#2B2118]';
+    }
+}
+
 const mfsConfig = {
     bkash: {
         label: 'bKash Number (Send Money)',

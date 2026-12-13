@@ -128,10 +128,7 @@
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <button type="submit" class="rdh-btn-gold cursor-pointer">
-                        {{ $pageConfig['cta_button_text'] ?? 'Enroll now' }}
-                    </button>
-                    <button type="submit" class="rdh-btn-outline cursor-pointer bg-[#FFFDF9]/60">
-                        Add to cart
+                        {{ $pageConfig['cta_button_text'] ?? 'Enroll now' }} &rarr;
                     </button>
                 </div>
             </form>

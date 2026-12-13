@@ -4,23 +4,42 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\Course;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Role;
+use App\Models\User;
 use App\Services\PaymentVerificationService;
+use App\Services\SessionSecurityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
+    protected function resolveCheckoutItems(Request $request)
+    {
+        if (Auth::check()) {
+            Cart::whereNull('user_id')
+                ->where('session_id', $request->session()->getId())
+                ->update(['user_id' => Auth::id(), 'session_id' => null]);
+
+            return Cart::where('user_id', Auth::id())->with(['course', 'variant', 'batch'])->get();
+        }
+
+        return Cart::where('session_id', $request->session()->getId())->with(['course', 'variant', 'batch'])->get();
+    }
+
     public function show(Request $request): View|RedirectResponse
     {
-        $items = Cart::where('user_id', auth()->id())->with(['course', 'variant', 'batch'])->get();
+        $items = $this->resolveCheckoutItems($request);
         if ($items->isEmpty()) {
-            return redirect()->route('courses.index')->withErrors(['cart' => 'Your cart is empty.']);
+            return redirect()->route('courses.index')->withErrors(['cart' => 'Please select a course to proceed to checkout.']);
         }
 
         $subtotal = $items->sum(fn (Cart $item) => $item->unitPrice() * $item->quantity);
@@ -34,12 +53,18 @@ class CheckoutController extends Controller
         }
         $total = max(0, $subtotal - $discount);
 
-        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon'));
+        $selectedCourseIds = $items->pluck('course_id')->all();
+        $addOnCourses = Course::published()
+            ->whereNotIn('id', $selectedCourseIds)
+            ->orderBy('sort_order')
+            ->get(['id', 'title', 'slug', 'regular_price', 'sale_price']);
+
+        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses'));
     }
 
-    public function process(Request $request): RedirectResponse
+    public function process(Request $request, SessionSecurityService $sessionSecurity): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'student_name' => ['required', 'string', 'max:120'],
             'student_email' => ['required', 'email', 'max:190'],
             'student_phone' => ['required', 'string', 'max:30'],
@@ -48,15 +73,47 @@ class CheckoutController extends Controller
             'sender_number' => ['required', 'string', 'max:30'],
             'transaction_reference' => ['required', 'string', 'max:120'],
             'terms_accepted' => ['accepted'],
-        ]);
+        ];
 
-        $user = auth()->user();
-        $items = Cart::where('user_id', $user->id)->with(['course', 'variant', 'batch'])->get();
-        if ($items->isEmpty()) {
-            return redirect()->route('cart.index')->withErrors(['cart' => 'Your cart is empty.']);
+        if (!Auth::check()) {
+            $rules['student_email'][] = 'unique:users,email';
+            $rules['password'] = ['required', 'string', 'min:8'];
         }
 
-        $payment = DB::transaction(function () use ($request, $data, $user, $items) {
+        $data = $request->validate($rules, [
+            'student_email.unique' => 'An account with this email already exists. Please use the Existing Student Sign In tab above.',
+        ]);
+
+        $items = $this->resolveCheckoutItems($request);
+        if ($items->isEmpty()) {
+            return redirect()->route('courses.index')->withErrors(['cart' => 'Please select a course first.']);
+        }
+
+        $isNewGuestUser = !Auth::check();
+        $oldSessionId = $request->session()->getId();
+
+        [$user, $payment] = DB::transaction(function () use ($request, $data, $items, $isNewGuestUser, $oldSessionId) {
+            if ($isNewGuestUser) {
+                $user = User::create([
+                    'name' => $data['student_name'],
+                    'email' => $data['student_email'],
+                    'phone' => $data['student_phone'],
+                    'password' => Hash::make($data['password']),
+                    'status' => 'active',
+                    'max_concurrent_sessions' => 2,
+                ]);
+                $studentRole = Role::where('slug', 'student')->first();
+                if ($studentRole) {
+                    $user->roles()->sync([$studentRole->id]);
+                }
+
+                Cart::whereNull('user_id')
+                    ->where('session_id', $oldSessionId)
+                    ->update(['user_id' => $user->id, 'session_id' => null]);
+            } else {
+                $user = Auth::user();
+            }
+
             $subtotal = $items->sum(fn (Cart $item) => $item->unitPrice() * $item->quantity);
             $coupon = null;
             $discount = 0.0;
@@ -124,8 +181,14 @@ class CheckoutController extends Controller
             Cart::where('user_id', $user->id)->delete();
             $request->session()->forget('cart_coupon');
 
-            return $payment;
+            return [$user, $payment];
         });
+
+        if ($isNewGuestUser) {
+            Auth::login($user);
+            $request->session()->regenerate();
+            $sessionSecurity->registerLoginSession($user, $request);
+        }
 
         $methodLabel = ucfirst($data['payment_method']);
         return redirect()->route('student.orders')

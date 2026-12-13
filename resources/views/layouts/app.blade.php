@@ -73,17 +73,6 @@
             </nav>
 
             <div class="flex items-center gap-2.5 text-xs tracking-[0.12em] uppercase">
-                <a href="{{ route('cart.index') }}" aria-label="Shopping Cart"
-                   class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                    </svg>
-                    @if($cartCount > 0)
-                        <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[10px] font-semibold bg-[#DCC38B] text-[#2B2118] leading-none">{{ $cartCount }}</span>
-                    @endif
-                </a>
-
                 @auth
                     @if(auth()->user()->isStaff())
                         <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium">Admin</a>

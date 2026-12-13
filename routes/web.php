@@ -62,9 +62,9 @@ Route::delete('/device/verify/{registeredDevice}', [AuthController::class, 'remo
 Route::post('/device/verify/assist', [AuthController::class, 'requestDeviceAssistance'])->name('device.verify.assist');
 
 // Checkout & Server-Verified Payments
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
 Route::middleware('auth')->group(function () {
-    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
-    Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
     Route::get('/payment/gateway/{payment}', [CheckoutController::class, 'gateway'])->name('payment.gateway');
     Route::post('/payment/callback', [CheckoutController::class, 'callback'])->name('payment.callback');
 });

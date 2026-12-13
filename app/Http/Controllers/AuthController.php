@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Cart;
 use App\Models\DeviceSession;
 use App\Models\RegisteredDevice;
 use App\Models\Role;
@@ -95,14 +96,12 @@ class AuthController extends Controller
             $deviceSecurity->monitorIpChange($user, $request, $existingDevice, 'login_ip_changed');
         }
 
+        $oldSessionId = $request->session()->getId();
         $request->session()->regenerate();
         $sessionSecurity->registerLoginSession($user, $request);
 
-        if ($user->isStaff()) {
-            return redirect()->intended(route('admin.dashboard'));
-        }
-
-        return redirect()->intended(route('student.dashboard'));
+        $defaultRoute = $user->isStaff() ? route('admin.dashboard') : route('student.dashboard');
+        return $this->postAuthRedirect($request, $user, $oldSessionId, $defaultRoute);
     }
 
     public function showDeviceVerify(Request $request, DeviceSecurityService $deviceSecurity): View|RedirectResponse
@@ -209,12 +208,31 @@ class AuthController extends Controller
         $remember = (bool) $request->session()->pull('pending_device_remember', false);
         $request->session()->forget(['pending_device_user_id', 'pending_device_token', 'pending_device_otp_verified']);
 
+        $oldSessionId = $request->session()->getId();
         Auth::login($user, $remember);
         $request->session()->regenerate();
         $sessionSecurity->registerLoginSession($user, $request);
 
-        return redirect()->intended(route('student.dashboard'))
+        return $this->postAuthRedirect($request, $user, $oldSessionId, route('student.dashboard'))
             ->with('status', 'New device verified and registered.');
+    }
+
+    protected function postAuthRedirect(Request $request, User $user, string $oldSessionId, string $defaultRoute): RedirectResponse
+    {
+        Cart::whereNull('user_id')
+            ->where('session_id', $oldSessionId)
+            ->update(['user_id' => $user->id, 'session_id' => null]);
+
+        $redirectTo = (string) $request->input('redirect_to', '');
+        if ($redirectTo !== '' && (str_starts_with($redirectTo, '/') || str_starts_with($redirectTo, url('/')))) {
+            return redirect()->to($redirectTo);
+        }
+
+        if (!$user->isStaff() && Cart::where('user_id', $user->id)->exists()) {
+            return redirect()->route('checkout.show');
+        }
+
+        return redirect()->intended($defaultRoute);
     }
 
     public function showRegister(): View
@@ -255,12 +273,13 @@ class AuthController extends Controller
             $user->roles()->sync([$studentRole->id]);
         }
 
+        $oldSessionId = $request->session()->getId();
         Auth::login($user);
         $request->session()->regenerate();
         $sessionSecurity->registerLoginSession($user, $request);
 
-        return redirect()->route('student.dashboard')
-            ->with('status', 'Welcome to RDH Academy! Please verify your email or phone from your profile.');
+        return $this->postAuthRedirect($request, $user, $oldSessionId, route('student.dashboard'))
+            ->with('status', 'Welcome to RDH Academy! Complete your enrollment below.');
     }
 
     public function logout(Request $request): RedirectResponse

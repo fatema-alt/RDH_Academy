@@ -70,8 +70,8 @@ class RdhAcademySpecificationTest extends TestCase
             ->get(route('learn.player', [$course->slug, $paidLesson->slug]))
             ->assertForbidden();
 
-        // Add to cart and checkout
-        $this->actingAs($student)->post(route('cart.add', $course))->assertRedirect(route('cart.index'));
+        // Add to checkout directly and complete order
+        $this->actingAs($student)->post(route('cart.add', $course))->assertRedirect(route('checkout.show'));
         $this->assertDatabaseHas('carts', ['user_id' => $student->id, 'course_id' => $course->id]);
 
         $this->actingAs($student)->post(route('checkout.process'), [
