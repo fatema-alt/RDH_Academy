@@ -16,6 +16,7 @@ use App\Services\DeviceSecurityService;
 use App\Services\PaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminCommerceController extends Controller
@@ -46,12 +47,20 @@ class AdminCommerceController extends Controller
         return back()->with('status', 'Refund processed and associated course access revoked.');
     }
 
-    public function students(): View
+    public function students(Request $request): View
     {
-        $students = User::with(['roles', 'enrollments.course', 'registeredDevices' => fn ($q) => $q->where('is_active', true)->whereNull('revoked_at')])
-            ->whereHas('roles', fn ($q) => $q->where('slug', 'student'))
-            ->latest()
-            ->paginate(20);
+        $query = User::with(['roles', 'enrollments.course', 'registeredDevices' => fn ($q) => $q->where('is_active', true)->whereNull('revoked_at')])
+            ->whereHas('roles', fn ($q) => $q->where('slug', 'student'));
+
+        if ($search = trim((string) $request->query('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        $students = $query->latest()->paginate(20)->withQueryString();
 
         return view('admin.students.index', compact('students'));
     }
@@ -70,6 +79,30 @@ class AdminCommerceController extends Controller
         AuditLog::record('student.status_changed', $user, ['status' => $newStatus], auth()->id(), $request);
 
         return back()->with('status', "Student {$user->name} is now {$newStatus}.");
+    }
+
+    public function destroyStudent(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === auth()->id() || $user->isStaff()) {
+            return back()->withErrors(['student' => 'Staff or currently signed-in accounts cannot be deleted from here.']);
+        }
+
+        $name = $user->name;
+        $email = $user->email;
+        $userId = $user->id;
+
+        DB::transaction(function () use ($user, $userId, $name, $email, $request) {
+            DB::table('sessions')->where('user_id', $userId)->delete();
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            AuditLog::record('student.deleted', null, [
+                'deleted_user_id' => $userId,
+                'name' => $name,
+                'email' => $email,
+            ], auth()->id(), $request);
+            $user->delete();
+        });
+
+        return back()->with('status', "Student account {$name} ({$email}) has been permanently deleted.");
     }
 
     public function updateEnrollment(Request $request, Enrollment $enrollment): RedirectResponse

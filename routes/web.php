@@ -147,6 +147,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::middleware('staff:students.manage')->group(function () {
         Route::get('/students', [AdminCommerceController::class, 'students'])->name('students.index');
         Route::post('/students/{user}/toggle-status', [AdminCommerceController::class, 'toggleStudentStatus'])->name('students.toggle');
+        Route::delete('/students/{user}', [AdminCommerceController::class, 'destroyStudent'])->name('students.destroy');
         Route::post('/devices/{registeredDevice}/revoke', [AdminCommerceController::class, 'revokeDevice'])->name('devices.revoke');
         Route::put('/enrollments/{enrollment}', [AdminCommerceController::class, 'updateEnrollment'])->name('enrollments.update');
     });

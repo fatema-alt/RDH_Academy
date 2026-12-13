@@ -4,6 +4,15 @@
 @section('heading', 'Student Management & Enrollment Access')
 
 @section('content')
+<form method="GET" action="{{ route('admin.students.index') }}" class="mb-4 flex flex-wrap gap-2">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search student by name, email, or phone..."
+           class="flex-1 min-w-[220px] rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm">
+    <button class="px-4 py-2 rounded-xl bg-stone-950 text-amber-400 text-xs font-semibold hover:bg-stone-900 cursor-pointer">Search</button>
+    @if(request('q'))
+        <a href="{{ route('admin.students.index') }}" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50">Clear</a>
+    @endif
+</form>
+
 <div class="space-y-4">
     @foreach($students as $student)
         <div class="bg-white rounded-xl border border-stone-200 p-5 space-y-3">
@@ -12,12 +21,21 @@
                     <div class="font-semibold">{{ $student->name }} <span class="text-xs text-stone-400">({{ $student->email }})</span></div>
                     <div class="text-xs text-stone-500">Phone: {{ $student->phone }} • Status: <strong>{{ ucfirst($student->status) }}</strong></div>
                 </div>
-                <form method="POST" action="{{ route('admin.students.toggle', $student) }}">
-                    @csrf
-                    <button class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $student->status === 'active' ? 'bg-rose-50 text-amber-700' : 'bg-emerald-50 text-emerald-800' }}">
-                        {{ $student->status === 'active' ? 'Suspend Account' : 'Restore Account' }}
-                    </button>
-                </form>
+                <div class="flex items-center gap-2">
+                    <form method="POST" action="{{ route('admin.students.toggle', $student) }}">
+                        @csrf
+                        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer {{ $student->status === 'active' ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                            {{ $student->status === 'active' ? 'Suspend Account' : 'Restore Account' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.students.destroy', $student) }}"
+                          onsubmit="return rdhConfirmForm(event, 'Permanently delete {{ addslashes($student->name) }} and all their enrollments? This cannot be undone.');">
+                        @csrf @method('DELETE')
+                        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+                            Delete Account
+                        </button>
+                    </form>
+                </div>
             </div>
 
             @if($student->enrollments->isNotEmpty())
