@@ -15,17 +15,22 @@
         .studio-scroll::-webkit-scrollbar-track { background: transparent; }
         .studio-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
         .studio-scroll::-webkit-scrollbar-thumb:hover { background: rgba(220,195,139,0.45); }
+        .drag-over-ring { outline: 2px dashed #DCC38B !important; outline-offset: -2px; background: rgba(168,132,74,0.12) !important; }
     </style>
 </head>
 <body class="h-screen overflow-hidden flex flex-col select-none">
 @php
     $currentPageMeta = $pages[$activePage] ?? reset($pages);
     $liveUrl = url($currentPageMeta['url'] ?? '/');
+    $mediaPayload = $mediaItems->map(fn ($m) => [
+        'id' => $m->id,
+        'title' => $m->title,
+        'url' => '/storage/' . ltrim($m->file_path, '/'),
+    ])->values();
 @endphp
 
 {{-- Top Studio Toolbar --}}
 <header class="h-14 shrink-0 bg-[#11151e] border-b border-white/10 px-3 sm:px-4 flex items-center justify-between gap-3 z-30">
-    {{-- Left: Back + Brand + Page Selector --}}
     <div class="flex items-center gap-2.5 min-w-0">
         <a href="{{ route('admin.dashboard') }}" title="Back to Admin Dashboard"
            class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 grid place-items-center text-stone-300 hover:text-white transition shrink-0">
@@ -49,23 +54,15 @@
         </div>
     </div>
 
-    {{-- Center: Device Viewport Switcher --}}
     <div class="hidden sm:flex items-center bg-[#0b0e14] border border-white/10 rounded-lg p-1 gap-1">
         <button type="button" onclick="setPreviewMode('desktop')" id="btn-desktop"
-                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer bg-[#A8844A] text-white">
-            Desktop
-        </button>
+                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer bg-[#A8844A] text-white">Desktop</button>
         <button type="button" onclick="setPreviewMode('tablet')" id="btn-tablet"
-                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-stone-400 hover:text-white">
-            Tablet
-        </button>
+                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-stone-400 hover:text-white">Tablet</button>
         <button type="button" onclick="setPreviewMode('mobile')" id="btn-mobile"
-                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-stone-400 hover:text-white">
-            Mobile
-        </button>
+                class="px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-stone-400 hover:text-white">Mobile</button>
     </div>
 
-    {{-- Right: Status + Reset + Publish --}}
     <div class="flex items-center gap-2.5 shrink-0">
         <span id="save-status" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -113,71 +110,141 @@
         {{-- Elements Tab --}}
         <div id="lpanel-elements" class="flex-1 overflow-y-auto studio-scroll p-3.5 space-y-5">
             <div>
-                <input type="text" id="widget-search" oninput="filterWidgets(this.value)" placeholder="Search widgets & elements..."
+                <input type="text" id="widget-search" oninput="filterWidgets(this.value)" placeholder="Search 15 widgets & elements..."
                        class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#DCC38B]">
             </div>
 
-            <div class="widget-group space-y-2.5">
+            {{-- Category 1: Typography & Text --}}
+            <div class="widget-group space-y-2">
                 <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-stone-400">
                     <span>Typography &amp; Text</span>
                     <span class="px-1.5 py-0.5 rounded bg-white/5 text-[9px]">TEXT</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="addCustomSection('custom_text')" data-widget="editorial text heading paragraph"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 mx-auto grid place-items-center font-serif font-bold text-sm">H</span>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_text')" onclick="addCustomSection('custom_text')" data-widget="editorial text paragraph copy"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 mx-auto grid place-items-center font-serif font-bold text-xs">T</span>
                         <div class="text-[11px] font-semibold text-white">Editorial Text</div>
-                        <div class="text-[9px] text-stone-400">Click to Add</div>
+                        <div class="text-[9px] text-stone-400">Drag to Canvas</div>
                     </button>
-                    <button type="button" onclick="addCustomSection('custom_cta')" data-widget="cta banner button action"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 mx-auto grid place-items-center text-sm">&#9733;</span>
-                        <div class="text-[11px] font-semibold text-white">CTA Banner</div>
-                        <div class="text-[9px] text-stone-400">Click to Add</div>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_heading')" onclick="addCustomSection('custom_heading')" data-widget="heading title section header"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 mx-auto grid place-items-center font-serif font-bold text-xs">H</span>
+                        <div class="text-[11px] font-semibold text-white">Section Title</div>
+                        <div class="text-[9px] text-stone-400">Drag to Canvas</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_quote')" onclick="addCustomSection('custom_quote')" data-widget="quote script founder"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 mx-auto grid place-items-center font-serif font-bold text-sm">&ldquo;</span>
+                        <div class="text-[11px] font-semibold text-white">Script Quote</div>
+                        <div class="text-[9px] text-stone-400">Drag to Canvas</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_faq')" onclick="addCustomSection('custom_faq')" data-widget="faq accordion questions"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-400 mx-auto grid place-items-center text-xs font-bold">?</span>
+                        <div class="text-[11px] font-semibold text-white">FAQ Accordion</div>
+                        <div class="text-[9px] text-stone-400">Drag to Canvas</div>
                     </button>
                 </div>
             </div>
 
-            <div class="widget-group space-y-2.5">
+            {{-- Category 2: Media & Visuals --}}
+            <div class="widget-group space-y-2">
                 <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-stone-400">
                     <span>Media &amp; Visuals</span>
-                    <span class="px-1.5 py-0.5 rounded bg-white/5 text-[9px]">UPLOAD</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/5 text-[9px]">MEDIA</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="addCustomSection('custom_image_text')" data-widget="image upload split photo"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 mx-auto grid place-items-center text-sm">&#9635;</span>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_image')" onclick="addCustomSection('custom_image')" data-widget="single image photo banner"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 mx-auto grid place-items-center text-xs">&#9635;</span>
+                        <div class="text-[11px] font-semibold text-white">Single Image</div>
+                        <div class="text-[9px] text-stone-400">Media Library</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_image_text')" onclick="addCustomSection('custom_image_text')" data-widget="image text split photo"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-green-500/15 text-green-400 mx-auto grid place-items-center text-xs">&#9636;</span>
                         <div class="text-[11px] font-semibold text-white">Image + Text</div>
-                        <div class="text-[9px] text-stone-400">Click to Add</div>
+                        <div class="text-[9px] text-stone-400">Media Library</div>
                     </button>
-                    <button type="button" onclick="addCustomSection('custom_video')" data-widget="video player youtube mp4"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 mx-auto grid place-items-center text-xs">&#9654;</span>
-                        <div class="text-[11px] font-semibold text-white">Video Player</div>
-                        <div class="text-[9px] text-stone-400">MP4 / YouTube</div>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_video')" onclick="addCustomSection('custom_video')" data-widget="video player youtube vimeo link"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 mx-auto grid place-items-center text-xs">&#9654;</span>
+                        <div class="text-[11px] font-semibold text-white">Video Link</div>
+                        <div class="text-[9px] text-stone-400">YouTube / Vimeo</div>
                     </button>
-                    <button type="button" onclick="addCustomSection('custom_gallery')" data-widget="gallery grid photos"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 mx-auto grid place-items-center text-xs">&#9783;</span>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_gallery')" onclick="addCustomSection('custom_gallery')" data-widget="gallery grid photos"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 mx-auto grid place-items-center text-xs">&#9783;</span>
                         <div class="text-[11px] font-semibold text-white">Image Gallery</div>
-                        <div class="text-[9px] text-stone-400">Multi-Photo</div>
-                    </button>
-                    <button type="button" onclick="addCustomSection('custom_divider')" data-widget="divider spacer gold line"
-                            class="widget-btn p-3 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1.5 transition cursor-pointer">
-                        <span class="w-8 h-8 rounded-lg bg-stone-500/20 text-stone-300 mx-auto grid place-items-center text-xs">&mdash;</span>
-                        <div class="text-[11px] font-semibold text-white">Gold Divider</div>
-                        <div class="text-[9px] text-stone-400">Click to Add</div>
+                        <div class="text-[9px] text-stone-400">Media Library</div>
                     </button>
                 </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-[#1a1f2e]/70 border border-white/5 text-[11px] text-stone-400 leading-relaxed">
-                Tip: Switch to the <strong class="text-[#DCC38B]">Sections</strong> tab to reorder, show/hide, or remove any existing section on <strong class="text-white">{{ $currentPageMeta['label'] }}</strong>.
+            {{-- Category 3: Academy & Proof --}}
+            <div class="widget-group space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-stone-400">
+                    <span>Academy &amp; Proof</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/5 text-[9px]">RDH</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_features')" onclick="addCustomSection('custom_features')" data-widget="features cards pillars 3 column"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 mx-auto grid place-items-center text-xs">&#9782;</span>
+                        <div class="text-[11px] font-semibold text-white">Feature Cards</div>
+                        <div class="text-[9px] text-stone-400">3-Column Grid</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_stats')" onclick="addCustomSection('custom_stats')" data-widget="stats counters numbers"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-yellow-500/15 text-yellow-400 mx-auto grid place-items-center text-xs font-bold">#</span>
+                        <div class="text-[11px] font-semibold text-white">Stats Bar</div>
+                        <div class="text-[9px] text-stone-400">4 Counters</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_testimonial')" onclick="addCustomSection('custom_testimonial')" data-widget="testimonial review student story"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-pink-500/15 text-pink-400 mx-auto grid place-items-center text-xs">&#9733;</span>
+                        <div class="text-[11px] font-semibold text-white">Testimonial</div>
+                        <div class="text-[9px] text-stone-400">Student Review</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_cta')" onclick="addCustomSection('custom_cta')" data-widget="cta banner call to action"
+                            class="widget-btn p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-400 mx-auto grid place-items-center text-xs">&#9889;</span>
+                        <div class="text-[11px] font-semibold text-white">CTA Banner</div>
+                        <div class="text-[9px] text-stone-400">Drag to Canvas</div>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Category 4: Layout & Actions --}}
+            <div class="widget-group space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-stone-400">
+                    <span>Layout &amp; Actions</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/5 text-[9px]">LAYOUT</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_button')" onclick="addCustomSection('custom_button')" data-widget="button action link"
+                            class="widget-btn p-2 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-6 h-6 rounded bg-amber-500/15 text-amber-300 mx-auto grid place-items-center text-[10px]">BTN</span>
+                        <div class="text-[10px] font-semibold text-white">Button</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_spacer')" onclick="addCustomSection('custom_spacer')" data-widget="spacer gap padding"
+                            class="widget-btn p-2 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-6 h-6 rounded bg-white/10 text-stone-300 mx-auto grid place-items-center text-[10px]">&#8597;</span>
+                        <div class="text-[10px] font-semibold text-white">Spacer</div>
+                    </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_divider')" onclick="addCustomSection('custom_divider')" data-widget="divider hairline gold"
+                            class="widget-btn p-2 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 text-center space-y-1 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-6 h-6 rounded bg-white/10 text-stone-300 mx-auto grid place-items-center text-[10px]">&mdash;</span>
+                        <div class="text-[10px] font-semibold text-white">Divider</div>
+                    </button>
+                </div>
             </div>
         </div>
 
-        {{-- Sections Navigator Tab --}}
-        <div id="lpanel-sections" class="hidden flex-1 overflow-y-auto studio-scroll p-3 space-y-1.5"></div>
+        {{-- Sections Navigator Tab (Drag & Drop Reorderable) --}}
+        <div id="lpanel-sections" class="hidden flex-1 overflow-y-auto studio-scroll p-3 space-y-1.5"
+             ondragover="event.preventDefault()" ondrop="onDropSectionEnd(event)"></div>
 
         {{-- History Tab --}}
         <div id="lpanel-history" class="hidden flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
@@ -189,8 +256,20 @@
         </div>
     </aside>
 
-    {{-- CENTER PANE: Live Preview Canvas --}}
-    <main class="flex-1 bg-[#0b0e14] p-4 sm:p-6 overflow-hidden flex flex-col items-center">
+    {{-- CENTER PANE: Live Preview Canvas + Dropzone --}}
+    <main class="flex-1 bg-[#0b0e14] p-4 sm:p-6 overflow-hidden flex flex-col items-center relative"
+          id="canvas-drop-area"
+          ondragover="onCanvasDragOver(event)"
+          ondragleave="onCanvasDragLeave(event)"
+          ondrop="onCanvasDrop(event)">
+
+        {{-- Drag-and-Drop Overlay --}}
+        <div id="canvas-drop-overlay" class="hidden absolute inset-4 rounded-2xl border-2 border-dashed border-[#DCC38B] bg-[#2B2118]/80 backdrop-blur-xs z-30 flex flex-col items-center justify-center pointer-events-none">
+            <div class="px-5 py-2.5 rounded-full bg-[#A8844A] text-white text-xs font-semibold tracking-[0.14em] uppercase shadow-xl">
+                Drop Element Here to Add to Page
+            </div>
+        </div>
+
         {{-- Floating Active Section Bar --}}
         <div id="canvas-floating-bar" class="mb-3 px-3 py-1.5 rounded-full bg-[#1a1f2e] border border-[#DCC38B]/40 shadow-lg flex items-center gap-2 text-xs z-10">
             <span id="canvas-active-badge" class="font-bold uppercase tracking-wider text-[10px] text-[#DCC38B] px-2">NO SECTION</span>
@@ -232,15 +311,39 @@
     </aside>
 </div>
 
+{{-- MEDIA LIBRARY MODAL --}}
+<div id="media-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl bg-[#131722] border border-[#DCC38B]/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86vh]">
+        <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#11151e]">
+            <div>
+                <h3 class="font-serif text-xl font-semibold text-white">RDH Media Library</h3>
+                <p class="text-[11px] text-stone-400">Select an existing image or upload a new one directly to your Media Library.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <label class="px-4 py-2 rounded-lg bg-[#A8844A] hover:bg-[#b89254] text-white text-xs font-semibold cursor-pointer transition">
+                    + Upload Image
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadToMediaLibrary(this)">
+                </label>
+                <button type="button" onclick="closeMediaModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-stone-300 text-lg cursor-pointer">&times;</button>
+            </div>
+        </div>
+        <div id="media-upload-status" class="hidden px-5 py-2 bg-[#A8844A]/20 text-[#DCC38B] text-xs font-medium"></div>
+        <div id="media-modal-grid" class="flex-1 overflow-y-auto studio-scroll p-5 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+    </div>
+</div>
+
 <script>
 const initialSections = @json($sections);
 const uploadUrl = @json(route('admin.landing-builder.upload'));
 const csrfToken = @json(csrf_token());
+let mediaLibrary = @json($mediaPayload);
 
 let sections = JSON.parse(JSON.stringify(initialSections));
 let activeIndex = sections.length > 0 ? 0 : -1;
 let rightTab = 'content';
 let historyStack = [];
+let dragPayload = null;
+let mediaTarget = null;
 
 function esc(str) {
     return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -248,7 +351,7 @@ function esc(str) {
 
 function pushHistory(actionLabel) {
     historyStack.unshift({ label: actionLabel, snapshot: JSON.stringify(sections), time: new Date().toLocaleTimeString() });
-    if (historyStack.length > 20) historyStack.pop();
+    if (historyStack.length > 25) historyStack.pop();
     markUnsaved();
     renderHistory();
 }
@@ -316,20 +419,102 @@ function selectSection(idx) {
     updateFloatingBar();
 }
 
-function addCustomSection(type) {
-    pushHistory('Added ' + type.replace('custom_', ''));
+function buildSectionTemplate(type) {
     const uid = type + '_' + Date.now();
     const templates = {
         custom_text: { id: uid, type: 'custom_text', label: 'Editorial Text Block', enabled: true, eyebrow: 'RDH Academy', heading: 'New Section Heading', body: 'Write your editorial content here.', cta_text: 'Learn More', cta_url: '/courses', bg_style: 'ivory' },
+        custom_heading: { id: uid, type: 'custom_heading', label: 'Section Title', enabled: true, eyebrow: 'Featured', heading: 'Crafted Beauty Education', subtitle: 'Industry-focused beauty training in Dhaka.', bg_style: 'ivory' },
+        custom_quote: { id: uid, type: 'custom_quote', label: 'Script Quote', enabled: true, quote: '“Where talent becomes a timeless craft.”', author: 'Umma Habiba', role: 'Founder, RDH Academy', bg_style: 'marble' },
+        custom_faq: { id: uid, type: 'custom_faq', label: 'FAQ Accordion', enabled: true, heading: 'Frequently Asked Questions', items: ['How do I enroll? | Choose any course and click Enroll to complete checkout.', 'Do I get a certificate? | Yes, every graduate receives a verifiable RDH certificate.'], bg_style: 'champagne' },
+        custom_image: { id: uid, type: 'custom_image', label: 'Single Image', enabled: true, image: '/images/hero-salon.jpg', caption: 'RDH Academy Studio — Mirpur-6, Dhaka', frame_style: 'rounded', bg_style: 'ivory' },
         custom_image_text: { id: uid, type: 'custom_image_text', label: 'Image & Text Split', enabled: true, eyebrow: 'Featured', heading: 'Studio Excellence', body: 'Describe your program, studio facility, or story here.', image: '/images/hero-salon.jpg', image_position: 'left', cta_text: 'Explore Courses', cta_url: '/courses', bg_style: 'marble' },
-        custom_video: { id: uid, type: 'custom_video', label: 'Video Showcase', enabled: true, eyebrow: 'Watch', heading: 'Inside RDH Academy', subtitle: 'See our hands-on beauty training in action.', video_url: '', bg_style: 'champagne' },
+        custom_video: { id: uid, type: 'custom_video', label: 'Video Link Showcase', enabled: true, eyebrow: 'Watch', heading: 'Inside RDH Academy', subtitle: 'Paste a YouTube, Vimeo, or MP4 video link below.', video_url: '', aspect: '16:9', bg_style: 'champagne' },
         custom_gallery: { id: uid, type: 'custom_gallery', label: 'Image Gallery', enabled: true, heading: 'Studio Gallery', subtitle: 'Moments from our Mirpur-6 campus.', columns: '3', images: ['/images/learn-offline.jpg', '/images/learn-live.jpg', '/images/learn-recorded.jpg'], bg_style: 'ivory' },
-        custom_cta: { id: uid, type: 'custom_cta', label: 'Call-To-Action Banner', enabled: true, heading: 'Ready to begin your journey?', subtitle: 'Book a free career counseling session or browse our courses.', cta_text: 'Book Free Session', cta_url: '/free-session', bg_style: 'espresso' },
-        custom_divider: { id: uid, type: 'custom_divider', label: 'Gold Hairline Divider', enabled: true, bg_style: 'ivory' },
+        custom_features: { id: uid, type: 'custom_features', label: 'Feature Cards (3 Columns)', enabled: true, heading: 'Why Choose RDH Academy', f1_title: '80% Practical', f1_body: 'Hands-on training with real salon tools.', f2_title: 'Expert Mentorship', f2_body: 'Learn directly from Umma Habiba & faculty.', f3_title: 'Verified Certificate', f3_body: 'Online verifiable graduate credential.', bg_style: 'ivory' },
+        custom_stats: { id: uid, type: 'custom_stats', label: 'Stats Counter Bar', enabled: true, s1_value: '10,000+', s1_label: 'Salon Clients', s2_value: '5,000+', s2_label: 'Graduates', s3_value: '80%', s3_label: 'Practical', s4_value: '17+', s4_label: 'Courses', bg_style: 'espresso' },
+        custom_testimonial: { id: uid, type: 'custom_testimonial', label: 'Student Testimonial', enabled: true, quote: 'RDH Academy gave me the confidence to launch my own bridal studio.', student_name: 'Maliha Chowdhury', course_title: 'Professional Beautification', bg_style: 'marble' },
+        custom_cta: { id: uid, type: 'custom_cta', label: 'CTA Banner', enabled: true, heading: 'Ready to begin your journey?', subtitle: 'Book a free career counseling session or browse our courses.', cta_text: 'Book Free Session', cta_url: '/free-session', bg_style: 'espresso' },
+        custom_button: { id: uid, type: 'custom_button', label: 'Action Button', enabled: true, cta_text: 'Browse Courses', cta_url: '/courses', align: 'center', variant: 'gold', bg_style: 'ivory' },
+        custom_spacer: { id: uid, type: 'custom_spacer', label: 'Spacer', enabled: true, size: 'md', bg_style: 'ivory' },
+        custom_divider: { id: uid, type: 'custom_divider', label: 'Gold Divider', enabled: true, bg_style: 'ivory' },
     };
-    sections.push(templates[type]);
-    activeIndex = sections.length - 1;
+    return templates[type];
+}
+
+function addCustomSection(type, insertAt = null) {
+    const sec = buildSectionTemplate(type);
+    if (!sec) return;
+    pushHistory('Added ' + sec.label);
+    if (insertAt !== null && insertAt >= 0 && insertAt <= sections.length) {
+        sections.splice(insertAt, 0, sec);
+        activeIndex = insertAt;
+    } else {
+        sections.push(sec);
+        activeIndex = sections.length - 1;
+    }
     renderAll();
+}
+
+/* Drag & Drop Handlers */
+function onDragNewWidget(e, type) {
+    dragPayload = { kind: 'new', type: type };
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('text/plain', type);
+}
+
+function onDragSection(e, idx) {
+    dragPayload = { kind: 'move', index: idx };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(idx));
+}
+
+function onCanvasDragOver(e) {
+    if (!dragPayload) return;
+    e.preventDefault();
+    document.getElementById('canvas-drop-overlay').classList.remove('hidden');
+}
+
+function onCanvasDragLeave(e) {
+    if (e.target.id === 'canvas-drop-area') {
+        document.getElementById('canvas-drop-overlay').classList.add('hidden');
+    }
+}
+
+function onCanvasDrop(e) {
+    e.preventDefault();
+    document.getElementById('canvas-drop-overlay').classList.add('hidden');
+    if (dragPayload && dragPayload.kind === 'new') {
+        addCustomSection(dragPayload.type);
+    }
+    dragPayload = null;
+}
+
+function onDropSectionItem(e, targetIdx) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.classList.remove('drag-over-ring');
+    if (!dragPayload) return;
+
+    if (dragPayload.kind === 'new') {
+        addCustomSection(dragPayload.type, targetIdx);
+    } else if (dragPayload.kind === 'move' && dragPayload.index !== targetIdx) {
+        const from = dragPayload.index;
+        pushHistory('Reordered ' + (sections[from].label || sections[from].type));
+        const [moved] = sections.splice(from, 1);
+        sections.splice(targetIdx, 0, moved);
+        activeIndex = targetIdx;
+        renderAll();
+    }
+    dragPayload = null;
+}
+
+function onDropSectionEnd(e) {
+    e.preventDefault();
+    if (!dragPayload) return;
+    if (dragPayload.kind === 'new') {
+        addCustomSection(dragPayload.type);
+    }
+    dragPayload = null;
 }
 
 function moveSection(idx, dir) {
@@ -386,11 +571,55 @@ function syncJson() {
     document.getElementById('sections_json').value = JSON.stringify(sections);
 }
 
-async function uploadMediaFile(idx, key, inputEl, isArray = false) {
+/* Media Library Modal */
+function openMediaModal(idx, key, isArray = false) {
+    mediaTarget = { idx, key, isArray };
+    renderMediaGrid();
+    document.getElementById('media-modal').classList.remove('hidden');
+}
+
+function closeMediaModal() {
+    document.getElementById('media-modal').classList.add('hidden');
+    mediaTarget = null;
+}
+
+function selectMediaItem(url) {
+    if (!mediaTarget) return;
+    const { idx, key, isArray } = mediaTarget;
+    pushHistory('Selected image from Media Library');
+    if (isArray) {
+        const arr = Array.isArray(sections[idx][key]) ? sections[idx][key] : [];
+        arr.push(url);
+        sections[idx][key] = arr;
+    } else {
+        sections[idx][key] = url;
+    }
+    closeMediaModal();
+    renderAll();
+}
+
+function renderMediaGrid() {
+    const grid = document.getElementById('media-modal-grid');
+    if (!mediaLibrary || mediaLibrary.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-10">No images in Media Library yet. Click <strong>+ Upload Image</strong> above.</div>';
+        return;
+    }
+    grid.innerHTML = mediaLibrary.map(m => `
+        <button type="button" onclick="selectMediaItem('${esc(m.url)}')"
+                class="group rounded-xl bg-[#1a1f2e] border border-white/10 hover:border-[#DCC38B] overflow-hidden text-left transition cursor-pointer">
+            <div class="aspect-square bg-black/40 overflow-hidden">
+                <img src="${esc(m.url)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition">
+            </div>
+            <div class="p-2 text-[10px] text-stone-300 truncate">${esc(m.title || 'Image')}</div>
+        </button>`).join('');
+}
+
+async function uploadToMediaLibrary(inputEl) {
     const file = inputEl.files && inputEl.files[0];
     if (!file) return;
-    const statusEl = inputEl.closest('div').parentElement.querySelector('.upload-status');
-    if (statusEl) statusEl.textContent = 'Uploading...';
+    const statusEl = document.getElementById('media-upload-status');
+    statusEl.textContent = 'Uploading image to Media Library...';
+    statusEl.classList.remove('hidden');
 
     const fd = new FormData();
     fd.append('file', file);
@@ -400,20 +629,14 @@ async function uploadMediaFile(idx, key, inputEl, isArray = false) {
         const res = await fetch(uploadUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
         const json = await res.json();
         if (!res.ok || !json.url) {
-            if (statusEl) statusEl.textContent = 'Upload failed.';
+            statusEl.textContent = 'Upload failed. Please check image format/size.';
             return;
         }
-        pushHistory('Uploaded media');
-        if (isArray) {
-            const arr = Array.isArray(sections[idx][key]) ? sections[idx][key] : [];
-            arr.push(json.url);
-            sections[idx][key] = arr;
-        } else {
-            sections[idx][key] = json.url;
-        }
-        renderAll();
+        mediaLibrary.unshift({ id: json.id, title: json.title || json.name, url: json.url });
+        statusEl.textContent = 'Uploaded to Media Library! Click any image to insert.';
+        renderMediaGrid();
     } catch (e) {
-        if (statusEl) statusEl.textContent = 'Upload error.';
+        statusEl.textContent = 'Upload error.';
     }
 }
 
@@ -427,21 +650,19 @@ function fieldInput(idx, key, label, type = 'text') {
         <input type="${type}" value="${val}" oninput="updateField(${idx}, '${key}', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#DCC38B] focus:outline-none"></div>`;
 }
 
-function mediaInput(idx, key, label, accept = 'image/*') {
+function mediaInput(idx, key, label) {
     const val = esc(sections[idx][key] || '');
-    const isVideo = accept.includes('video');
     return `<div>
         <label class="block text-[11px] text-stone-400 mb-1">${label}</label>
         <div class="flex gap-1.5">
-            <input type="text" value="${val}" placeholder="${isVideo ? 'YouTube URL, Vimeo URL, or upload MP4' : '/images/... or /storage/...'}"
+            <input type="text" value="${val}" placeholder="/images/... or /storage/..."
                    oninput="updateField(${idx}, '${key}', this.value)"
                    class="flex-1 rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#DCC38B] focus:outline-none">
-            <label class="px-3 py-2 rounded-lg bg-[#A8844A]/20 border border-[#DCC38B]/40 text-[#DCC38B] text-[11px] font-semibold cursor-pointer hover:bg-[#A8844A]/30 shrink-0">
-                Upload
-                <input type="file" accept="${accept}" class="hidden" onchange="uploadMediaFile(${idx}, '${key}', this, false)">
-            </label>
+            <button type="button" onclick="openMediaModal(${idx}, '${key}', false)"
+                    class="px-2.5 py-2 rounded-lg bg-[#A8844A]/20 border border-[#DCC38B]/40 text-[#DCC38B] text-[11px] font-semibold cursor-pointer hover:bg-[#A8844A]/30 shrink-0">
+                Media Library
+            </button>
         </div>
-        <div class="upload-status text-[10px] text-[#DCC38B] mt-0.5"></div>
     </div>`;
 }
 
@@ -458,7 +679,7 @@ function renderContentFields(idx, sec) {
             fieldInput(idx, 'heading', 'Main Title'),
             fieldInput(idx, 'subtitle', 'Italic Subtitle'),
             fieldInput(idx, 'tagline', 'Uppercase Tagline'),
-            mediaInput(idx, 'image', 'Hero Background Image', 'image/*'),
+            mediaInput(idx, 'image', 'Hero Background Image'),
             `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'primary_cta_text', 'Primary Button')}${fieldInput(idx, 'primary_cta_url', 'Primary URL')}</div>`,
             `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'secondary_cta_text', 'Secondary Button')}${fieldInput(idx, 'secondary_cta_url', 'Secondary URL')}</div>`,
         ].join('');
@@ -471,17 +692,8 @@ function renderContentFields(idx, sec) {
                 ${fieldInput(idx, `card${n}_sub`, 'Subtitle')}
             </div>`).join('');
     }
-    if (t === 'home_courses') {
-        return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), fieldInput(idx, 'cta_text', 'Bottom Button Text')].join('');
-    }
-    if (t === 'home_arches') {
-        return [
-            fieldInput(idx, 'heading', 'Section Heading'),
-            mediaInput(idx, 'recorded_image', 'Recorded Arch Photo', 'image/*'),
-            mediaInput(idx, 'offline_image', 'Offline (Center) Arch Photo', 'image/*'),
-            mediaInput(idx, 'live_image', 'Live Online Arch Photo', 'image/*'),
-        ].join('');
-    }
+    if (t === 'home_courses') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), fieldInput(idx, 'cta_text', 'Bottom Button Text')].join('');
+    if (t === 'home_arches') return [fieldInput(idx, 'heading', 'Section Heading'), mediaInput(idx, 'recorded_image', 'Recorded Arch Photo'), mediaInput(idx, 'offline_image', 'Offline (Center) Arch Photo'), mediaInput(idx, 'live_image', 'Live Online Arch Photo')].join('');
     if (t === 'home_split_banners') {
         return [
             fieldInput(idx, 'left_heading', 'Left Banner Heading'),
@@ -492,24 +704,10 @@ function renderContentFields(idx, sec) {
             `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'right_cta', 'Right CTA')}${fieldInput(idx, 'right_url', 'Right URL')}</div>`,
         ].join('');
     }
-    if (t === 'home_founder') {
-        return [
-            fieldInput(idx, 'eyebrow', 'Eyebrow Label'),
-            fieldInput(idx, 'name', 'Founder Name'),
-            fieldInput(idx, 'quote', 'Script Quote'),
-            fieldInput(idx, 'seal_text', 'Award Seal Text'),
-            mediaInput(idx, 'image', 'Founder Portrait', 'image/*'),
-            linesInput(idx, 'bullets', 'Highlights'),
-            fieldInput(idx, 'cta_text', 'Button Text'),
-        ].join('');
-    }
+    if (t === 'home_founder') return [fieldInput(idx, 'eyebrow', 'Eyebrow Label'), fieldInput(idx, 'name', 'Founder Name'), fieldInput(idx, 'quote', 'Script Quote'), fieldInput(idx, 'seal_text', 'Award Seal Text'), mediaInput(idx, 'image', 'Founder Portrait'), linesInput(idx, 'bullets', 'Highlights'), fieldInput(idx, 'cta_text', 'Button Text')].join('');
     if (t === 'home_stories' || t === 'about_faculty') return fieldInput(idx, 'heading', 'Section Heading');
-    if (t === 'home_faq_contact') {
-        return [fieldInput(idx, 'faq_heading', 'FAQ Heading'), fieldInput(idx, 'card_heading', 'Admissions Card Heading'), fieldInput(idx, 'card_subtitle', 'Admissions Card Subtitle', 'textarea')].join('');
-    }
-    if (t === 'about_hero') {
-        return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Headline'), fieldInput(idx, 'body', 'Story Paragraph', 'textarea')].join('');
-    }
+    if (t === 'home_faq_contact') return [fieldInput(idx, 'faq_heading', 'FAQ Heading'), fieldInput(idx, 'card_heading', 'Admissions Card Heading'), fieldInput(idx, 'card_subtitle', 'Admissions Card Subtitle', 'textarea')].join('');
+    if (t === 'about_hero') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Headline'), fieldInput(idx, 'body', 'Story Paragraph', 'textarea')].join('');
     if (t === 'about_pillars') {
         return [1, 2, 3].map(n => `
             <div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2">
@@ -519,73 +717,50 @@ function renderContentFields(idx, sec) {
                 ${fieldInput(idx, `p${n}_body`, 'Description', 'textarea')}
             </div>`).join('');
     }
-    if (t === 'about_admissions') {
-        return [fieldInput(idx, 'heading', 'Heading'), linesInput(idx, 'bullets', 'Eligibility Bullets'), fieldInput(idx, 'campus_label', 'Campus Title')].join('');
-    }
-    if (t === 'page_hero' || t === 'verify_card') {
-        return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea')].join('');
-    }
+    if (t === 'about_admissions') return [fieldInput(idx, 'heading', 'Heading'), linesInput(idx, 'bullets', 'Eligibility Bullets'), fieldInput(idx, 'campus_label', 'Campus Title')].join('');
+    if (t === 'page_hero' || t === 'verify_card') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea')].join('');
     if (t === 'contact_form_section') return fieldInput(idx, 'card_heading', 'Studio Card Heading');
-    if (t === 'courses_catalogue' || t === 'blog_grid') {
-        return `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 text-xs text-stone-400">Dynamic database feed. Use the <strong class="text-white">Advanced</strong> tab to toggle visibility or remove, or add custom sections from the left panel.</div>`;
-    }
-    if (t === 'hero') {
-        return [
-            fieldInput(idx, 'badge', 'Top Badge'),
-            fieldInput(idx, 'heading', 'Hero Headline'),
-            fieldInput(idx, 'subtitle', 'Hero Subtitle', 'textarea'),
-            fieldInput(idx, 'cta_text', 'Hero CTA Button'),
-            fieldInput(idx, 'form_badge', 'Form Badge'),
-            fieldInput(idx, 'form_title', 'Form Heading'),
-            fieldInput(idx, 'form_subtitle', 'Form Subtitle', 'textarea'),
-            fieldInput(idx, 'submit_text', 'Submit Button Text'),
-        ].join('');
-    }
-    if (t === 'founder_intro') {
-        return [
-            fieldInput(idx, 'section_heading', 'Section Heading'),
-            fieldInput(idx, 'name', 'Instructor Name'),
-            fieldInput(idx, 'role', 'Role / Subtitle'),
-            fieldInput(idx, 'bio', 'Intro Bio', 'textarea'),
-            linesInput(idx, 'bullets', 'Highlight Bullets'),
-            fieldInput(idx, 'quote', 'Featured Quote', 'textarea'),
-            mediaInput(idx, 'image', 'Founder Portrait', 'image/*'),
-        ].join('');
-    }
-    if (t === 'benefits') {
-        return [
-            fieldInput(idx, 'heading', 'Main Benefits Heading'),
-            linesInput(idx, 'outcomes', 'Learning Outcomes'),
-            fieldInput(idx, 'side_heading', 'Right Card Heading'),
-            linesInput(idx, 'side_bullets', 'Right Card Bullets'),
-            fieldInput(idx, 'side_cta', 'Right Card Button'),
-        ].join('');
-    }
+    if (t === 'courses_catalogue' || t === 'blog_grid') return `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 text-xs text-stone-400">Dynamic database feed. Reorder in Sections or toggle in Advanced.</div>`;
+    if (t === 'hero') return [fieldInput(idx, 'badge', 'Top Badge'), fieldInput(idx, 'heading', 'Hero Headline'), fieldInput(idx, 'subtitle', 'Hero Subtitle', 'textarea'), fieldInput(idx, 'cta_text', 'Hero CTA Button'), fieldInput(idx, 'form_badge', 'Form Badge'), fieldInput(idx, 'form_title', 'Form Heading'), fieldInput(idx, 'form_subtitle', 'Form Subtitle', 'textarea'), fieldInput(idx, 'submit_text', 'Submit Button Text')].join('');
+    if (t === 'founder_intro') return [fieldInput(idx, 'section_heading', 'Section Heading'), fieldInput(idx, 'name', 'Instructor Name'), fieldInput(idx, 'role', 'Role / Subtitle'), fieldInput(idx, 'bio', 'Intro Bio', 'textarea'), linesInput(idx, 'bullets', 'Highlight Bullets'), fieldInput(idx, 'quote', 'Featured Quote', 'textarea'), mediaInput(idx, 'image', 'Founder Portrait')].join('');
+    if (t === 'benefits') return [fieldInput(idx, 'heading', 'Main Benefits Heading'), linesInput(idx, 'outcomes', 'Learning Outcomes'), fieldInput(idx, 'side_heading', 'Right Card Heading'), linesInput(idx, 'side_bullets', 'Right Card Bullets'), fieldInput(idx, 'side_cta', 'Right Card Button')].join('');
     if (t === 'testimonials') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle')].join('');
-    if (t === 'custom_text') {
-        return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'body', 'Content', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
-    }
-    if (t === 'custom_image_text') {
-        return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'body', 'Content', 'textarea'), mediaInput(idx, 'image', 'Image', 'image/*'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
-    }
-    if (t === 'custom_video') {
-        return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), mediaInput(idx, 'video_url', 'Video (Upload MP4/WebM or YouTube/Vimeo URL)', 'video/mp4,video/webm,video/quicktime')].join('');
-    }
+
+    // 15 Custom Widgets
+    if (t === 'custom_text') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'body', 'Content', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    if (t === 'custom_heading') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea')].join('');
+    if (t === 'custom_quote') return [fieldInput(idx, 'quote', 'Quote Text', 'textarea'), fieldInput(idx, 'author', 'Author'), fieldInput(idx, 'role', 'Role / Title')].join('');
+    if (t === 'custom_faq') return [fieldInput(idx, 'heading', 'Heading'), linesInput(idx, 'items', 'Questions & Answers (Format: Question | Answer)')].join('');
+    if (t === 'custom_image') return [mediaInput(idx, 'image', 'Image'), fieldInput(idx, 'caption', 'Caption')].join('');
+    if (t === 'custom_image_text') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'body', 'Content', 'textarea'), mediaInput(idx, 'image', 'Image'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    if (t === 'custom_video') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), fieldInput(idx, 'video_url', 'Video Link (YouTube, Vimeo, or MP4 URL)')].join('');
     if (t === 'custom_gallery') {
         return [
             fieldInput(idx, 'heading', 'Gallery Heading'),
             fieldInput(idx, 'subtitle', 'Subtitle'),
             linesInput(idx, 'images', 'Image URLs'),
-            `<div><label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#A8844A]/20 border border-[#DCC38B]/40 text-[#DCC38B] text-[11px] font-semibold cursor-pointer hover:bg-[#A8844A]/30">
-                + Upload Photo to Gallery
-                <input type="file" accept="image/*" class="hidden" onchange="uploadMediaFile(${idx}, 'images', this, true)">
-            </label><span class="upload-status text-[10px] text-[#DCC38B] ml-2"></span></div>`,
+            `<button type="button" onclick="openMediaModal(${idx}, 'images', true)" class="w-full py-2 rounded-lg bg-[#A8844A]/20 border border-[#DCC38B]/40 text-[#DCC38B] text-xs font-semibold cursor-pointer hover:bg-[#A8844A]/30">+ Add Photo from Media Library</button>`,
         ].join('');
     }
-    if (t === 'custom_cta') {
-        return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    if (t === 'custom_features') {
+        return [fieldInput(idx, 'heading', 'Section Heading')].concat([1, 2, 3].map(n => `
+            <div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2">
+                <div class="text-[10px] font-bold text-[#DCC38B] uppercase">Feature ${n}</div>
+                ${fieldInput(idx, `f${n}_title`, 'Title')}
+                ${fieldInput(idx, `f${n}_body`, 'Description', 'textarea')}
+            </div>`)).join('');
     }
-    return '<div class="text-xs text-stone-400">Gold Hairline Divider</div>';
+    if (t === 'custom_stats') {
+        return [1, 2, 3, 4].map(n => `
+            <div class="p-2.5 rounded-xl bg-[#0d1117] border border-white/10 grid grid-cols-2 gap-2">
+                ${fieldInput(idx, `s${n}_value`, `Stat ${n} Value`)}
+                ${fieldInput(idx, `s${n}_label`, `Stat ${n} Label`)}
+            </div>`).join('');
+    }
+    if (t === 'custom_testimonial') return [fieldInput(idx, 'quote', 'Quote', 'textarea'), fieldInput(idx, 'student_name', 'Student Name'), fieldInput(idx, 'course_title', 'Course Title')].join('');
+    if (t === 'custom_cta') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    if (t === 'custom_button') return [`<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    return '<div class="text-xs text-stone-400">Adjust spacing/theme in the Style tab.</div>';
 }
 
 function renderInspector() {
@@ -594,7 +769,7 @@ function renderInspector() {
 
     if (activeIndex < 0 || activeIndex >= sections.length) {
         titleEl.textContent = 'No Section Selected';
-        body.innerHTML = '<div class="text-xs text-stone-400 p-4 text-center border border-dashed border-white/10 rounded-xl">Select a section from the Sections tab or add a widget from the left panel.</div>';
+        body.innerHTML = '<div class="text-xs text-stone-400 p-4 text-center border border-dashed border-white/10 rounded-xl">Drag a widget onto the canvas or select a section.</div>';
         return;
     }
 
@@ -607,6 +782,12 @@ function renderInspector() {
         const bg = sec.bg_style || 'ivory';
         const pos = sec.image_position || 'left';
         const cols = sec.columns || '3';
+        const frame = sec.frame_style || 'rounded';
+        const aspect = sec.aspect || '16:9';
+        const align = sec.align || 'center';
+        const variant = sec.variant || 'gold';
+        const size = sec.size || 'md';
+
         let html = `<div class="p-3.5 rounded-xl bg-[#1a1f2e] border border-white/10 space-y-3">
             ${fieldInput(activeIndex, 'label', 'Section Label (Studio)')}`;
         if ((sec.type || '').startsWith('custom_')) {
@@ -618,6 +799,14 @@ function renderInspector() {
                     <option value="espresso" ${bg==='espresso'?'selected':''}>Deep Espresso Brown (#2B2118)</option>
                 </select></div>`;
         }
+        if (sec.type === 'custom_image') {
+            html += `<div><label class="block text-[11px] text-stone-400 mb-1">Frame Style</label>
+                <select onchange="updateField(${activeIndex}, 'frame_style', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="rounded" ${frame==='rounded'?'selected':''}>Rounded (16:9)</option>
+                    <option value="arch" ${frame==='arch'?'selected':''}>Luxury Arch (3:4)</option>
+                    <option value="square" ${frame==='square'?'selected':''}>Crisp Square</option>
+                </select></div>`;
+        }
         if (sec.type === 'custom_image_text') {
             html += `<div><label class="block text-[11px] text-stone-400 mb-1">Image Position</label>
                 <select onchange="updateField(${activeIndex}, 'image_position', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
@@ -625,11 +814,40 @@ function renderInspector() {
                     <option value="right" ${pos==='right'?'selected':''}>Right</option>
                 </select></div>`;
         }
+        if (sec.type === 'custom_video') {
+            html += `<div><label class="block text-[11px] text-stone-400 mb-1">Aspect Ratio</label>
+                <select onchange="updateField(${activeIndex}, 'aspect', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="16:9" ${aspect==='16:9'?'selected':''}>Widescreen (16:9)</option>
+                    <option value="4:3" ${aspect==='4:3'?'selected':''}>Classic (4:3)</option>
+                </select></div>`;
+        }
         if (sec.type === 'custom_gallery') {
             html += `<div><label class="block text-[11px] text-stone-400 mb-1">Grid Columns</label>
                 <select onchange="updateField(${activeIndex}, 'columns', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
                     <option value="3" ${cols==='3'?'selected':''}>3 Columns</option>
                     <option value="2" ${cols==='2'?'selected':''}>2 Columns</option>
+                    <option value="4" ${cols==='4'?'selected':''}>4 Columns</option>
+                </select></div>`;
+        }
+        if (sec.type === 'custom_button') {
+            html += `<div><label class="block text-[11px] text-stone-400 mb-1">Alignment</label>
+                <select onchange="updateField(${activeIndex}, 'align', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="center" ${align==='center'?'selected':''}>Center</option>
+                    <option value="left" ${align==='left'?'selected':''}>Left</option>
+                    <option value="right" ${align==='right'?'selected':''}>Right</option>
+                </select></div>
+                <div><label class="block text-[11px] text-stone-400 mb-1">Button Style</label>
+                <select onchange="updateField(${activeIndex}, 'variant', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="gold" ${variant==='gold'?'selected':''}>Solid Gold</option>
+                    <option value="outline" ${variant==='outline'?'selected':''}>Espresso Outline</option>
+                </select></div>`;
+        }
+        if (sec.type === 'custom_spacer') {
+            html += `<div><label class="block text-[11px] text-stone-400 mb-1">Spacer Height</label>
+                <select onchange="updateField(${activeIndex}, 'size', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="sm" ${size==='sm'?'selected':''}>Small (32px)</option>
+                    <option value="md" ${size==='md'?'selected':''}>Medium (64px)</option>
+                    <option value="lg" ${size==='lg'?'selected':''}>Large (96px)</option>
                 </select></div>`;
         }
         html += `</div>`;
@@ -655,20 +873,26 @@ function renderInspector() {
 function renderSectionsNav() {
     const el = document.getElementById('lpanel-sections');
     if (sections.length === 0) {
-        el.innerHTML = '<div class="text-xs text-stone-500 p-4 text-center">No sections yet.</div>';
+        el.innerHTML = '<div class="text-xs text-stone-500 p-4 text-center">Drag elements here or onto the canvas.</div>';
         return;
     }
     el.innerHTML = sections.map((sec, idx) => {
         const isActive = idx === activeIndex;
-        return `<div onclick="selectSection(${idx})"
-                     class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-2 transition ${isActive ? 'bg-[#A8844A]/15 border-[#DCC38B]/60' : 'bg-[#1a1f2e] border-white/10 hover:border-white/25'} ${sec.enabled ? '' : 'opacity-50'}">
-            <div class="min-w-0">
-                <div class="text-xs font-medium text-white truncate">${esc(sec.label || sec.type)}</div>
-                <div class="text-[10px] text-stone-400">#${idx + 1} &middot; ${esc(sec.type)}</div>
+        return `<div draggable="true"
+                     ondragstart="onDragSection(event, ${idx})"
+                     ondragover="event.preventDefault(); this.classList.add('drag-over-ring');"
+                     ondragleave="this.classList.remove('drag-over-ring');"
+                     ondrop="onDropSectionItem(event, ${idx})"
+                     onclick="selectSection(${idx})"
+                     class="p-2.5 rounded-xl border cursor-grab active:cursor-grabbing flex items-center justify-between gap-2 transition ${isActive ? 'bg-[#A8844A]/15 border-[#DCC38B]/60' : 'bg-[#1a1f2e] border-white/10 hover:border-white/25'} ${sec.enabled ? '' : 'opacity-50'}">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-stone-500 text-xs">&#8942;&#8942;</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-medium text-white truncate">${esc(sec.label || sec.type)}</div>
+                    <div class="text-[10px] text-stone-400">#${idx + 1} &middot; ${esc(sec.type)}</div>
+                </div>
             </div>
             <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                <button type="button" onclick="moveSection(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[10px] cursor-pointer">&uarr;</button>
-                <button type="button" onclick="moveSection(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[10px] cursor-pointer">&darr;</button>
                 <button type="button" onclick="removeSection(${idx})" class="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer">&times;</button>
             </div>
         </div>`;

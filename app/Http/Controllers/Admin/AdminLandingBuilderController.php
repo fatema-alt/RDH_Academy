@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Media;
 use App\Services\LandingPageBuilderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,8 +18,9 @@ class AdminLandingBuilderController extends Controller
         $pages = $builder->availablePages();
         $activePage = $builder->normalizePage((string) $request->query('page', 'home'));
         $sections = $builder->getSectionsForPage($activePage);
+        $mediaItems = Media::latest()->take(60)->get(['id', 'title', 'file_path', 'mime_type']);
 
-        return view('admin.landing-builder', compact('sections', 'pages', 'activePage'));
+        return view('admin.landing-builder', compact('sections', 'pages', 'activePage', 'mediaItems'));
     }
 
     public function save(Request $request, LandingPageBuilderService $builder): RedirectResponse
@@ -71,15 +73,27 @@ class AdminLandingBuilderController extends Controller
     public function uploadMedia(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,mp4,webm,mov', 'max:51200'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:10240'],
         ]);
 
         $file = $request->file('file');
-        $path = $file->store('builder', 'public');
+        $path = $file->store('media/builder', 'public');
 
-        AuditLog::record('landing_builder.media_uploaded', null, ['file_path' => $path]);
+        $media = Media::create([
+            'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+            'file_path' => $path,
+            'disk' => 'public',
+            'mime_type' => $file->getMimeType(),
+            'size' => $file->getSize(),
+            'collection' => 'general',
+        ]);
+
+        AuditLog::record('landing_builder.media_uploaded', $media, ['file_path' => $path]);
 
         return response()->json([
+            'id' => $media->id,
+            'title' => $media->title,
+            'file_path' => $media->file_path,
             'url' => '/storage/' . $path,
             'mime' => $file->getMimeType(),
             'name' => $file->getClientOriginalName(),
