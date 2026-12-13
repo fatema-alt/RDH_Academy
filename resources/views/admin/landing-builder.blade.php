@@ -456,32 +456,49 @@ function addCustomSection(type, insertAt = null) {
 }
 
 /* Drag & Drop Handlers */
+function setIframePointerEvents(enabled) {
+    const frame = document.getElementById('preview-frame');
+    if (frame) frame.classList.toggle('pointer-events-none', !enabled);
+}
+
 function onDragNewWidget(e, type) {
     dragPayload = { kind: 'new', type: type };
     e.dataTransfer.effectAllowed = 'copy';
     e.dataTransfer.setData('text/plain', type);
+    setIframePointerEvents(false);
+    document.getElementById('canvas-drop-overlay').classList.remove('hidden');
 }
 
 function onDragSection(e, idx) {
     dragPayload = { kind: 'move', index: idx };
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', String(idx));
+    setIframePointerEvents(false);
 }
+
+document.addEventListener('dragend', () => {
+    dragPayload = null;
+    setIframePointerEvents(true);
+    const ov = document.getElementById('canvas-drop-overlay');
+    if (ov) ov.classList.add('hidden');
+});
 
 function onCanvasDragOver(e) {
     if (!dragPayload) return;
     e.preventDefault();
+    e.dataTransfer.dropEffect = dragPayload.kind === 'new' ? 'copy' : 'move';
     document.getElementById('canvas-drop-overlay').classList.remove('hidden');
 }
 
 function onCanvasDragLeave(e) {
-    if (e.target.id === 'canvas-drop-area') {
+    if (e.target.id === 'canvas-drop-area' && !dragPayload) {
         document.getElementById('canvas-drop-overlay').classList.add('hidden');
     }
 }
 
 function onCanvasDrop(e) {
     e.preventDefault();
+    setIframePointerEvents(true);
     document.getElementById('canvas-drop-overlay').classList.add('hidden');
     if (dragPayload && dragPayload.kind === 'new') {
         addCustomSection(dragPayload.type);
