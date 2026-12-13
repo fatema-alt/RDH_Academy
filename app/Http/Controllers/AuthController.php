@@ -39,30 +39,36 @@ class AuthController extends Controller
         $lowerInput = mb_strtolower($loginInput);
 
         if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
-            $candidate = User::whereRaw('LOWER(email) = ?', [$lowerInput])->first();
+            $candidates = User::whereRaw('LOWER(email) = ?', [$lowerInput])->get();
         } else {
-            $query = User::query();
-            if (Schema::hasColumn('users', 'username')) {
-                $query->whereRaw('LOWER(username) = ?', [$lowerInput])
-                    ->orWhere('phone', $loginInput);
-            } else {
-                $query->where('phone', $loginInput);
-            }
-            $candidate = $query->first();
+            $cleanPhone = preg_replace('/[^0-9+]/', '', $loginInput);
+            $hasUsername = Schema::hasColumn('users', 'username');
 
-            if (!$candidate) {
-                $nameMatches = User::whereRaw('LOWER(name) = ?', [$lowerInput])->take(2)->get();
-                if ($nameMatches->count() === 1) {
-                    $candidate = $nameMatches->first();
-                }
-            }
+            $candidates = User::query()
+                ->where(function ($q) use ($loginInput, $lowerInput, $cleanPhone, $hasUsername) {
+                    if ($hasUsername) {
+                        $q->whereRaw('LOWER(username) = ?', [$lowerInput])->orWhere('phone', $loginInput);
+                    } else {
+                        $q->where('phone', $loginInput);
+                    }
+                    if ($cleanPhone !== '' && $cleanPhone !== $loginInput) {
+                        $q->orWhere('phone', $cleanPhone);
+                    }
+                    $q->orWhereRaw('LOWER(name) = ?', [$lowerInput])
+                      ->orWhereRaw('LOWER(email) LIKE ?', [$lowerInput . '@%']);
+                })
+                ->take(10)
+                ->get();
         }
 
-        if (!$candidate || !Auth::attempt(['id' => $candidate->id, 'password' => $credentials['password']], $request->boolean('remember'))) {
+        $matchedUser = $candidates->first(fn (User $u) => Hash::check($credentials['password'], $u->password));
+
+        if (!$matchedUser) {
             AuditLog::record('auth.login_failed', null, ['login' => $loginInput], null, $request);
             return back()->withErrors(['email' => 'Invalid username, email/mobile number, or password.'])->onlyInput('email');
         }
 
+        Auth::login($matchedUser, $request->boolean('remember'));
         $user = Auth::user();
         if ($user->status !== 'active') {
             Auth::logout();
