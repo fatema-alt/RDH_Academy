@@ -9,97 +9,124 @@
     <link rel="apple-touch-icon" href="{{ asset('images/rdh-logo.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Pinyon+Script&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            --rdh-primary: {{ \App\Models\Setting::getValue('primary_color', '#0c0a09') }};
-            --rdh-accent: {{ \App\Models\Setting::getValue('accent_color', '#d4af37') }};
+            --rdh-primary: {{ \App\Models\Setting::getValue('primary_color', '#2B2118') }};
+            --rdh-accent: {{ \App\Models\Setting::getValue('accent_color', '#A8844A') }};
         }
     </style>
 </head>
-<body class="bg-stone-50 text-stone-900 antialiased min-h-screen flex flex-col">
+<body class="bg-[#FBF7F0] text-[#2B2118] antialiased min-h-screen flex flex-col selection:bg-[#DCC38B]/40 selection:text-[#2B2118]">
     @php
         $siteName = \App\Models\Setting::getValue('site_name', 'RDH Academy of Beautification');
         $siteLogo = \App\Models\Setting::getValue('site_logo', '/images/rdh-logo.webp');
         $currency = \App\Models\Setting::getValue('currency_symbol', '৳');
+        $contactPhone = \App\Models\Setting::getValue('contact_phone', '01816692116');
         $cartCount = auth()->check()
             ? \App\Models\Cart::where('user_id', auth()->id())->count()
             : \App\Models\Cart::where('session_id', session()->getId())->count();
     @endphp
 
-    <header class="bg-stone-950 text-stone-100 border-b border-amber-500/25 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2 flex items-center justify-between gap-4">
+    <div class="bg-[#1E1610] text-[#DCC38B] border-b border-[#A8844A]/20 text-center text-[11px] sm:text-xs tracking-[0.16em] uppercase py-2 px-3">
+        <a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">
+            Free Career Session &middot; Call {{ $contactPhone }}
+        </a>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-[#2B2118]/95 backdrop-blur-md border-b border-[#A8844A]/30 text-[#F3E8D4] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 py-2 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="document.getElementById('public-mobile-menu').classList.toggle('hidden')"
-                        class="md:hidden p-2 rounded-lg border border-stone-800 text-stone-300 hover:text-amber-400" aria-label="Menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        class="lg:hidden p-2 rounded-lg border border-[#A8844A]/40 text-[#F3E8D4] hover:border-[#DCC38B] transition" aria-label="Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <a href="{{ route('home') }}" class="flex items-center gap-3">
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-10 sm:h-12 w-auto object-contain">
+                <a href="{{ route('home') }}" class="flex items-center shrink-0">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-12 sm:h-14 w-auto object-contain">
                 </a>
             </div>
 
-            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-stone-200">
-                <a href="{{ route('home') }}" class="hover:text-amber-400 transition {{ request()->routeIs('home') ? 'text-amber-400 font-semibold' : '' }}">Home</a>
+            <nav class="hidden lg:flex items-center gap-7 text-[12px] tracking-[0.15em] uppercase text-[#F3E8D4]/90">
+                <a href="{{ route('home') }}" class="py-1.5 border-b {{ request()->routeIs('home') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Home</a>
+
                 <div class="relative group">
-                    <a href="{{ route('courses.index') }}" class="inline-flex items-center gap-1 py-2 hover:text-amber-400 transition {{ request()->routeIs('courses.*') ? 'text-amber-400 font-semibold' : '' }}">
+                    <a href="{{ route('courses.index') }}" class="inline-flex items-center gap-1 py-2 border-b {{ request()->routeIs('courses.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">
                         <span>Courses</span>
-                        <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                        <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                     </a>
-                    <div class="hidden group-hover:block absolute left-0 top-full pt-1 w-48 z-50">
-                        <div class="bg-stone-950 border border-amber-500/30 rounded-xl shadow-xl py-1.5 text-xs">
-                            <a href="{{ route('courses.index') }}" class="block px-4 py-2 text-stone-200 hover:bg-stone-900 hover:text-amber-400 font-semibold border-b border-stone-800">All Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block px-4 py-2 text-stone-200 hover:bg-stone-900 hover:text-amber-400">Online Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block px-4 py-2 text-stone-200 hover:bg-stone-900 hover:text-amber-400">Offline Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block px-4 py-2 text-stone-200 hover:bg-stone-900 hover:text-amber-400">Recorded Courses</a>
+                    <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-52 z-50">
+                        <div class="bg-[#2B2118] border border-[#A8844A]/40 rounded-xl shadow-xl py-1.5 text-xs tracking-[0.1em] overflow-hidden">
+                            <a href="{{ route('courses.index') }}" class="block px-4 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B] font-medium border-b border-[#A8844A]/20">All Courses</a>
+                            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Online Courses</a>
+                            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Offline Courses</a>
+                            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Recorded Courses</a>
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('free-session.show') }}" class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500/25 font-semibold transition {{ request()->routeIs('free-session.*') ? 'ring-2 ring-amber-400' : '' }}">Free Session</a>
-                <a href="{{ route('about') }}" class="hover:text-amber-400 transition {{ request()->routeIs('about') ? 'text-amber-400 font-semibold' : '' }}">About & Team</a>
-                <a href="{{ route('blog.index') }}" class="hover:text-amber-400 transition {{ request()->routeIs('blog.*') ? 'text-amber-400 font-semibold' : '' }}">Blog</a>
-                <a href="{{ route('certificates.verify') }}" class="hover:text-amber-400 transition {{ request()->routeIs('certificates.*') ? 'text-amber-400 font-semibold' : '' }}">Verify Certificate</a>
-                <a href="{{ route('contact') }}" class="hover:text-amber-400 transition {{ request()->routeIs('contact') ? 'text-amber-400 font-semibold' : '' }}">Contact</a>
+
+                <a href="{{ route('free-session.show') }}" class="px-3.5 py-1.5 rounded-full border border-[#DCC38B]/50 bg-[#A8844A]/20 text-[#DCC38B] hover:bg-[#A8844A] hover:text-white transition {{ request()->routeIs('free-session.*') ? 'bg-[#A8844A] text-white' : '' }}">Free Session</a>
+                <a href="{{ route('about') }}" class="py-1.5 border-b {{ request()->routeIs('about') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">About</a>
+                <a href="{{ route('blog.index') }}" class="py-1.5 border-b {{ request()->routeIs('blog.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Journal</a>
+                <a href="{{ route('certificates.verify') }}" class="py-1.5 border-b {{ request()->routeIs('certificates.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Verify</a>
+                <a href="{{ route('contact') }}" class="py-1.5 border-b {{ request()->routeIs('contact') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Contact</a>
             </nav>
 
-            <div class="flex items-center gap-3 text-sm">
-                <a href="{{ route('cart.index') }}" class="relative px-3 py-1.5 rounded-lg border border-stone-700 text-stone-200 hover:border-amber-400/50 hover:text-amber-300 font-medium transition">
-                    Cart
+            <div class="flex items-center gap-2.5 text-xs tracking-[0.12em] uppercase">
+                <a href="{{ route('cart.index') }}" aria-label="Shopping Cart"
+                   class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
                     @if($cartCount > 0)
-                        <span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-stone-950">{{ $cartCount }}</span>
+                        <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[10px] font-semibold bg-[#DCC38B] text-[#2B2118] leading-none">{{ $cartCount }}</span>
                     @endif
                 </a>
 
                 @auth
                     @if(auth()->user()->isStaff())
-                        <a href="{{ route('admin.dashboard') }}" class="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-700 text-amber-300 hover:bg-stone-700 font-medium">Admin</a>
+                        <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium">Admin</a>
                     @endif
-                    <a href="{{ route('student.dashboard') }}" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-stone-950 hover:from-amber-400 hover:to-yellow-400 font-semibold">Portal</a>
+                    <a href="{{ route('student.dashboard') }}" aria-label="Student Portal"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+                        </svg>
+                        <span>Portal</span>
+                    </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-3 py-1.5 rounded-lg text-stone-200 hover:text-amber-300 font-medium">Sign In</a>
-                    <a href="{{ route('register') }}" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-stone-950 hover:from-amber-400 hover:to-yellow-400 font-semibold">Enroll</a>
+                    <a href="{{ route('login') }}" aria-label="Sign In" title="Sign In"
+                       class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+                        </svg>
+                    </a>
+                    <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">Enroll</a>
                 @endauth
             </div>
         </div>
 
-        <div id="public-mobile-menu" class="hidden md:hidden border-t border-stone-800 bg-stone-950 px-4 py-3 space-y-1 text-sm">
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">Home</a>
-            <a href="{{ route('courses.index') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">All Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block pl-6 pr-3 py-1.5 rounded-lg text-xs text-stone-400 hover:text-amber-400">• Online Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block pl-6 pr-3 py-1.5 rounded-lg text-xs text-stone-400 hover:text-amber-400">• Offline Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block pl-6 pr-3 py-1.5 rounded-lg text-xs text-stone-400 hover:text-amber-400">• Recorded Courses</a>
-            <a href="{{ route('free-session.show') }}" class="block px-3 py-2 rounded-lg text-amber-300 font-semibold hover:bg-stone-900">Free Session</a>
-            <a href="{{ route('about') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">About &amp; Team</a>
-            <a href="{{ route('blog.index') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">Blog</a>
-            <a href="{{ route('certificates.verify') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">Verify Certificate</a>
-            <a href="{{ route('contact') }}" class="block px-3 py-2 rounded-lg text-stone-200 hover:bg-stone-900">Contact</a>
+        <div id="public-mobile-menu" class="hidden lg:hidden border-t border-[#A8844A]/30 bg-[#2B2118] px-4 py-4 space-y-1 text-xs tracking-[0.14em] uppercase">
+            <a href="{{ route('home') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Home</a>
+            <a href="{{ route('courses.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">All Courses</a>
+            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Online Courses</a>
+            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Offline Courses</a>
+            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Recorded Courses</a>
+            <a href="{{ route('free-session.show') }}" class="block px-3 py-2.5 text-[#DCC38B] font-medium hover:bg-[#3A2D21]">Free Session</a>
+            <a href="{{ route('about') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">About &amp; Team</a>
+            <a href="{{ route('blog.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Journal</a>
+            <a href="{{ route('certificates.verify') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Verify Certificate</a>
+            <a href="{{ route('contact') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Contact</a>
+            @guest
+                <a href="{{ route('login') }}" class="block px-3 py-2.5 text-[#F3E8D4] border-t border-[#A8844A]/30 mt-2 pt-3">Sign In</a>
+            @endguest
         </div>
     </header>
 
     @if(session('status'))
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 text-sm">
+            <div class="bg-[#FFFDF9] border border-[#A8844A] text-[#2B2118] px-4 py-3 text-sm">
                 {{ session('status') }}
             </div>
         </div>
@@ -107,7 +134,7 @@
 
     @if($errors->any())
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-            <div class="rounded-xl bg-rose-50 border border-rose-200 text-amber-700 px-4 py-3 text-sm">
+            <div class="bg-rose-50 border border-rose-300 text-rose-900 px-4 py-3 text-sm">
                 <ul class="list-disc list-inside space-y-1">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -121,40 +148,46 @@
         @yield('content')
     </main>
 
-    <footer class="bg-stone-950 text-stone-300 mt-16 border-t border-amber-500/20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-            <div class="space-y-3">
-                <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-14 w-auto object-contain">
-                <p class="text-stone-400 leading-relaxed">{{ \App\Models\Setting::getValue('footer_about') }}</p>
+    <footer class="bg-[#2B2118] text-[#CDBB9C] border-t border-[#A8844A]/35 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
+            <div class="space-y-3 min-w-0">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-12 w-auto object-contain shrink-0">
+                    <span class="leading-none">
+                        <span class="block font-serif text-xl font-medium tracking-[0.12em] text-[#FBF7F0]">RDH</span>
+                        <span class="block text-[9px] tracking-[0.18em] uppercase text-[#CDBB9C] mt-1">Academy of Beautification</span>
+                    </span>
+                </a>
+                <p class="leading-relaxed text-[#CDBB9C]">{{ \App\Models\Setting::getValue('footer_about', 'Beauty training that turns learners into working professionals.') }}</p>
             </div>
-            <div>
-                <h4 class="text-amber-400 font-semibold mb-3">Explore</h4>
+            <div class="min-w-0">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Explore</h4>
                 <ul class="space-y-2">
-                    <li><a href="{{ route('courses.index') }}" class="hover:text-amber-300">Course Catalogue</a></li>
-                    <li><a href="{{ route('free-session.show') }}" class="hover:text-amber-300">Free Career Session</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-amber-300">About & Trainers</a></li>
-                    <li><a href="{{ route('blog.index') }}" class="hover:text-amber-300">Beauty Journal</a></li>
-                    <li><a href="{{ route('certificates.verify') }}" class="hover:text-amber-300">Certificate Verification</a></li>
+                    <li><a href="{{ route('courses.index') }}" class="hover:text-[#FBF7F0] transition">Course Catalogue</a></li>
+                    <li><a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">Free Career Session</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-[#FBF7F0] transition">About &amp; Trainers</a></li>
+                    <li><a href="{{ route('blog.index') }}" class="hover:text-[#FBF7F0] transition">Beauty Journal</a></li>
+                    <li><a href="{{ route('certificates.verify') }}" class="hover:text-[#FBF7F0] transition">Certificate Verification</a></li>
                 </ul>
             </div>
-            <div>
-                <h4 class="text-amber-400 font-semibold mb-3">Policies & Support</h4>
+            <div class="min-w-0">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Policies &amp; Support</h4>
                 <ul class="space-y-2">
-                    <li><a href="{{ route('pages.show', 'terms-and-content-policy') }}" class="hover:text-amber-300">Terms & Content Security</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-amber-300">Admissions Enquiry</a></li>
+                    <li><a href="{{ route('pages.show', 'terms-and-content-policy') }}" class="hover:text-[#FBF7F0] transition">Terms &amp; Content Security</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-[#FBF7F0] transition">Admissions Enquiry</a></li>
                     @auth
-                        <li><a href="{{ route('student.tickets') }}" class="hover:text-amber-300">Student Support Tickets</a></li>
+                        <li><a href="{{ route('student.tickets') }}" class="hover:text-[#FBF7F0] transition">Student Support Tickets</a></li>
                     @endauth
                 </ul>
             </div>
-            <div>
-                <h4 class="text-amber-400 font-semibold mb-3">Contact</h4>
-                <p class="text-stone-400">{{ \App\Models\Setting::getValue('contact_address') }}</p>
-                <p class="text-stone-400 mt-1">Phone: {{ \App\Models\Setting::getValue('contact_phone') }}</p>
-                <p class="text-stone-400">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
+            <div class="min-w-0">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Contact</h4>
+                <p class="leading-relaxed break-words">{{ \App\Models\Setting::getValue('contact_address') }}</p>
+                <p class="mt-2 break-words">Phone: {{ $contactPhone }}</p>
+                <p class="break-all">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
             </div>
         </div>
-        <div class="border-t border-stone-800 py-4 text-center text-xs text-stone-500">
+        <div class="border-t border-[#A8844A]/25 py-5 text-center text-xs tracking-[0.08em] text-[#A8967B]">
             &copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.
         </div>
     </footer>

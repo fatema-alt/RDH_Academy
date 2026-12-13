@@ -3,9 +3,9 @@
 @section('title', ($page->meta_title ?: $page->title) . ' — RDH Academy')
 
 @section('content')
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="font-serif text-3xl font-bold mb-6">{{ $page->title }}</h1>
-    <div class="bg-white rounded-2xl border border-stone-200 p-8 text-stone-700 leading-relaxed whitespace-pre-line">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <h1 class="font-serif text-[clamp(30px,4vw,44px)] font-medium text-[#2B2118] mb-6">{{ $page->title }}</h1>
+    <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-8 sm:p-10 text-[#2B2118] leading-relaxed whitespace-pre-line">
         {{ $page->content }}
     </div>
 </div>

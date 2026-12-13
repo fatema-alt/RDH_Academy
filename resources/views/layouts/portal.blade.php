@@ -7,10 +7,10 @@
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#0c0a09] text-stone-100 antialiased min-h-screen flex flex-col">
+<body class="bg-[#17120D] text-[#F3E8D4] antialiased min-h-screen flex flex-col">
     @php
         $portalUser = auth()->user();
         $portalNotifications = $portalUser
@@ -21,11 +21,11 @@
             : 0;
     @endphp
 
-    <header class="bg-stone-950 border-b border-stone-800 sticky top-0 z-40">
+    <header class="bg-[#2B2118] border-b border-[#A8844A]/35 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <button type="button" onclick="document.getElementById('portal-mobile-menu').classList.toggle('hidden')"
-                        class="md:hidden p-2 rounded-lg border border-stone-800 text-stone-300 hover:text-amber-400" aria-label="Menu">
+                        class="md:hidden p-2 border border-[#A8844A]/40 text-[#F3E8D4] hover:text-[#DCC38B]" aria-label="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2.5">
@@ -33,13 +33,13 @@
                 </a>
             </div>
 
-            <nav class="hidden md:flex items-center gap-2 text-xs font-medium text-stone-300">
-                <a href="{{ route('student.dashboard') }}" class="px-3 py-2 {{ request()->routeIs('student.dashboard') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">Overview</a>
-                <a href="{{ route('student.courses') }}" class="px-3 py-2 {{ request()->routeIs('student.courses') || request()->routeIs('learn.*') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">My courses</a>
-                <a href="{{ route('student.orders') }}" class="px-3 py-2 {{ request()->routeIs('student.orders*') || request()->routeIs('student.invoice') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">Orders &amp; invoices</a>
-                <a href="{{ route('student.sessions') }}" class="px-3 py-2 {{ request()->routeIs('student.sessions') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">Devices</a>
-                <a href="{{ route('student.tickets') }}" class="px-3 py-2 {{ request()->routeIs('student.tickets') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">Support</a>
-                <a href="{{ route('student.profile') }}" class="px-3 py-2 {{ request()->routeIs('student.profile') ? 'text-amber-400 font-semibold border-b-2 border-amber-400' : 'hover:text-white' }}">Profile</a>
+            <nav class="hidden md:flex items-center gap-3 text-xs tracking-[0.12em] uppercase font-medium text-[#CDBB9C]">
+                <a href="{{ route('student.dashboard') }}" class="px-3 py-2 {{ request()->routeIs('student.dashboard') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">Overview</a>
+                <a href="{{ route('student.courses') }}" class="px-3 py-2 {{ request()->routeIs('student.courses') || request()->routeIs('learn.*') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">My courses</a>
+                <a href="{{ route('student.orders') }}" class="px-3 py-2 {{ request()->routeIs('student.orders*') || request()->routeIs('student.invoice') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">Orders &amp; invoices</a>
+                <a href="{{ route('student.sessions') }}" class="px-3 py-2 {{ request()->routeIs('student.sessions') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">Devices</a>
+                <a href="{{ route('student.tickets') }}" class="px-3 py-2 {{ request()->routeIs('student.tickets') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">Support</a>
+                <a href="{{ route('student.profile') }}" class="px-3 py-2 {{ request()->routeIs('student.profile') ? 'text-[#DCC38B] border-b-2 border-[#DCC38B]' : 'hover:text-[#FBF7F0]' }}">Profile</a>
             </nav>
 
             <div class="flex items-center gap-3">
