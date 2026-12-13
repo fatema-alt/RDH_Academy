@@ -12,13 +12,12 @@
     @endif
 
     @if($sec['type'] === 'hero')
-        <section id="sec-hero" class="bg-[#2B2118] text-[#F3E8D4] py-16 border-b border-[#A8844A]/35">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
-                <div class="lg:col-span-7 space-y-5">
-                    <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy of Beautification" class="h-14 w-auto object-contain">
+        <section id="sec-hero" class="bg-[#2B2118] text-[#F3E8D4] py-10 sm:py-14 border-b border-[#A8844A]/35">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-start">
+                <div class="lg:col-span-7 space-y-5 pt-1">
                     @if(!empty($sec['badge']))
                         <span class="inline-flex items-center gap-2 px-3.5 py-1 bg-[#A8844A]/20 border border-[#DCC38B]/40 text-[#DCC38B] text-[11px] font-medium tracking-[0.16em] uppercase">
-                            {{ $sec['badge'] }}
+                            {{ str_replace([' • আসন সংখ্যা সীমিত', 'আসন সংখ্যা সীমিত'], '', $sec['badge']) }}
                         </span>
                     @endif
                     <h1 class="font-serif text-[clamp(32px,4.5vw,52px)] font-medium text-[#FBF7F0] leading-tight">
@@ -29,18 +28,14 @@
                     </p>
 
                     @if($batch)
-                        <div class="grid sm:grid-cols-3 gap-3 text-xs pt-2">
+                        <div class="grid sm:grid-cols-2 gap-3 text-xs pt-2">
                             <div class="bg-[#3A2D21] border border-[#A8844A]/30 p-3.5">
                                 <div class="text-[#DCC38B]">তারিখ ও সময়</div>
                                 <div class="font-medium text-[#FBF7F0] mt-1">{{ $batch->start_date?->format('d M Y') }} &bull; {{ $course->duration }}</div>
                             </div>
                             <div class="bg-[#3A2D21] border border-[#A8844A]/30 p-3.5">
                                 <div class="text-[#DCC38B]">মাধ্যম</div>
-                                <div class="font-medium text-[#FBF7F0] mt-1">{{ $batch->venue }}</div>
-                            </div>
-                            <div class="bg-[#3A2D21] border border-[#A8844A]/30 p-3.5">
-                                <div class="text-[#DCC38B]">বাকি আসন</div>
-                                <div class="font-medium text-[#DCC38B] mt-1">{{ $batch->availableSeats() }} টি সিট বাকি</div>
+                                <div class="font-medium text-[#FBF7F0] mt-1">{{ str_ireplace('Zoom', 'Google Meet', $batch->venue) }}</div>
                             </div>
                         </div>
                     @endif

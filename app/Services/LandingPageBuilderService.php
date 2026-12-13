@@ -368,7 +368,7 @@ class LandingPageBuilderService
                 'type' => 'hero',
                 'label' => 'Hero Banner & Booking Form',
                 'enabled' => true,
-                'badge' => '১০০% ফ্রি ওরিয়েন্টেশন সেশন • আসন সংখ্যা সীমিত',
+                'badge' => '১০০% ফ্রি ওরিয়েন্টেশন সেশন',
                 'heading' => 'Free Beautification & Career Orientation Session',
                 'subtitle' => 'হাবিবা আক্তারের সাথে সম্পূর্ণ ফ্রি বিউটিফিকেশন ও ক্যারিয়ার গাইডলাইন সেশন—মেকআপ, হেয়ার, স্কিন কেয়ার ও পার্লার বিজনেস রোডম্যাপ।',
                 'cta_text' => 'Book Your Free Session Seat ↓',
