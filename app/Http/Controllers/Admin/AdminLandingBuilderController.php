@@ -4,11 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\CourseType;
+use App\Models\Faq;
+use App\Models\Instructor;
 use App\Models\Media;
+use App\Models\Post;
+use App\Models\Testimonial;
 use App\Services\LandingPageBuilderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class AdminLandingBuilderController extends Controller
@@ -68,6 +76,71 @@ class AdminLandingBuilderController extends Controller
         return redirect()
             ->route('admin.landing-builder', ['page' => $page])
             ->with('status', ucfirst(str_replace('-', ' ', $page)) . ' reset to default template.');
+    }
+
+    public function preview(Request $request, LandingPageBuilderService $builder): Response
+    {
+        $data = $request->validate([
+            'page' => ['nullable', 'string'],
+            'sections_json' => ['required', 'string'],
+        ]);
+
+        $page = $builder->normalizePage((string) ($data['page'] ?? 'home'));
+        $decoded = json_decode($data['sections_json'], true);
+        $pageSections = is_array($decoded) ? $decoded : $builder->getSectionsForPage($page);
+
+        $html = match ($page) {
+            'home' => view('public.home', [
+                'featuredCourses' => Course::with(['category', 'courseType', 'instructor', 'variants'])
+                    ->published()->where('is_featured', true)->orderBy('sort_order')->take(6)->get(),
+                'categories' => Category::where('is_active', true)->withCount('courses')->orderBy('sort_order')->get(),
+                'courseTypes' => CourseType::withCount('courses')->get(),
+                'testimonials' => Testimonial::where('is_featured', true)->orderBy('sort_order')->take(6)->get(),
+                'founder' => Instructor::where('is_founder', true)->where('is_active', true)->first(),
+                'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->take(6)->get(),
+                'recentPosts' => Post::published()->latest('published_at')->take(3)->get(),
+                'pageSections' => $pageSections,
+            ])->render(),
+            'about' => view('public.about', [
+                'instructors' => Instructor::where('is_active', true)->orderBy('sort_order')->get(),
+                'gallery' => Media::where('collection', 'gallery')->latest()->take(12)->get(),
+                'pageSections' => $pageSections,
+            ])->render(),
+            'courses' => view('public.courses.index', [
+                'courses' => Course::with(['category', 'courseType', 'instructor', 'batches', 'variants'])->published()->orderBy('sort_order')->paginate(12),
+                'categories' => Category::where('is_active', true)->orderBy('sort_order')->get(),
+                'courseTypes' => CourseType::all(),
+                'pageSections' => $pageSections,
+            ])->render(),
+            'contact' => view('public.contact', [
+                'pageSections' => $pageSections,
+            ])->render(),
+            'blog' => view('public.blog.index', [
+                'posts' => Post::published()->latest('published_at')->paginate(9),
+                'categories' => Post::published()->distinct()->pluck('category_name'),
+                'pageSections' => $pageSections,
+            ])->render(),
+            'verify' => view('public.certificates.verify', [
+                'code' => '',
+                'certificate' => null,
+                'pageSections' => $pageSections,
+            ])->render(),
+            default => (function () use ($pageSections) {
+                $course = Course::with(['instructor', 'batches.schedules', 'modules.lessons'])
+                    ->where('slug', 'free-beautification-career-session')
+                    ->first() ?? Course::with(['instructor', 'batches.schedules', 'modules.lessons'])->first();
+
+                return view('public.free-session', [
+                    'course' => $course,
+                    'batch' => $course?->batches()->whereIn('status', ['upcoming', 'ongoing'])->latest()->first(),
+                    'founder' => Instructor::where('is_founder', true)->first(),
+                    'testimonials' => Testimonial::where('is_featured', true)->orderBy('sort_order')->take(3)->get(),
+                    'sections' => $pageSections,
+                ])->render();
+            })(),
+        };
+
+        return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     public function uploadMedia(Request $request): JsonResponse

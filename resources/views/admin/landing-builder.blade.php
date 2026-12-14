@@ -279,6 +279,8 @@
             <button type="button" onclick="toggleSection(activeIndex)" title="Toggle Visibility" class="px-1.5 py-0.5 rounded hover:bg-white/10 text-stone-300 cursor-pointer">&#128065;</button>
             <button type="button" onclick="duplicateSection(activeIndex)" title="Duplicate" class="px-1.5 py-0.5 rounded hover:bg-white/10 text-stone-300 cursor-pointer">&#10064;</button>
             <button type="button" onclick="removeSection(activeIndex)" title="Delete Section" class="px-1.5 py-0.5 rounded hover:bg-rose-500/20 text-rose-400 cursor-pointer">&#128465;</button>
+            <span class="h-3.5 w-px bg-white/15"></span>
+            <span id="preview-sync-badge" class="text-[10px] text-emerald-400 px-1.5">Live</span>
         </div>
 
         <div class="flex-1 w-full flex justify-center min-h-0">
@@ -451,6 +453,7 @@ function addCustomSection(type, insertAt = null) {
     } else {
         sections.push(sec);
         activeIndex = sections.length - 1;
+        pendingScrollToBottom = true;
     }
     renderAll();
 }
@@ -576,16 +579,89 @@ function updateField(idx, key, value) {
     sections[idx][key] = value;
     markUnsaved();
     syncJson();
+    scheduleLivePreview();
 }
 
 function updateLines(idx, key, value) {
     sections[idx][key] = value.split('\n').map(s => s.trim()).filter(Boolean);
     markUnsaved();
     syncJson();
+    scheduleLivePreview();
 }
 
 function syncJson() {
     document.getElementById('sections_json').value = JSON.stringify(sections);
+}
+
+let previewTimer = null;
+let previewAbort = null;
+let pendingScrollToBottom = false;
+
+function scheduleLivePreview() {
+    const badge = document.getElementById('preview-sync-badge');
+    if (badge) {
+        badge.textContent = 'Updating...';
+        badge.className = 'text-[10px] text-[#DCC38B] px-1.5';
+    }
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshLivePreview, 250);
+}
+
+async function refreshLivePreview() {
+    const frame = document.getElementById('preview-frame');
+    const badge = document.getElementById('preview-sync-badge');
+    if (!frame) return;
+
+    let prevScrollY = 0;
+    try {
+        prevScrollY = frame.contentWindow ? frame.contentWindow.scrollY : 0;
+    } catch (e) {}
+
+    if (previewAbort) previewAbort.abort();
+    previewAbort = new AbortController();
+
+    try {
+        const res = await fetch(@json(route('admin.landing-builder.preview')), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'text/html',
+                'X-CSRF-TOKEN': @json(csrf_token()),
+            },
+            body: JSON.stringify({
+                page: @json($activePage),
+                sections_json: JSON.stringify(sections),
+            }),
+            signal: previewAbort.signal,
+        });
+        if (!res.ok) throw new Error('Preview failed');
+        const html = await res.text();
+        const scrollBottom = pendingScrollToBottom;
+        pendingScrollToBottom = false;
+
+        frame.onload = () => {
+            try {
+                if (scrollBottom) {
+                    const docH = frame.contentDocument?.body?.scrollHeight || 0;
+                    frame.contentWindow.scrollTo({ top: docH, behavior: 'smooth' });
+                } else if (prevScrollY > 0) {
+                    frame.contentWindow.scrollTo(0, prevScrollY);
+                }
+            } catch (e) {}
+        };
+        frame.srcdoc = html;
+
+        if (badge) {
+            badge.textContent = 'Live';
+            badge.className = 'text-[10px] text-emerald-400 px-1.5';
+        }
+    } catch (err) {
+        if (err.name === 'AbortError') return;
+        if (badge) {
+            badge.textContent = 'Preview error';
+            badge.className = 'text-[10px] text-rose-400 px-1.5';
+        }
+    }
 }
 
 /* Media Library Modal */
@@ -739,7 +815,7 @@ function renderContentFields(idx, sec) {
     if (t === 'contact_form_section') return fieldInput(idx, 'card_heading', 'Studio Card Heading');
     if (t === 'courses_catalogue' || t === 'blog_grid') return `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 text-xs text-stone-400">Dynamic database feed. Reorder in Sections or toggle in Advanced.</div>`;
     if (t === 'hero') return [fieldInput(idx, 'badge', 'Top Badge'), fieldInput(idx, 'heading', 'Hero Headline'), fieldInput(idx, 'subtitle', 'Hero Subtitle', 'textarea'), fieldInput(idx, 'cta_text', 'Hero CTA Button'), fieldInput(idx, 'form_badge', 'Form Badge'), fieldInput(idx, 'form_title', 'Form Heading'), fieldInput(idx, 'form_subtitle', 'Form Subtitle', 'textarea'), fieldInput(idx, 'submit_text', 'Submit Button Text')].join('');
-    if (t === 'founder_intro') return [fieldInput(idx, 'section_heading', 'Section Heading'), fieldInput(idx, 'name', 'Instructor Name'), fieldInput(idx, 'role', 'Role / Subtitle'), fieldInput(idx, 'bio', 'Intro Bio', 'textarea'), linesInput(idx, 'bullets', 'Highlight Bullets'), fieldInput(idx, 'quote', 'Featured Quote', 'textarea'), mediaInput(idx, 'image', 'Founder Portrait')].join('');
+    if (t === 'founder_intro') return [fieldInput(idx, 'section_heading', 'Section Heading'), fieldInput(idx, 'name', 'Instructor Name'), fieldInput(idx, 'role', 'Role / Subtitle'), fieldInput(idx, 'bio', 'Intro Bio', 'textarea'), linesInput(idx, 'bullets', 'Highlight Bullets'), fieldInput(idx, 'quote', 'Featured Quote', 'textarea'), fieldInput(idx, 'closing_1', 'Closing Paragraph 1', 'textarea'), fieldInput(idx, 'closing_2', 'Closing Paragraph 2', 'textarea'), mediaInput(idx, 'image', 'Founder Portrait')].join('');
     if (t === 'benefits') return [fieldInput(idx, 'heading', 'Main Benefits Heading'), linesInput(idx, 'outcomes', 'Learning Outcomes'), fieldInput(idx, 'side_heading', 'Right Card Heading'), linesInput(idx, 'side_bullets', 'Right Card Bullets'), fieldInput(idx, 'side_cta', 'Right Card Button')].join('');
     if (t === 'testimonials') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle')].join('');
 
@@ -824,7 +900,7 @@ function renderInspector() {
                     <option value="square" ${frame==='square'?'selected':''}>Crisp Square</option>
                 </select></div>`;
         }
-        if (sec.type === 'custom_image_text') {
+        if (sec.type === 'custom_image_text' || sec.type === 'founder_intro') {
             html += `<div><label class="block text-[11px] text-stone-400 mb-1">Image Position</label>
                 <select onchange="updateField(${activeIndex}, 'image_position', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
                     <option value="left" ${pos==='left'?'selected':''}>Left</option>
@@ -938,15 +1014,18 @@ function updateFloatingBar() {
     }
 }
 
-function renderAll() {
+function renderAll(skipPreview = false) {
     syncJson();
     renderSectionsNav();
     renderInspector();
     renderHistory();
     updateFloatingBar();
+    if (!skipPreview) {
+        scheduleLivePreview();
+    }
 }
 
-renderAll();
+renderAll(true);
 </script>
 </body>
 </html>

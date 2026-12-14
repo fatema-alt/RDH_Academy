@@ -174,6 +174,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::put('/content/enquiries/{enquiry}', [AdminContentController::class, 'updateEnquiry'])->name('content.enquiries.update');
 
         Route::get('/landing-builder', [AdminLandingBuilderController::class, 'index'])->name('landing-builder');
+        Route::post('/landing-builder/preview', [AdminLandingBuilderController::class, 'preview'])->name('landing-builder.preview');
         Route::post('/landing-builder', [AdminLandingBuilderController::class, 'save'])->name('landing-builder.save');
         Route::post('/landing-builder/reset', [AdminLandingBuilderController::class, 'reset'])->name('landing-builder.reset');
         Route::post('/landing-builder/upload-media', [AdminLandingBuilderController::class, 'uploadMedia'])->name('landing-builder.upload');
