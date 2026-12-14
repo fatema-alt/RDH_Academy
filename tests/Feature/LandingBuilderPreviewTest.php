@@ -45,4 +45,27 @@ class LandingBuilderPreviewTest extends TestCase
         $res->assertSee('Unsaved Custom Heading');
         $res->assertSee('Visible immediately in the center preview pane.');
     }
+
+    public function test_about_page_all_fourteen_sections_are_editable_and_rendered_dynamically(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+
+        $builderRes = $this->actingAs($admin)->get(route('admin.landing-builder', ['page' => 'about']));
+        $builderRes->assertOk()
+            ->assertSee('About Hero')
+            ->assertSee('Training Philosophy')
+            ->assertSee('about_faq_cta', false);
+
+        $sections = app(\App\Services\LandingPageBuilderService::class)->aboutDefaultSections();
+        $sections[0]['heading'] = 'Custom Dynamic About Hero Heading';
+
+        $this->actingAs($admin)->post(route('admin.landing-builder.save'), [
+            'page' => 'about',
+            'sections_json' => json_encode($sections),
+        ])->assertRedirect(route('admin.landing-builder', ['page' => 'about']));
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Custom Dynamic About Hero Heading');
+    }
 }

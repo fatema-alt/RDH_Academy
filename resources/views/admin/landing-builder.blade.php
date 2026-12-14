@@ -798,19 +798,141 @@ function renderContentFields(idx, sec) {
         ].join('');
     }
     if (t === 'home_founder') return [fieldInput(idx, 'eyebrow', 'Eyebrow Label'), fieldInput(idx, 'name', 'Founder Name'), fieldInput(idx, 'quote', 'Script Quote'), fieldInput(idx, 'seal_text', 'Award Seal Text'), mediaInput(idx, 'image', 'Founder Portrait'), linesInput(idx, 'bullets', 'Highlights'), fieldInput(idx, 'cta_text', 'Button Text')].join('');
-    if (t === 'home_stories' || t === 'about_faculty') return fieldInput(idx, 'heading', 'Section Heading');
+    if (t === 'home_stories') return fieldInput(idx, 'heading', 'Section Heading');
     if (t === 'home_faq_contact') return [fieldInput(idx, 'faq_heading', 'FAQ Heading'), fieldInput(idx, 'card_heading', 'Admissions Card Heading'), fieldInput(idx, 'card_subtitle', 'Admissions Card Subtitle', 'textarea')].join('');
-    if (t === 'about_hero') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Headline'), fieldInput(idx, 'body', 'Story Paragraph', 'textarea')].join('');
-    if (t === 'about_pillars') {
-        return [1, 2, 3].map(n => `
+    if (t === 'about_hero') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Main Heading', 'textarea'),
+            fieldInput(idx, 'body', 'Description', 'textarea'),
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'primary_cta_text', 'Primary Button')}${fieldInput(idx, 'primary_cta_url', 'Primary URL')}</div>`,
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'secondary_cta_text', 'Secondary Button')}${fieldInput(idx, 'secondary_cta_url', 'Secondary URL')}</div>`,
+            mediaInput(idx, 'image', 'Hero Image'),
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'badge_title', 'Badge Title')}${fieldInput(idx, 'badge_subtitle', 'Badge Subtitle')}</div>`,
+        ].join('');
+    }
+    if (t === 'about_stats') {
+        return [1, 2, 3, 4].map(n => `
             <div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2">
-                <div class="text-[10px] font-bold text-[#DCC38B] uppercase">Pillar ${n}</div>
-                ${fieldInput(idx, `p${n}_eyebrow`, 'Eyebrow')}
-                ${fieldInput(idx, `p${n}_title`, 'Title')}
-                ${fieldInput(idx, `p${n}_body`, 'Description', 'textarea')}
+                <div class="text-[10px] font-bold text-[#DCC38B] uppercase">Statistic ${n}</div>
+                <div class="grid grid-cols-2 gap-2">${fieldInput(idx, `s${n}_value`, 'Number / Value')}${fieldInput(idx, `s${n}_label`, 'Label')}</div>
+                ${fieldInput(idx, `s${n}_sub`, 'Subtitle')}
             </div>`).join('');
     }
-    if (t === 'about_admissions') return [fieldInput(idx, 'heading', 'Heading'), linesInput(idx, 'bullets', 'Eligibility Bullets'), fieldInput(idx, 'campus_label', 'Campus Title')].join('');
+    if (t === 'about_story') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            mediaInput(idx, 'image', 'Story Image'),
+            linesInput(idx, 'paragraphs', 'Story Paragraphs (One paragraph per line)'),
+        ].join('');
+    }
+    if (t === 'about_pillars') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Section Heading'),
+            `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2"><div class="text-[10px] font-bold text-[#DCC38B] uppercase">Mission</div>${fieldInput(idx, 'mission_title', 'Title')}${fieldInput(idx, 'mission_body', 'Statement', 'textarea')}</div>`,
+            `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2"><div class="text-[10px] font-bold text-[#DCC38B] uppercase">Vision</div>${fieldInput(idx, 'vision_title', 'Title')}${fieldInput(idx, 'vision_body', 'Statement', 'textarea')}</div>`,
+            `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2"><div class="text-[10px] font-bold text-[#DCC38B] uppercase">Values</div>${fieldInput(idx, 'values_title', 'Title')}${linesInput(idx, 'values', 'Core Values (One per line)')}</div>`,
+        ].join('');
+    }
+    if (t === 'about_why') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            linesInput(idx, 'items', 'Features (Format: Title | Description)'),
+        ].join('');
+    }
+    if (t === 'about_faculty') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'name', 'Founder Name'),
+            fieldInput(idx, 'designation', 'Designation'),
+            fieldInput(idx, 'badge', 'Badge Text'),
+            mediaInput(idx, 'image', 'Founder Portrait'),
+            linesInput(idx, 'bio_paragraphs', 'Biography Paragraphs (One per line)'),
+            fieldInput(idx, 'quote', 'Personal Quote', 'textarea'),
+            fieldInput(idx, 'achievements_heading', 'Achievements Heading'),
+            linesInput(idx, 'achievements', 'Achievements (One per line)'),
+        ].join('');
+    }
+    if (t === 'about_philosophy') {
+        return [
+            fieldInput(idx, 'badge', 'Highlight Badge'),
+            fieldInput(idx, 'heading', 'Heading'),
+            fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'),
+            linesInput(idx, 'stages', 'Stages (Format: Title | Description)'),
+        ].join('');
+    }
+    if (t === 'about_programs') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            linesInput(idx, 'items', 'Programs (Format: Title | Keyword | ImageURL)'),
+        ].join('');
+    }
+    if (t === 'about_learning') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            ...[1, 2, 3].map(n => `
+                <div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2">
+                    <div class="text-[10px] font-bold text-[#DCC38B] uppercase">Format Card ${n}</div>
+                    <div class="grid grid-cols-2 gap-2">${fieldInput(idx, `f${n}_badge`, 'Badge')}${fieldInput(idx, `f${n}_title`, 'Title')}</div>
+                    ${fieldInput(idx, `f${n}_desc`, 'Description', 'textarea')}
+                    ${mediaInput(idx, `f${n}_image`, 'Card Image')}
+                    ${fieldInput(idx, `f${n}_url`, 'Link URL')}
+                </div>`),
+        ].join('');
+    }
+    if (t === 'about_careers') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            fieldInput(idx, 'description', 'Description', 'textarea'),
+            linesInput(idx, 'items', 'Career Cards (Format: Role Title | Description)'),
+        ].join('');
+    }
+    if (t === 'about_gallery') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            ...[1, 2, 3, 4].map(n => `
+                <div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 space-y-2">
+                    <div class="text-[10px] font-bold text-[#DCC38B] uppercase">Gallery Tile ${n}</div>
+                    ${fieldInput(idx, `img${n}_label`, 'Caption Label')}
+                    ${mediaInput(idx, `img${n}`, 'Image')}
+                </div>`),
+        ].join('');
+    }
+    if (t === 'about_stories') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+        ].join('');
+    }
+    if (t === 'about_admissions') {
+        return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow'),
+            fieldInput(idx, 'heading', 'Heading'),
+            fieldInput(idx, 'policy_heading', 'Policy Subheading'),
+            linesInput(idx, 'bullets', 'Eligibility Bullets (One per line)'),
+            fieldInput(idx, 'campus_label', 'Campus Card Title'),
+            fieldInput(idx, 'steps_heading', 'Steps Subheading'),
+            linesInput(idx, 'steps', 'Admission Steps (Format: Step Title | Description)'),
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`,
+        ].join('');
+    }
+    if (t === 'about_faq_cta') {
+        return [
+            fieldInput(idx, 'faq_eyebrow', 'FAQ Eyebrow'),
+            fieldInput(idx, 'faq_heading', 'FAQ Heading'),
+            linesInput(idx, 'faqs', 'FAQs (Format: Question | Answer)'),
+            fieldInput(idx, 'cta_heading', 'Final CTA Heading', 'textarea'),
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_primary_text', 'Primary Button')}${fieldInput(idx, 'cta_primary_url', 'Primary URL')}</div>`,
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_secondary_text', 'Secondary Button')}${fieldInput(idx, 'cta_secondary_url', 'Secondary URL')}</div>`,
+        ].join('');
+    }
     if (t === 'page_hero' || t === 'verify_card') return [fieldInput(idx, 'eyebrow', 'Eyebrow'), fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea')].join('');
     if (t === 'contact_form_section') return fieldInput(idx, 'card_heading', 'Studio Card Heading');
     if (t === 'courses_catalogue' || t === 'blog_grid') return `<div class="p-3 rounded-xl bg-[#0d1117] border border-white/10 text-xs text-stone-400">Dynamic database feed. Reorder in Sections or toggle in Advanced.</div>`;
