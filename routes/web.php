@@ -136,6 +136,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
 
     Route::middleware('staff:batches.manage')->group(function () {
         Route::post('/courses/{course}/batches', [AdminCourseController::class, 'storeBatch'])->name('courses.batches.store');
+        Route::delete('/courses/{course}/batches/{batch}', [AdminCourseController::class, 'destroyBatch'])->name('courses.batches.destroy');
         Route::post('/batches/{batch}/attendance', [AdminCourseController::class, 'markAttendance'])->name('batches.attendance');
     });
 

@@ -45,7 +45,7 @@
     <div class="grid lg:grid-cols-12 gap-6 items-start">
         {{-- Left Step Rail --}}
         <nav class="lg:col-span-2 flex lg:flex-col gap-1.5 overflow-x-auto lg:sticky lg:top-4" id="step-rail">
-            @foreach(['Basics', 'Price & access', 'Cover image', 'Page content', 'Lessons', 'Batches & packages', 'SEO'] as $idx => $stepName)
+            @foreach(['Basics', 'Price & access', 'Cover image', 'Page content', 'Lessons', 'Batches', 'SEO'] as $idx => $stepName)
                 <button type="button" data-step="{{ $idx }}" onclick="goStep({{ $idx }})"
                         class="step-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left text-xs font-medium whitespace-nowrap transition {{ $idx === 0 ? 'bg-stone-950 text-amber-400 border-stone-950 font-semibold' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50' }}">
                     <span class="step-num w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 {{ $idx === 0 ? 'bg-amber-500 text-stone-950' : 'bg-stone-100 text-stone-700' }}">
@@ -658,11 +658,11 @@
                 </form>
             </section>
 
-            {{-- Step 6: Batches & packages --}}
+            {{-- Step 6: Batches --}}
             <section class="step-pane hidden space-y-5" data-pane="5">
                 <div>
-                    <h3 class="font-serif text-xl font-bold">6 · Batches &amp; packages</h3>
-                    <p class="text-xs text-stone-500">Optional. Manage live/offline cohorts and course pricing variants.</p>
+                    <h3 class="font-serif text-xl font-bold">6 · Batches</h3>
+                    <p class="text-xs text-stone-500">Optional. Manage live/offline cohorts and student attendance.</p>
                 </div>
 
                 <div class="rounded-xl bg-stone-50 border border-stone-200 p-3 text-xs text-stone-600" id="batch-note"></div>
@@ -678,7 +678,19 @@
 
                 @foreach($course->batches as $batch)
                     <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs space-y-2">
-                        <div class="font-semibold">{{ $batch->name }} ({{ $batch->students->count() }}/{{ $batch->seat_limit }} enrolled)</div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="font-semibold">
+                                {{ $batch->name }} ({{ $batch->students->count() }}/{{ $batch->seat_limit }} enrolled)
+                                @if($batch->venue)
+                                    <span class="font-normal text-stone-500">&middot; {{ $batch->venue }}</span>
+                                @endif
+                            </div>
+                            <form method="POST" action="{{ route('admin.courses.batches.destroy', [$course, $batch]) }}"
+                                  onsubmit="return window.rdhConfirmForm(event, 'Remove this batch?')">
+                                @csrf @method('DELETE')
+                                <button class="text-rose-700 hover:underline font-medium cursor-pointer">Remove</button>
+                            </form>
+                        </div>
                         @if($batch->students->isNotEmpty())
                             <form method="POST" action="{{ route('admin.batches.attendance', $batch) }}" class="space-y-2">
                                 @csrf
@@ -698,27 +710,6 @@
                         @endif
                     </div>
                 @endforeach
-
-                <div class="pt-4 border-t border-stone-200 space-y-3">
-                    <div class="font-semibold text-xs text-stone-700">Packages / Variants</div>
-                    <form method="POST" action="{{ route('admin.courses.variants.store', $course) }}" class="grid sm:grid-cols-4 gap-2 text-xs">
-                        @csrf
-                        <input type="text" name="name" placeholder="Package name *" required class="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2">
-                        <input type="number" step="0.01" name="price" placeholder="Price (৳) *" required class="rounded-lg border border-stone-300 px-3 py-2">
-                        <input type="number" step="0.01" name="sale_price" placeholder="Sale price (৳)" class="rounded-lg border border-stone-300 px-3 py-2">
-                        <input type="text" name="description" placeholder="Short description (optional)" class="sm:col-span-3 rounded-lg border border-stone-300 px-3 py-2">
-                        <button class="rounded-lg bg-stone-950 text-amber-400 font-semibold py-2">+ Add Package</button>
-                    </form>
-                    @foreach($course->variants as $v)
-                        <div class="flex items-center justify-between text-xs py-1.5 border-b border-stone-100">
-                            <span><strong>{{ $v->name }}</strong> — ৳{{ number_format($v->effectivePrice()) }}</span>
-                            <form method="POST" action="{{ route('admin.courses.variants.destroy', [$course, $v]) }}">
-                                @csrf @method('DELETE')
-                                <button class="text-rose-700 hover:underline">Remove</button>
-                            </form>
-                        </div>
-                    @endforeach
-                </div>
             </section>
 
             {{-- Bottom Step Navigation --}}

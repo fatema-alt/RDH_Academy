@@ -504,6 +504,15 @@ class AdminCourseController extends Controller
         return back()->with('status', 'Batch created.')->with('active_step', 5);
     }
 
+    public function destroyBatch(Course $course, Batch $batch): RedirectResponse
+    {
+        abort_unless($batch->course_id === $course->id, 404);
+        AuditLog::record('batch.deleted', $batch, ['course_id' => $course->id, 'name' => $batch->name]);
+        $batch->delete();
+
+        return back()->with('status', 'Batch removed.')->with('active_step', 5);
+    }
+
     public function markAttendance(Request $request, Batch $batch): RedirectResponse
     {
         $data = $request->validate([
