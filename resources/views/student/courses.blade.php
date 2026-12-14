@@ -31,6 +31,11 @@
                         <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-gold w-full">
                             Open Lesson Player &rarr;
                         </a>
+                        @if($enr->course->drive_link)
+                            <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
+                                {{ $enr->course->drive_link_title ?: 'Product List / Drive' }} &nearr;
+                            </a>
+                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-[#7B6B58] col-span-full">No active courses.</p>
@@ -49,6 +54,11 @@
                             <a href="{{ route('certificates.verify', ['code' => $enr->certificate->certificate_code]) }}" class="rdh-btn-gold w-full">View / Verify Certificate</a>
                         @endif
                         <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-outline w-full">Review Lessons</a>
+                        @if($enr->course->drive_link)
+                            <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
+                                {{ $enr->course->drive_link_title ?: 'Product List / Drive' }} &nearr;
+                            </a>
+                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-[#7B6B58] col-span-full">No completed courses yet.</p>

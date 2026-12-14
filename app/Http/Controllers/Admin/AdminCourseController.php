@@ -513,6 +513,23 @@ class AdminCourseController extends Controller
         return back()->with('status', 'Batch removed.')->with('active_step', 5);
     }
 
+    public function updateDriveLink(Request $request, Course $course): RedirectResponse
+    {
+        $data = $request->validate([
+            'drive_link_title' => ['nullable', 'string', 'max:190'],
+            'drive_link' => ['nullable', 'url', 'max:1000'],
+        ]);
+
+        $course->update([
+            'drive_link_title' => !empty($data['drive_link_title']) ? trim($data['drive_link_title']) : null,
+            'drive_link' => !empty($data['drive_link']) ? trim($data['drive_link']) : null,
+        ]);
+
+        AuditLog::record('course.drive_link_updated', $course, ['has_link' => !empty($course->drive_link)]);
+
+        return back()->with('status', 'Course Google Drive link updated.')->with('active_step', 4);
+    }
+
     public function markAttendance(Request $request, Batch $batch): RedirectResponse
     {
         $data = $request->validate([

@@ -223,6 +223,26 @@ class LearningController extends Controller
         ]);
     }
 
+    public function openCourseDrive(Request $request, Course $course): RedirectResponse
+    {
+        $user = auth()->user();
+        abort_if(empty($course->drive_link), 404, 'No course drive link configured.');
+
+        $hasAccess = $user->isStaff() || $user->enrollments()
+            ->where('course_id', $course->id)
+            ->whereIn('status', ['active', 'completed'])
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->exists();
+
+        abort_unless($hasAccess, 403, 'You must be enrolled in this course to access its resources.');
+
+        AuditLog::record('course.drive_opened', $course, [
+            'student_email' => $user->maskedEmail(),
+        ], $user->id, $request);
+
+        return redirect()->away($course->drive_link);
+    }
+
     public function downloadResource(Request $request, LessonResource $resource, VideoSecurityService $videoSecurity)
     {
         $user = auth()->user();

@@ -68,4 +68,58 @@ class LessonDriveLinkTest extends TestCase
             ->get(route('learn.resource.download', $resource))
             ->assertRedirect($driveUrl);
     }
+
+    public function test_admin_can_set_overall_course_drive_link_and_enrolled_student_sees_it(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = Course::where('slug', 'online-beautification-course')->firstOrFail();
+
+        $module = CourseModule::create(['course_id' => $course->id, 'title' => 'Intro', 'sort_order' => 1]);
+        $lesson = Lesson::create([
+            'course_id' => $course->id,
+            'course_module_id' => $module->id,
+            'title' => 'Lesson 1',
+            'slug' => 'lesson-1-drive',
+            'video_provider' => 'youtube',
+            'video_path' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'duration_seconds' => 300,
+            'sort_order' => 1,
+        ]);
+
+        $courseDriveUrl = 'https://drive.google.com/drive/folders/OverallCourseFolder123';
+
+        $this->actingAs($admin)->post(route('admin.courses.drive-link.update', $course), [
+            'drive_link_title' => 'Full Course Product List',
+            'drive_link' => $courseDriveUrl,
+        ])->assertRedirect();
+
+        // Non-enrolled student cannot access
+        $this->actingAs($student)
+            ->get(route('learn.course.drive', $course->slug))
+            ->assertForbidden();
+
+        // Enrolled student sees it in My Courses and Lesson Player and can open it
+        Enrollment::create([
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'active',
+            'enrolled_at' => now(),
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('student.courses'))
+            ->assertOk()
+            ->assertSee('Full Course Product List');
+
+        $this->actingAs($student)
+            ->get(route('learn.player', [$course->slug, $lesson->slug]))
+            ->assertOk()
+            ->assertSee('Full Course Product List')
+            ->assertSee('Open Google Drive');
+
+        $this->actingAs($student)
+            ->get(route('learn.course.drive', $course->slug))
+            ->assertRedirect($courseDriveUrl);
+    }
 }

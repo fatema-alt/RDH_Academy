@@ -15,7 +15,7 @@ class Course extends Model
         'learning_outcomes', 'target_audience', 'faqs', 'attributes', 'duration', 'level',
         'delivery_format', 'regular_price', 'sale_price', 'scheduled_price',
         'scheduled_price_at', 'access_duration_days', 'is_featured', 'status',
-        'meta_title', 'meta_description', 'sort_order',
+        'meta_title', 'meta_description', 'drive_link_title', 'drive_link', 'sort_order',
     ];
 
     protected function casts(): array

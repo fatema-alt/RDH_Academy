@@ -101,6 +101,19 @@
             </form>
         </div>
 
+        @if($course->drive_link)
+            <div class="rounded-2xl bg-stone-900/90 border border-amber-500/40 p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Course Resources</div>
+                    <div class="font-semibold text-sm text-white mt-0.5">{{ $course->drive_link_title ?: 'Course Product List & Drive Resources' }}</div>
+                </div>
+                <a href="{{ route('learn.course.drive', $course->slug) }}" target="_blank" rel="noopener noreferrer"
+                   class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400 transition">
+                    Open Google Drive &nearr;
+                </a>
+            </div>
+        @endif
+
         @if($lesson->resources->isNotEmpty())
             <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-5">
                 <h2 class="font-semibold text-sm text-white mb-3">Controlled Lesson Resources</h2>

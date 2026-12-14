@@ -93,6 +93,7 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
 
 // Protected Video Player, Tokenized Streaming & Private Resources
 Route::middleware('auth')->prefix('learn')->name('learn.')->group(function () {
+    Route::get('/drive/{course:slug}', [LearningController::class, 'openCourseDrive'])->name('course.drive');
     Route::get('/{course:slug}/{lesson:slug?}', [LearningController::class, 'player'])->name('player');
     Route::post('/lesson/{lesson}/progress', [LearningController::class, 'saveProgress'])->name('progress');
     Route::post('/session/{playbackSession}/heartbeat', [LearningController::class, 'heartbeat'])->name('session.heartbeat');
@@ -118,6 +119,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::put('/courses/{course}/variants/{variant}', [AdminCourseController::class, 'updateVariant'])->name('courses.variants.update');
         Route::delete('/courses/{course}/variants/{variant}', [AdminCourseController::class, 'destroyVariant'])->name('courses.variants.destroy');
         Route::post('/courses/{course}/modules', [AdminCourseController::class, 'storeModule'])->name('courses.modules.store');
+        Route::post('/courses/{course}/drive-link', [AdminCourseController::class, 'updateDriveLink'])->name('courses.drive-link.update');
         Route::post('/courses/{course}/modules/reorder', [AdminCourseController::class, 'reorderModules'])->name('courses.modules.reorder');
         Route::put('/courses/{course}/modules/{module}', [AdminCourseController::class, 'updateModule'])->name('courses.modules.update');
         Route::delete('/courses/{course}/modules/{module}', [AdminCourseController::class, 'destroyModule'])->name('courses.modules.destroy');

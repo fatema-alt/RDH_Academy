@@ -456,8 +456,34 @@
             <section class="step-pane hidden space-y-4" data-pane="4">
                 <div>
                     <h3 class="font-serif text-xl font-bold">5 · Modules, Lessons &amp; Materials</h3>
-                    <p class="text-xs text-stone-500">Create, edit, drag to reorder, and organize course modules, tutorial lessons, and downloadable module materials.</p>
+                    <p class="text-xs text-stone-500">Create, edit, drag to reorder, and organize course modules, tutorial lessons, course-wide Google Drive links, and downloadable module materials.</p>
                 </div>
+
+                {{-- Overall Course Google Drive Link --}}
+                <form method="POST" action="{{ route('admin.courses.drive-link.update', $course) }}"
+                      class="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-2.5 text-xs">
+                    @csrf
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-semibold text-stone-800">Overall Course Google Drive Link (Product List / Resources)</div>
+                            <div class="text-[11px] text-stone-500">Shown across the entire course for enrolled students (My Courses &amp; Lesson Player).</div>
+                        </div>
+                        @if($course->drive_link)
+                            <a href="{{ $course->drive_link }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-amber-700 hover:underline">Preview Link &nearr;</a>
+                        @endif
+                    </div>
+                    <div class="grid sm:grid-cols-12 gap-2">
+                        <input type="text" name="drive_link_title" value="{{ old('drive_link_title', $course->drive_link_title) }}"
+                               placeholder="Label (e.g. Bridal Product List Images)"
+                               class="sm:col-span-4 rounded-lg border border-stone-300 px-3 py-2 bg-white">
+                        <input type="url" name="drive_link" value="{{ old('drive_link', $course->drive_link) }}"
+                               placeholder="https://drive.google.com/drive/folders/..."
+                               class="sm:col-span-6 rounded-lg border border-stone-300 px-3 py-2 bg-white">
+                        <button type="submit" class="sm:col-span-2 rounded-lg bg-amber-500 text-stone-950 font-semibold py-2 px-3 hover:bg-amber-400 cursor-pointer">
+                            Save Link
+                        </button>
+                    </div>
+                </form>
 
                 <div id="modules-sortable-list" data-reorder-url="{{ route('admin.courses.modules.reorder', $course) }}" class="space-y-3">
                     @forelse($course->modules as $module)
