@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AbandonedCart;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\Order;
@@ -18,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminCommerceController extends Controller
 {
@@ -167,5 +169,111 @@ class AdminCommerceController extends Controller
         AuditLog::record('user.role_assigned', $user, ['role_id' => $roleId]);
 
         return back()->with('status', "Updated role for {$user->name}.");
+    }
+
+    public function abandonedCarts(Request $request): View
+    {
+        $status = (string) $request->query('status', 'all');
+        $search = trim((string) $request->query('q', ''));
+
+        $query = AbandonedCart::with(['user', 'recoveredOrder'])->latest('last_activity_at')->latest('id');
+
+        if ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'archived'], true)) {
+            $query->where('status', $status);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('student_name', 'like', "%{$search}%")
+                    ->orWhere('student_email', 'like', "%{$search}%")
+                    ->orWhere('student_phone', 'like', "%{$search}%")
+                    ->orWhere('sender_number', 'like', "%{$search}%")
+                    ->orWhere('transaction_reference', 'like', "%{$search}%");
+            });
+        }
+
+        $abandonedCarts = $query->paginate(20)->withQueryString();
+
+        $summary = [
+            'abandoned' => AbandonedCart::where('status', 'abandoned')->count(),
+            'with_contact' => AbandonedCart::where('status', 'abandoned')
+                ->where(fn ($q) => $q->whereNotNull('student_phone')->orWhereNotNull('student_email'))
+                ->count(),
+            'recovered' => AbandonedCart::where('status', 'recovered')->count(),
+            'potential_value' => (float) AbandonedCart::whereIn('status', ['abandoned', 'contacted'])->sum('cart_total'),
+        ];
+
+        return view('admin.abandoned-carts.index', compact('abandonedCarts', 'summary', 'status', 'search'));
+    }
+
+    public function updateAbandonedCartStatus(Request $request, AbandonedCart $abandonedCart): RedirectResponse
+    {
+        $newStatus = $request->validate([
+            'status' => ['required', 'in:abandoned,contacted,recovered,archived'],
+        ])['status'];
+
+        $abandonedCart->update(['status' => $newStatus]);
+        AuditLog::record('abandoned_cart.status_updated', $abandonedCart, ['status' => $newStatus]);
+
+        return back()->with('status', 'Abandoned cart status updated.');
+    }
+
+    public function destroyAbandonedCart(AbandonedCart $abandonedCart): RedirectResponse
+    {
+        $abandonedCart->delete();
+        return back()->with('status', 'Abandoned cart record deleted.');
+    }
+
+    public function exportAbandonedCarts(Request $request): StreamedResponse
+    {
+        $status = (string) $request->query('status', 'all');
+        $query = AbandonedCart::latest('last_activity_at')->latest('id');
+        if ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'archived'], true)) {
+            $query->where('status', $status);
+        }
+
+        $rows = $query->get();
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, [
+                'ID',
+                'Status',
+                'Student Name',
+                'Email',
+                'Phone',
+                'Billing Address',
+                'Courses',
+                'Cart Total',
+                'Coupon',
+                'Payment Method',
+                'Sender Number',
+                'Transaction Ref',
+                'Last Activity',
+            ]);
+
+            foreach ($rows as $row) {
+                $courses = collect($row->cart_items ?? [])
+                    ->map(fn ($i) => ($i['title'] ?? 'Course') . ' x' . ($i['quantity'] ?? 1))
+                    ->implode(' | ');
+
+                fputcsv($out, [
+                    $row->id,
+                    $row->status,
+                    $row->student_name,
+                    $row->student_email,
+                    $row->student_phone,
+                    $row->billing_address,
+                    $courses,
+                    $row->cart_total,
+                    $row->coupon_code,
+                    $row->payment_method,
+                    $row->sender_number,
+                    $row->transaction_reference,
+                    $row->last_activity_at?->toDateTimeString(),
+                ]);
+            }
+            fclose($out);
+        }, 'abandoned-carts-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
     }
 }

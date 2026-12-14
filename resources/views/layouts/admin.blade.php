@@ -36,6 +36,7 @@
             @endif
             @if(auth()->user()->hasPermission('orders.manage'))
                 <a href="{{ route('admin.orders.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.orders.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Orders &amp; Payments</a>
+                <a href="{{ route('admin.abandoned-carts.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.abandoned-carts.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Abandoned Carts</a>
             @endif
             @if(auth()->user()->hasPermission('support.manage'))
                 <a href="{{ route('admin.tickets.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.tickets.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Support Tickets</a>
@@ -87,6 +88,7 @@
             @endif
             @if(auth()->user()->hasPermission('orders.manage'))
                 <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Orders &amp; Payments</a>
+                <a href="{{ route('admin.abandoned-carts.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Abandoned Carts</a>
             @endif
             @if(auth()->user()->hasPermission('content.manage'))
                 <a href="{{ route('admin.landing-builder') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Landing Page Builder</a>

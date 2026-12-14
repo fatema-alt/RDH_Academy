@@ -81,7 +81,7 @@ class AdminContentController extends Controller
             'contact_phone', 'contact_email', 'contact_address',
             'hero_title', 'hero_subtitle', 'footer_about',
             'facebook_url', 'instagram_url', 'youtube_url',
-            'meta_pixel_id', 'ga4_id', 'gtm_id', 'tiktok_pixel_id',
+            'meta_pixel_id', 'ga4_id', 'gtm_id', 'stape_server_url', 'tiktok_pixel_id',
             'upgrade_alert_enabled', 'upgrade_alert_after_days', 'upgrade_alert_title', 'upgrade_alert_message', 'upgrade_alert_coupon',
             'bkash_number', 'nagad_number', 'rocket_number',
             'max_registered_devices', 'max_concurrent_playback', 'new_device_otp_required',

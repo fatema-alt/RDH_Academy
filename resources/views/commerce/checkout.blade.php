@@ -370,6 +370,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const draftFields = ['student_name', 'student_email', 'student_phone', 'billing_address', 'sender_number', 'transaction_reference'];
 
     if (form) {
+        let captureTimer = null;
+        let isSubmitting = false;
+
+        const collectLeadData = () => {
+            const payload = {};
+            draftFields.forEach(name => {
+                const el = form.querySelector(`[name="${name}"]`);
+                if (el && el.value.trim() !== '') {
+                    payload[name] = el.value.trim();
+                }
+            });
+            const pm = form.querySelector('input[name="payment_method"]:checked');
+            if (pm) {
+                payload.payment_method = pm.value;
+            }
+            return payload;
+        };
+
+        const sendAbandonedCapture = (useKeepalive = false) => {
+            if (isSubmitting) return;
+            const payload = collectLeadData();
+            if (Object.keys(payload).length === 0) return;
+
+            fetch(@json(route('checkout.abandoned.capture')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token()),
+                },
+                body: JSON.stringify(payload),
+                keepalive: useKeepalive,
+            }).catch(() => {});
+        };
+
+        const scheduleCapture = () => {
+            clearTimeout(captureTimer);
+            captureTimer = setTimeout(() => sendAbandonedCapture(false), 700);
+        };
+
         try {
             const saved = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
             draftFields.forEach(name => {
@@ -382,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const cur = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
                         cur[name] = el.value;
                         sessionStorage.setItem(draftKey, JSON.stringify(cur));
+                        scheduleCapture();
                     });
                 }
             });
@@ -394,9 +435,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     const cur = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
                     cur.payment_method = r.value;
                     sessionStorage.setItem(draftKey, JSON.stringify(cur));
+                    scheduleCapture();
                 });
             });
-            form.addEventListener('submit', () => sessionStorage.removeItem(draftKey));
+            form.addEventListener('submit', () => {
+                isSubmitting = true;
+                clearTimeout(captureTimer);
+                sessionStorage.removeItem(draftKey);
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') {
+                    sendAbandonedCapture(true);
+                }
+            });
+            window.addEventListener('pagehide', () => sendAbandonedCapture(true));
         } catch (e) {}
     }
 

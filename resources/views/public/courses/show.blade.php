@@ -44,47 +44,81 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 </div>
             @endif
 
-            <div class="flex flex-wrap items-baseline gap-3 pt-1">
-                <span id="course-price-display" class="font-serif text-3xl sm:text-4xl font-medium text-[#A8844A]">
-                    {{ $course->priceRangeLabel($currency) }}
-                </span>
-                @if(!$course->hasPriceRange() && $course->hasDiscount())
-                    <span class="text-sm text-[#7B6B58] line-through">{{ $currency }}{{ number_format($course->regular_price) }}</span>
-                    <span class="px-2.5 py-0.5 bg-[#FFFDF9] border border-[#E3D2B4] text-[#A8844A] text-[11px] tracking-[0.1em] uppercase font-medium">
-                        Save {{ $course->discountPercent() }}%
-                    </span>
-                @endif
-            </div>
+            @php
+                $initialVariant = $course->variants->first();
+                $initialPriceLabel = $initialVariant
+                    ? $currency . number_format($initialVariant->effectivePrice())
+                    : $course->priceRangeLabel($currency);
+            @endphp
 
-            <form method="POST" action="{{ route('cart.add', $course) }}" class="space-y-3 pt-1">
+            <form method="POST" action="{{ route('cart.add', $course) }}" class="bg-[#FFFDF9] border-2 border-[#A8844A]/60 shadow-sm p-5 sm:p-6 space-y-4 max-w-xl">
                 @csrf
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E3D2B4]">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8844A]">
+                            Course Fee &amp; Options
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
+                            <span id="course-price-display" class="font-serif text-3xl sm:text-4xl font-semibold text-[#2B2118]">
+                                {{ $initialPriceLabel }}
+                            </span>
+                            @if(!$course->hasPriceRange() && $course->hasDiscount())
+                                <span class="text-sm text-[#7B6B58] line-through">{{ $currency }}{{ number_format($course->regular_price) }}</span>
+                                <span class="px-2.5 py-0.5 bg-[#F0E5D1] border border-[#A8844A]/40 text-[#A8844A] text-[11px] tracking-[0.1em] uppercase font-semibold">
+                                    Save {{ $course->discountPercent() }}%
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    @if($initialVariant)
+                        <div id="selected-variant-badge" class="px-3 py-1 bg-[#F0E5D1] border border-[#A8844A]/40 text-[#2B2118] text-xs font-medium">
+                            Selected: <span id="selected-variant-label" class="font-semibold text-[#A8844A]">{{ $initialVariant->name }}</span>
+                        </div>
+                    @endif
+                </div>
+
                 @if($course->variants->isNotEmpty() || $course->batches->isNotEmpty())
-                    <div class="space-y-3 max-w-lg">
+                    <div class="space-y-4">
                         @if($course->variants->isNotEmpty() && !empty($course->attributes))
-                            <input type="hidden" name="course_variant_id" id="selected-variant-id" value="{{ $course->variants->first()->id }}">
+                            <input type="hidden" name="course_variant_id" id="selected-variant-id" value="{{ $initialVariant->id }}">
+                            @php
+                                $isSingleAttr = count($course->attributes) === 1;
+                                $variantPayload = $course->variants->map(fn ($v) => [
+                                    'id' => $v->id,
+                                    'name' => $v->name,
+                                    'attribute_values' => $v->attribute_values ?? [],
+                                    'price_label' => $currency . number_format($v->effectivePrice()),
+                                ])->values();
+                            @endphp
                             @foreach($course->attributes as $attr)
-                                <div class="space-y-1.5">
-                                    <div class="text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118]">{{ $attr['name'] }}</div>
-                                    <div class="flex flex-wrap gap-2" data-attr-group="{{ $attr['name'] }}">
+                                <div class="space-y-2">
+                                    <div class="text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">
+                                        Choose {{ $attr['name'] }}
+                                    </div>
+                                    <div class="grid {{ $isSingleAttr ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3' }} gap-2.5" data-attr-group="{{ $attr['name'] }}">
                                         @foreach($attr['values'] ?? [] as $vIdx => $val)
+                                            @php
+                                                $matchedForSingle = $isSingleAttr
+                                                    ? $course->variants->first(fn ($v) => (($v->attribute_values ?? [])[$attr['name']] ?? null) === $val)
+                                                    : null;
+                                            @endphp
                                             <button type="button"
                                                     data-attr-name="{{ $attr['name'] }}"
                                                     data-attr-value="{{ $val }}"
                                                     onclick="selectCourseAttr(this)"
-                                                    class="attr-pill px-3.5 py-1.5 border text-xs font-medium tracking-[0.06em] transition cursor-pointer {{ $vIdx === 0 ? 'bg-[#2B2118] text-[#DCC38B] border-[#2B2118]' : 'bg-[#FFFDF9] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                                                {{ $val }}
+                                                    class="attr-pill text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 {{ $vIdx === 0 ? 'bg-[#2B2118] text-[#FBF7F0] border-[#A8844A]' : 'bg-[#FBF7F0] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                                <span class="text-xs font-medium leading-snug">{{ $val }}</span>
+                                                @if($matchedForSingle)
+                                                    <span class="attr-price shrink-0 font-serif text-base font-semibold {{ $vIdx === 0 ? 'text-[#DCC38B]' : 'text-[#A8844A]' }}">
+                                                        {{ $currency }}{{ number_format($matchedForSingle->effectivePrice()) }}
+                                                    </span>
+                                                @endif
                                             </button>
                                         @endforeach
                                     </div>
                                 </div>
                             @endforeach
-                            @php
-                                $variantPayload = $course->variants->map(fn ($v) => [
-                                    'id' => $v->id,
-                                    'attribute_values' => $v->attribute_values ?? [],
-                                    'price_label' => $currency . number_format($v->effectivePrice()),
-                                ])->values();
-                            @endphp
                             <script>
                             const rdhVariants = @json($variantPayload);
                             const selectedAttrs = {};
@@ -100,36 +134,79 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                                 if (match) {
                                     document.getElementById('selected-variant-id').value = match.id;
                                     document.getElementById('course-price-display').textContent = match.price_label;
+                                    const lbl = document.getElementById('selected-variant-label');
+                                    if (lbl) lbl.textContent = match.name;
                                 }
                             }
                             function selectCourseAttr(btn) {
                                 const name = btn.dataset.attrName;
                                 selectedAttrs[name] = btn.dataset.attrValue;
                                 btn.closest('[data-attr-group]').querySelectorAll('.attr-pill').forEach(p => {
-                                    p.className = 'attr-pill px-3.5 py-1.5 border text-xs font-medium tracking-[0.06em] transition cursor-pointer bg-[#FFFDF9] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]';
+                                    p.className = 'attr-pill text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 bg-[#FBF7F0] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]';
+                                    const priceEl = p.querySelector('.attr-price');
+                                    if (priceEl) {
+                                        priceEl.classList.remove('text-[#DCC38B]');
+                                        priceEl.classList.add('text-[#A8844A]');
+                                    }
                                 });
-                                btn.className = 'attr-pill px-3.5 py-1.5 border text-xs font-medium tracking-[0.06em] transition cursor-pointer bg-[#2B2118] text-[#DCC38B] border-[#2B2118]';
+                                btn.className = 'attr-pill text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 bg-[#2B2118] text-[#FBF7F0] border-[#A8844A]';
+                                const activePriceEl = btn.querySelector('.attr-price');
+                                if (activePriceEl) {
+                                    activePriceEl.classList.remove('text-[#A8844A]');
+                                    activePriceEl.classList.add('text-[#DCC38B]');
+                                }
                                 matchVariant();
                             }
+                            document.addEventListener('DOMContentLoaded', matchVariant);
                             </script>
                         @elseif($course->variants->isNotEmpty())
-                            <select name="course_variant_id" id="course-variant-select"
-                                    onchange="const opt=this.selectedOptions[0]; if(opt && opt.dataset.price){ document.getElementById('course-price-display').textContent = opt.dataset.price; }"
-                                    class="border border-[#E3D2B4] bg-[#FFFDF9] px-3.5 py-2 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                                <option value="" data-price="{{ $course->priceRangeLabel($currency) }}">Select package / price option...</option>
-                                @foreach($course->variants as $variant)
-                                    <option value="{{ $variant->id }}" data-price="{{ $currency }}{{ number_format($variant->effectivePrice()) }}">
-                                        {{ $variant->name }} — {{ $currency }}{{ number_format($variant->effectivePrice()) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="space-y-2">
+                                <div class="text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">
+                                    Select Package / Pricing Option
+                                </div>
+                                <input type="hidden" name="course_variant_id" id="selected-variant-id" value="{{ $initialVariant->id }}">
+                                <div class="grid sm:grid-cols-2 gap-2.5" id="variant-card-group">
+                                    @foreach($course->variants as $vIdx => $variant)
+                                        <button type="button"
+                                                data-variant-id="{{ $variant->id }}"
+                                                data-variant-name="{{ $variant->name }}"
+                                                data-price="{{ $currency }}{{ number_format($variant->effectivePrice()) }}"
+                                                onclick="selectVariantCard(this)"
+                                                class="variant-card text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 {{ $vIdx === 0 ? 'bg-[#2B2118] text-[#FBF7F0] border-[#A8844A]' : 'bg-[#FBF7F0] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                            <span class="text-xs font-medium leading-snug">{{ $variant->name }}</span>
+                                            <span class="variant-price shrink-0 font-serif text-base font-semibold {{ $vIdx === 0 ? 'text-[#DCC38B]' : 'text-[#A8844A]' }}">
+                                                {{ $currency }}{{ number_format($variant->effectivePrice()) }}
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <script>
+                            function selectVariantCard(btn) {
+                                document.getElementById('selected-variant-id').value = btn.dataset.variantId;
+                                document.getElementById('course-price-display').textContent = btn.dataset.price;
+                                const lbl = document.getElementById('selected-variant-label');
+                                if (lbl) lbl.textContent = btn.dataset.variantName;
+                                document.querySelectorAll('#variant-card-group .variant-card').forEach(c => {
+                                    c.className = 'variant-card text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 bg-[#FBF7F0] text-[#2B2118] border-[#E3D2B4] hover:border-[#A8844A]';
+                                    const p = c.querySelector('.variant-price');
+                                    if (p) { p.classList.remove('text-[#DCC38B]'); p.classList.add('text-[#A8844A]'); }
+                                });
+                                btn.className = 'variant-card text-left px-3.5 py-2.5 border-2 transition cursor-pointer flex items-center justify-between gap-2 bg-[#2B2118] text-[#FBF7F0] border-[#A8844A]';
+                                const activeP = btn.querySelector('.variant-price');
+                                if (activeP) { activeP.classList.remove('text-[#A8844A]'); activeP.classList.add('text-[#DCC38B]'); }
+                            }
+                            </script>
                         @endif
                         @if($course->batches->isNotEmpty())
-                            <select name="batch_id" class="border border-[#E3D2B4] bg-[#FFFDF9] px-3.5 py-2 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
-                                @foreach($course->batches as $batch)
-                                    <option value="{{ $batch->id }}">{{ $batch->name }} ({{ $batch->availableSeats() }} seats)</option>
-                                @endforeach
-                            </select>
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">Select Batch</label>
+                                <select name="batch_id" class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
+                                    @foreach($course->batches as $batch)
+                                        <option value="{{ $batch->id }}">{{ $batch->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         @endif
                     </div>
                 @endif

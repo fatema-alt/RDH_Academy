@@ -66,6 +66,7 @@ Route::post('/device/verify/assist', [AuthController::class, 'requestDeviceAssis
 // Checkout & Server-Verified Payments
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::post('/checkout/abandoned-capture', [CheckoutController::class, 'captureAbandoned'])->name('checkout.abandoned.capture');
 Route::middleware('auth')->group(function () {
     Route::get('/payment/gateway/{payment}', [CheckoutController::class, 'gateway'])->name('payment.gateway');
     Route::post('/payment/callback', [CheckoutController::class, 'callback'])->name('payment.callback');
@@ -140,6 +141,10 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
 
     Route::middleware('staff:orders.manage')->group(function () {
         Route::get('/orders', [AdminCommerceController::class, 'orders'])->name('orders.index');
+        Route::get('/abandoned-carts', [AdminCommerceController::class, 'abandonedCarts'])->name('abandoned-carts.index');
+        Route::get('/abandoned-carts/export', [AdminCommerceController::class, 'exportAbandonedCarts'])->name('abandoned-carts.export');
+        Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])->name('abandoned-carts.status');
+        Route::delete('/abandoned-carts/{abandonedCart}', [AdminCommerceController::class, 'destroyAbandonedCart'])->name('abandoned-carts.destroy');
         Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])->name('payments.verify');
         Route::post('/payments/{payment}/refund', [AdminCommerceController::class, 'refundPayment'])->name('payments.refund');
     });

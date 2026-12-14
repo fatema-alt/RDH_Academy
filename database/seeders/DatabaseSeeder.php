@@ -147,7 +147,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'ip_log_retention_days', 'value' => '90', 'group' => 'security'],
             ['key' => 'meta_pixel_id', 'value' => '', 'group' => 'tracking'],
             ['key' => 'ga4_id', 'value' => '', 'group' => 'tracking'],
-            ['key' => 'gtm_id', 'value' => '', 'group' => 'tracking'],
+            ['key' => 'gtm_id', 'value' => 'GTM-MPXK36F7', 'group' => 'tracking'],
             ['key' => 'tiktok_pixel_id', 'value' => '', 'group' => 'tracking'],
             ['key' => 'upgrade_alert_enabled', 'value' => '1', 'group' => 'portal'],
             ['key' => 'upgrade_alert_after_days', 'value' => '0', 'group' => 'portal'],

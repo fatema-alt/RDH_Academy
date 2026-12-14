@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AbandonedCart;
 use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Course;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Services\DataLayerService;
 use App\Services\PaymentVerificationService;
 use App\Services\SessionSecurityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -182,6 +184,16 @@ class CheckoutController extends Controller
             Cart::where('user_id', $user->id)->delete();
             $request->session()->forget('cart_coupon');
 
+            AbandonedCart::where('status', '!=', 'recovered')
+                ->where(function ($q) use ($user, $oldSessionId) {
+                    $q->where('user_id', $user->id)
+                        ->orWhere('session_id', $oldSessionId);
+                })
+                ->update([
+                    'status' => 'recovered',
+                    'recovered_order_id' => $order->id,
+                ]);
+
             return [$user, $payment];
         });
 
@@ -196,6 +208,88 @@ class CheckoutController extends Controller
         $methodLabel = ucfirst($data['payment_method']);
         return redirect()->route('student.orders')
             ->with('status', "Order {$payment->order->order_number} submitted! Your {$methodLabel} payment (TrxID: {$data['transaction_reference']}) is pending admin verification. Your course will unlock once verified.");
+    }
+
+    public function captureAbandoned(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'student_name' => ['nullable', 'string', 'max:120'],
+            'student_email' => ['nullable', 'string', 'max:190'],
+            'student_phone' => ['nullable', 'string', 'max:30'],
+            'billing_address' => ['nullable', 'string', 'max:500'],
+            'payment_method' => ['nullable', 'string', 'max:30'],
+            'sender_number' => ['nullable', 'string', 'max:30'],
+            'transaction_reference' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $items = $this->resolveCheckoutItems($request);
+        if ($items->isEmpty()) {
+            return response()->json(['ok' => false, 'reason' => 'empty_cart']);
+        }
+
+        $subtotal = $items->sum(fn (Cart $item) => $item->unitPrice() * $item->quantity);
+        $couponCode = $request->session()->get('cart_coupon');
+        $discount = 0.0;
+        if ($couponCode) {
+            $coupon = Coupon::where('code', $couponCode)->first();
+            if ($coupon && $coupon->isValidForAmount($subtotal)) {
+                $discount = $coupon->calculateDiscount($subtotal);
+            } else {
+                $couponCode = null;
+            }
+        }
+        $total = max(0, $subtotal - $discount);
+
+        $cartItems = $items->map(fn (Cart $item) => [
+            'course_id' => $item->course_id,
+            'title' => $item->course->title . ($item->variant ? " ({$item->variant->name})" : ''),
+            'price' => round($item->unitPrice(), 2),
+            'quantity' => (int) $item->quantity,
+        ])->values()->all();
+
+        $sessionId = $request->session()->getId();
+        $userId = Auth::id();
+
+        $record = AbandonedCart::where('status', '!=', 'recovered')
+            ->where(function ($q) use ($sessionId, $userId) {
+                $q->where('session_id', $sessionId);
+                if ($userId) {
+                    $q->orWhere('user_id', $userId);
+                }
+            })
+            ->latest('id')
+            ->first() ?? new AbandonedCart();
+
+        $record->fill([
+            'user_id' => $userId ?? $record->user_id,
+            'session_id' => $sessionId,
+            'student_name' => $this->pickNonEmpty($data['student_name'] ?? null, $record->student_name, Auth::user()?->name),
+            'student_email' => $this->pickNonEmpty($data['student_email'] ?? null, $record->student_email, Auth::user()?->email),
+            'student_phone' => $this->pickNonEmpty($data['student_phone'] ?? null, $record->student_phone, Auth::user()?->phone),
+            'billing_address' => $this->pickNonEmpty($data['billing_address'] ?? null, $record->billing_address),
+            'payment_method' => $this->pickNonEmpty($data['payment_method'] ?? null, $record->payment_method),
+            'sender_number' => $this->pickNonEmpty($data['sender_number'] ?? null, $record->sender_number),
+            'transaction_reference' => $this->pickNonEmpty($data['transaction_reference'] ?? null, $record->transaction_reference),
+            'cart_items' => $cartItems,
+            'cart_total' => $total,
+            'coupon_code' => $couponCode,
+            'status' => $record->exists ? $record->status : 'abandoned',
+            'last_activity_at' => now(),
+        ]);
+        $record->save();
+
+        return response()->json(['ok' => true, 'id' => $record->id]);
+    }
+
+    protected function pickNonEmpty(?string ...$values): ?string
+    {
+        foreach ($values as $value) {
+            $trimmed = is_string($value) ? trim($value) : '';
+            if ($trimmed !== '') {
+                return $trimmed;
+            }
+        }
+        return null;
     }
 
     public function gateway(Payment $payment): View

@@ -43,11 +43,15 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">GTM Container ID</label>
-                    <input type="text" name="gtm_id" value="{{ $settings['gtm_id'] ?? '' }}" placeholder="e.g. GTM-XXXXXXX" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+                    <input type="text" name="gtm_id" value="{{ $settings['gtm_id'] ?? 'GTM-MPXK36F7' }}" placeholder="e.g. GTM-MPXK36F7" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">TikTok Pixel ID</label>
                     <input type="text" name="tiktok_pixel_id" value="{{ $settings['tiktok_pixel_id'] ?? '' }}" placeholder="e.g. CXXXXXXXXX" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-semibold mb-1">Stape.io Server Container URL (Optional)</label>
+                    <input type="url" name="stape_server_url" value="{{ $settings['stape_server_url'] ?? '' }}" placeholder="https://gtm.yourdomain.com" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
                 </div>
             </div>
         </div>

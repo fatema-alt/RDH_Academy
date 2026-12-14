@@ -119,4 +119,22 @@ class DataLayerSpecificationTest extends TestCase
         $coursesRes->assertSee('"first_name":"Ayesha"', false);
         $coursesRes->assertSee('"last_name":"Rahman"', false);
     }
+
+    public function test_gtm_id_is_rendered_and_customizable_from_admin_settings(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-MPXK36F7', false);
+
+        $this->actingAs($admin)->post(route('admin.content.settings.update'), [
+            'gtm_id' => 'GTM-CUSTOM99',
+            'stape_server_url' => 'https://gtm.rdhacademy.com',
+        ])->assertRedirect();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://gtm.rdhacademy.com/gtm.js?id=GTM-CUSTOM99', false);
+    }
 }
