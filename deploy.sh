@@ -3,6 +3,7 @@ set -euo pipefail
 
 # RDH Academy Hostinger deployment script
 git pull origin main
+rm -f bootstrap/cache/*.php
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
 php artisan optimize:clear
