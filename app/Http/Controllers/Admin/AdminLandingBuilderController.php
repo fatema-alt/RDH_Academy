@@ -103,7 +103,11 @@ class AdminLandingBuilderController extends Controller
             ])->render(),
             'about' => view('public.about', [
                 'instructors' => Instructor::where('is_active', true)->orderBy('sort_order')->get(),
+                'founder' => Instructor::where('is_founder', true)->where('is_active', true)->first(),
                 'gallery' => Media::where('collection', 'gallery')->latest()->take(12)->get(),
+                'courses' => Course::with(['category', 'courseType'])->published()->orderBy('sort_order')->get(),
+                'testimonials' => Testimonial::where('is_featured', true)->orderBy('sort_order')->take(6)->get(),
+                'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->take(6)->get(),
                 'pageSections' => $pageSections,
             ])->render(),
             'courses' => view('public.courses.index', [

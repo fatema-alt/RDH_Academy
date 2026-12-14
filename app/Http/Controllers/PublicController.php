@@ -53,9 +53,22 @@ class PublicController extends Controller
     public function about(LandingPageBuilderService $builder): View
     {
         $instructors = Instructor::where('is_active', true)->orderBy('sort_order')->get();
+        $founder = Instructor::where('is_founder', true)->where('is_active', true)->first();
         $gallery = Media::where('collection', 'gallery')->latest()->take(12)->get();
+        $courses = Course::with(['category', 'courseType'])->published()->orderBy('sort_order')->get();
+        $testimonials = Testimonial::where('is_featured', true)->orderBy('sort_order')->take(6)->get();
+        $faqs = Faq::where('is_active', true)->orderBy('sort_order')->take(6)->get();
         $pageSections = $builder->getSectionsForPage('about');
-        return view('public.about', compact('instructors', 'gallery', 'pageSections'));
+
+        return view('public.about', compact(
+            'instructors',
+            'founder',
+            'gallery',
+            'courses',
+            'testimonials',
+            'faqs',
+            'pageSections'
+        ));
     }
 
     public function courses(Request $request, LandingPageBuilderService $builder): View
