@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Course;
 use App\Models\CourseVariant;
+use App\Services\DataLayerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class CartController extends Controller
         return view('commerce.cart', compact('items', 'subtotal', 'discount', 'total', 'coupon'));
     }
 
-    public function add(Request $request, Course $course): RedirectResponse
+    public function add(Request $request, Course $course, DataLayerService $dataLayer): RedirectResponse
     {
         abort_if($course->status !== 'published', 404);
 
@@ -43,8 +44,9 @@ class CartController extends Controller
             'batch_id' => ['nullable', 'integer', 'exists:batches,id'],
         ]);
 
+        $variant = null;
         if (!empty($data['course_variant_id'])) {
-            CourseVariant::where('course_id', $course->id)->findOrFail($data['course_variant_id']);
+            $variant = CourseVariant::where('course_id', $course->id)->findOrFail($data['course_variant_id']);
         }
 
         $attributes = [
@@ -53,11 +55,14 @@ class CartController extends Controller
             'course_id' => $course->id,
         ];
 
-        Cart::updateOrCreate($attributes, [
+        $cartItem = Cart::updateOrCreate($attributes, [
             'course_variant_id' => $data['course_variant_id'] ?? null,
             'batch_id' => $data['batch_id'] ?? null,
             'quantity' => 1,
         ]);
+
+        $unitPrice = (float) ($variant ? $variant->effectivePrice() : $course->effectivePrice());
+        $dataLayer->flashEvent($request, $dataLayer->addToCart($course, $unitPrice, 1, $variant?->name));
 
         return redirect()->route('checkout.show')->with('status', "{$course->title} selected. Complete your enrollment below.");
     }

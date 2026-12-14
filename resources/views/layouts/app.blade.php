@@ -17,6 +17,7 @@
             --rdh-accent: {{ \App\Models\Setting::getValue('accent_color', '#A8844A') }};
         }
     </style>
+    @include('partials.ads-tracking')
 </head>
 <body class="bg-[#FBF7F0] text-[#2B2118] antialiased min-h-screen flex flex-col selection:bg-[#DCC38B]/40 selection:text-[#2B2118]">
     @php
@@ -172,7 +173,7 @@
             <div class="min-w-0">
                 <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Contact</h4>
                 <p class="leading-relaxed break-words">{{ \App\Models\Setting::getValue('contact_address') }}</p>
-                <p class="mt-2 break-words">Phone: {{ $contactPhone }}</p>
+                <p class="mt-2 break-words">Phone: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="hover:text-[#FBF7F0] transition">{{ $contactPhone }}</a></p>
                 <p class="break-all">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
             </div>
         </div>

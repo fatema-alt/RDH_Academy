@@ -13,6 +13,8 @@ use App\Models\UserNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -105,6 +107,22 @@ class DeviceSecurityService
             'attempts' => 0,
             'expires_at' => now()->addMinutes(self::OTP_TTL_MINUTES),
         ]);
+
+        try {
+            Mail::send('emails.device-otp', [
+                'user' => $user,
+                'otp' => $otp,
+                'ttlMinutes' => self::OTP_TTL_MINUTES,
+            ], function ($message) use ($user) {
+                $message->to($user->email, $user->name)
+                    ->subject('Your RDH Academy Device Verification Code');
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Device verification OTP email failed to send', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         AuditLog::record('device.otp_issued', $user, [
             'ip' => $request->ip(),

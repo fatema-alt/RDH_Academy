@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\DataLayerService;
 use App\Services\PaymentVerificationService;
 use App\Services\SessionSecurityService;
 use Illuminate\Http\RedirectResponse;
@@ -62,7 +63,7 @@ class CheckoutController extends Controller
         return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses'));
     }
 
-    public function process(Request $request, SessionSecurityService $sessionSecurity): RedirectResponse
+    public function process(Request $request, SessionSecurityService $sessionSecurity, DataLayerService $dataLayer): RedirectResponse
     {
         $rules = [
             'student_name' => ['required', 'string', 'max:120'],
@@ -190,6 +191,8 @@ class CheckoutController extends Controller
             $sessionSecurity->registerLoginSession($user, $request);
         }
 
+        $dataLayer->flashEvent($request, $dataLayer->purchase($payment->order));
+
         $methodLabel = ucfirst($data['payment_method']);
         return redirect()->route('student.orders')
             ->with('status', "Order {$payment->order->order_number} submitted! Your {$methodLabel} payment (TrxID: {$data['transaction_reference']}) is pending admin verification. Your course will unlock once verified.");
@@ -202,7 +205,7 @@ class CheckoutController extends Controller
         return view('commerce.gateway', compact('payment'));
     }
 
-    public function callback(Request $request, PaymentVerificationService $verificationService): RedirectResponse
+    public function callback(Request $request, PaymentVerificationService $verificationService, DataLayerService $dataLayer): RedirectResponse
     {
         $data = $request->validate([
             'transaction_reference' => ['required', 'string'],
@@ -228,6 +231,8 @@ class CheckoutController extends Controller
         );
 
         if ($verifiedPayment->status === 'paid') {
+            $dataLayer->flashEvent($request, $dataLayer->purchase($verifiedPayment->order));
+
             return redirect()->route('student.courses')
                 ->with('status', 'Payment verified! Your course access has been unlocked.');
         }

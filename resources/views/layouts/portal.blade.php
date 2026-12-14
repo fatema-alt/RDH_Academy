@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.ads-tracking')
 </head>
 <body class="bg-[#FBF7F0] text-[#2B2118] antialiased min-h-screen flex flex-col selection:bg-[#DCC38B]/40 selection:text-[#2B2118]">
     @php

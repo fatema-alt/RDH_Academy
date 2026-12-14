@@ -4,7 +4,6 @@
 @section('meta_description', $course->short_description)
 
 @section('content')
-@include('partials.ads-tracking')
 
 @foreach($sections as $sec)
     @if(!($sec['enabled'] ?? true))

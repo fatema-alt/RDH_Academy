@@ -2,6 +2,14 @@
 
 @section('title', 'Checkout & Payment — RDH Academy')
 
+@push('datalayer')
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ ecommerce: null });
+window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->beginCheckout($items, (float) $total)));
+</script>
+@endpush
+
 @section('content')
 @php
     $currency = \App\Models\Setting::getValue('currency_symbol', '৳');

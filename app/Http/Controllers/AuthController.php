@@ -40,15 +40,23 @@ class AuthController extends Controller
 
         $loginInput = trim($credentials['email']);
         $lowerInput = mb_strtolower($loginInput);
+        $rateKey = 'login:' . sha1($lowerInput . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            AuditLog::record('auth.login_rate_limited', null, ['login' => $loginInput], null, $request);
+            return back()->withErrors(['email' => "Too many login attempts. Please try again in {$seconds} seconds."])->onlyInput('email');
+        }
 
         if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
             $candidates = User::whereRaw('LOWER(email) = ?', [$lowerInput])->get();
         } else {
             $cleanPhone = preg_replace('/[^0-9+]/', '', $loginInput);
             $hasUsername = Schema::hasColumn('users', 'username');
+            $escapedLike = addcslashes($lowerInput, '\\%_');
 
             $candidates = User::query()
-                ->where(function ($q) use ($loginInput, $lowerInput, $cleanPhone, $hasUsername) {
+                ->where(function ($q) use ($loginInput, $lowerInput, $cleanPhone, $hasUsername, $escapedLike) {
                     if ($hasUsername) {
                         $q->whereRaw('LOWER(username) = ?', [$lowerInput])->orWhere('phone', $loginInput);
                     } else {
@@ -58,7 +66,7 @@ class AuthController extends Controller
                         $q->orWhere('phone', $cleanPhone);
                     }
                     $q->orWhereRaw('LOWER(name) = ?', [$lowerInput])
-                      ->orWhereRaw('LOWER(email) LIKE ?', [$lowerInput . '@%']);
+                      ->orWhereRaw('LOWER(email) LIKE ?', [$escapedLike . '@%']);
                 })
                 ->take(10)
                 ->get();
@@ -67,35 +75,40 @@ class AuthController extends Controller
         $matchedUser = $candidates->first(fn (User $u) => Hash::check($credentials['password'], $u->password));
 
         if (!$matchedUser) {
+            RateLimiter::hit($rateKey, 60);
             AuditLog::record('auth.login_failed', null, ['login' => $loginInput], null, $request);
             return back()->withErrors(['email' => 'Invalid username, email/mobile number, or password.'])->onlyInput('email');
         }
 
-        Auth::login($matchedUser, $request->boolean('remember'));
-        $user = Auth::user();
-        if ($user->status !== 'active') {
-            Auth::logout();
-            return back()->withErrors(['email' => 'Your account is suspended. Contact support.']);
+        RateLimiter::clear($rateKey);
+
+        if ($matchedUser->status !== 'active') {
+            return back()->withErrors(['email' => 'Your account is suspended. Contact support.'])->onlyInput('email');
         }
 
         $rawDeviceToken = $deviceSecurity->getOrCreateRawDeviceToken($request);
 
         // New Device Email OTP Verification (never triggered by IP change alone)
-        if ($deviceSecurity->isNewDeviceVerificationRequired($user, $request)) {
-            [$ok, $err, $otp] = $deviceSecurity->issueDeviceOtp($user, $rawDeviceToken, $request);
-            Auth::logout();
+        if ($deviceSecurity->isNewDeviceVerificationRequired($matchedUser, $request)) {
+            [$ok, $err, $otp] = $deviceSecurity->issueDeviceOtp($matchedUser, $rawDeviceToken, $request);
             if (!$ok) {
                 return back()->withErrors(['email' => $err]);
             }
 
-            $request->session()->put('pending_device_user_id', $user->id);
+            $request->session()->put('pending_device_user_id', $matchedUser->id);
             $request->session()->put('pending_device_remember', $request->boolean('remember'));
             $request->session()->put('pending_device_token', $rawDeviceToken);
 
-            return redirect()->route('device.verify.show')
-                ->with('status', "A 6-digit verification code has been sent to {$user->maskedEmail()}.")
-                ->with('demo_device_otp', $otp);
+            $resp = redirect()->route('device.verify.show')
+                ->with('status', "A 6-digit verification code has been sent to {$matchedUser->maskedEmail()}.");
+            if (app()->environment('local', 'testing')) {
+                $resp->with('demo_device_otp', $otp);
+            }
+            return $resp;
         }
+
+        Auth::login($matchedUser, $request->boolean('remember'));
+        $user = Auth::user();
 
         // Register device if unverified-email student/staff within limit, or update existing device
         $existingDevice = $deviceSecurity->findRegisteredDevice($user, $request);
@@ -208,8 +221,11 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => $err]);
         }
 
-        return back()->with('status', "A new verification code was sent to {$user->maskedEmail()}.")
-            ->with('demo_device_otp', $otp);
+        $resp = back()->with('status', "A new verification code was sent to {$user->maskedEmail()}.");
+        if (app()->environment('local', 'testing')) {
+            $resp->with('demo_device_otp', $otp);
+        }
+        return $resp;
     }
 
     protected function completeDeviceLogin(Request $request, User $user, SessionSecurityService $sessionSecurity): RedirectResponse
@@ -222,7 +238,8 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $sessionSecurity->registerLoginSession($user, $request);
 
-        return $this->postAuthRedirect($request, $user, $oldSessionId, route('student.dashboard'))
+        $defaultRoute = $user->isStaff() ? route('admin.dashboard') : route('student.dashboard');
+        return $this->postAuthRedirect($request, $user, $oldSessionId, $defaultRoute)
             ->with('status', 'New device verified and registered.');
     }
 
@@ -233,7 +250,12 @@ class AuthController extends Controller
             ->update(['user_id' => $user->id, 'session_id' => null]);
 
         $redirectTo = (string) $request->input('redirect_to', '');
-        if ($redirectTo !== '' && (str_starts_with($redirectTo, '/') || str_starts_with($redirectTo, url('/')))) {
+        $appUrl = rtrim(url('/'), '/');
+        $isSafeRelative = str_starts_with($redirectTo, '/')
+            && !str_starts_with($redirectTo, '//')
+            && !str_starts_with($redirectTo, '/\\');
+        $isSameOrigin = $redirectTo === $appUrl || str_starts_with($redirectTo, $appUrl . '/');
+        if ($redirectTo !== '' && ($isSafeRelative || $isSameOrigin)) {
             return redirect()->to($redirectTo);
         }
 

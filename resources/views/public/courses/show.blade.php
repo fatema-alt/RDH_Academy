@@ -3,6 +3,14 @@
 @section('title', ($course->meta_title ?: $course->title) . ' — RDH Academy')
 @section('meta_description', $course->meta_description ?: strip_tags((string) $course->short_description))
 
+@push('datalayer')
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ ecommerce: null });
+window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem($course)));
+</script>
+@endpush
+
 @section('content')
 @php
     $currency = \App\Models\Setting::getValue('currency_symbol', '৳');

@@ -2,15 +2,35 @@
     $metaPixelId = \App\Models\Setting::getValue('meta_pixel_id');
     $ga4Id = \App\Models\Setting::getValue('ga4_id');
     $gtmId = \App\Models\Setting::getValue('gtm_id');
+    $stapeServerUrl = \App\Models\Setting::getValue('stape_server_url');
     $tiktokPixelId = \App\Models\Setting::getValue('tiktok_pixel_id');
+    $flashedDataLayerEvents = session('datalayer_events', []);
 @endphp
+
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+    event: 'page_view',
+    event_id: 'rdh_' + Math.random().toString(36).slice(2) + '_' + Date.now(),
+    event_time: Math.round(Date.now() / 1000)
+});
+</script>
+@stack('datalayer')
+@if(!empty($flashedDataLayerEvents))
+<script>
+@foreach($flashedDataLayerEvents as $dlEvent)
+window.dataLayer.push({ ecommerce: null });
+window.dataLayer.push(@json($dlEvent));
+@endforeach
+</script>
+@endif
 
 @if($gtmId)
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+'{{ $stapeServerUrl ? rtrim($stapeServerUrl, "/") : "https://www.googletagmanager.com" }}/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','{{ $gtmId }}');</script>
 @endif
 
@@ -21,7 +41,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  @if($stapeServerUrl)
+  gtag('config', '{{ $ga4Id }}', { server_container_url: '{{ rtrim($stapeServerUrl, "/") }}', first_party_collection: true });
+  @else
   gtag('config', '{{ $ga4Id }}');
+  @endif
 </script>
 @endif
 
@@ -56,7 +80,14 @@ fbq('track', 'PageView');
 window.rdhTrackEvent = function(eventName, params) {
     params = params || {};
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(Object.assign({ event: eventName }, params));
+    if (params.ecommerce) {
+        window.dataLayer.push({ ecommerce: null });
+    }
+    window.dataLayer.push(Object.assign({
+        event: eventName,
+        event_id: params.event_id || ('rdh_' + Math.random().toString(36).slice(2) + '_' + Date.now()),
+        event_time: params.event_time || Math.round(Date.now() / 1000)
+    }, params));
     if (typeof fbq === 'function') {
         fbq('track', eventName, params);
     }

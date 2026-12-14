@@ -3,7 +3,6 @@
 @section('title', 'Free Session Seat Confirmed — RDH Academy')
 
 @section('content')
-@include('partials.ads-tracking')
 
 @php
     $item = $order->items->first();
