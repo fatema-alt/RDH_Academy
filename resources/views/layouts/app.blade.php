@@ -139,8 +139,8 @@
     </main>
 
     <footer class="bg-[#2B2118] text-[#CDBB9C] border-t border-[#A8844A]/35 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
-            <div class="space-y-3 min-w-0">
+        <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 text-sm">
+            <div class="lg:col-span-4 space-y-3.5 min-w-0">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
                     <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-12 w-auto object-contain shrink-0">
                     <span class="leading-none">
@@ -148,11 +148,11 @@
                         <span class="block text-[9px] tracking-[0.18em] uppercase text-[#CDBB9C] mt-1">Academy of Beautification</span>
                     </span>
                 </a>
-                <p class="leading-relaxed text-[#CDBB9C]">{{ \App\Models\Setting::getValue('footer_about', 'Beauty training that turns learners into working professionals.') }}</p>
+                <p class="leading-relaxed text-[#CDBB9C] max-w-sm">{{ \App\Models\Setting::getValue('footer_about', 'Beauty training that turns learners into working professionals.') }}</p>
             </div>
-            <div class="min-w-0">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Explore</h4>
-                <ul class="space-y-2">
+            <div class="lg:col-span-2 min-w-0">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Explore</h4>
+                <ul class="space-y-2.5">
                     <li><a href="{{ route('courses.index') }}" class="hover:text-[#FBF7F0] transition">Course Catalogue</a></li>
                     <li><a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">Free Career Session</a></li>
                     <li><a href="{{ route('about') }}" class="hover:text-[#FBF7F0] transition">About &amp; Trainers</a></li>
@@ -160,9 +160,9 @@
                     <li><a href="{{ route('certificates.verify') }}" class="hover:text-[#FBF7F0] transition">Certificate Verification</a></li>
                 </ul>
             </div>
-            <div class="min-w-0">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Policies &amp; Support</h4>
-                <ul class="space-y-2">
+            <div class="lg:col-span-3 min-w-0">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Policies &amp; Support</h4>
+                <ul class="space-y-2.5">
                     <li><a href="{{ route('pages.show', 'terms-and-content-policy') }}" class="hover:text-[#FBF7F0] transition">Terms &amp; Content Security</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-[#FBF7F0] transition">Admissions Enquiry</a></li>
                     @auth
@@ -170,15 +170,18 @@
                     @endauth
                 </ul>
             </div>
-            <div class="min-w-0">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-3">Contact</h4>
+            <div class="lg:col-span-3 min-w-0 space-y-2.5">
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Contact</h4>
                 <p class="leading-relaxed break-words">{{ \App\Models\Setting::getValue('contact_address') }}</p>
-                <p class="mt-2 break-words">Phone: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="hover:text-[#FBF7F0] transition">{{ $contactPhone }}</a></p>
-                <p class="break-all">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
+                <p class="break-words">Phone: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="hover:text-[#FBF7F0] transition">{{ $contactPhone }}</a></p>
+                <p class="break-words">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
             </div>
         </div>
-        <div class="border-t border-[#A8844A]/25 py-5 text-center text-xs tracking-[0.08em] text-[#A8967B]">
-            &copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.
+        <div class="border-t border-[#A8844A]/25 py-5 px-4 text-center text-xs tracking-[0.08em] text-[#A8967B] space-y-1.5">
+            <div>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</div>
+            <div>
+                Powered by <a href="https://digislashagency.com/" target="_blank" rel="noopener noreferrer" class="text-[#DCC38B] hover:text-[#FBF7F0] underline underline-offset-4 transition">Digislash Agency</a>
+            </div>
         </div>
     </footer>
     @include('partials.in-app-dialogs')
