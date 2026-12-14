@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -184,15 +185,17 @@ class CheckoutController extends Controller
             Cart::where('user_id', $user->id)->delete();
             $request->session()->forget('cart_coupon');
 
-            AbandonedCart::where('status', '!=', 'recovered')
-                ->where(function ($q) use ($user, $oldSessionId) {
-                    $q->where('user_id', $user->id)
-                        ->orWhere('session_id', $oldSessionId);
-                })
-                ->update([
-                    'status' => 'recovered',
-                    'recovered_order_id' => $order->id,
-                ]);
+            if (Schema::hasTable('abandoned_carts')) {
+                AbandonedCart::where('status', '!=', 'recovered')
+                    ->where(function ($q) use ($user, $oldSessionId) {
+                        $q->where('user_id', $user->id)
+                            ->orWhere('session_id', $oldSessionId);
+                    })
+                    ->update([
+                        'status' => 'recovered',
+                        'recovered_order_id' => $order->id,
+                    ]);
+            }
 
             return [$user, $payment];
         });
@@ -212,6 +215,10 @@ class CheckoutController extends Controller
 
     public function captureAbandoned(Request $request): JsonResponse
     {
+        if (!Schema::hasTable('abandoned_carts')) {
+            return response()->json(['ok' => false, 'reason' => 'not_migrated']);
+        }
+
         $data = $request->validate([
             'student_name' => ['nullable', 'string', 'max:120'],
             'student_email' => ['nullable', 'string', 'max:190'],
