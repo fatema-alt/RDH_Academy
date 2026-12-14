@@ -106,9 +106,14 @@
                 <h2 class="font-semibold text-sm text-white mb-3">Controlled Lesson Resources</h2>
                 <div class="space-y-2">
                     @foreach($lesson->resources as $res)
+                        @php($isExternalLink = in_array($res->file_type, ['drive', 'link'], true) || filter_var($res->file_path, FILTER_VALIDATE_URL))
                         <div class="flex items-center justify-between p-3 rounded-xl bg-stone-950 border border-stone-800 text-sm">
                             <span class="text-stone-200">{{ $res->title }} ({{ strtoupper($res->file_type) }})</span>
-                            <a href="{{ route('learn.resource.download', $res) }}" class="text-xs font-semibold text-amber-400 hover:underline">Download Licensed Copy</a>
+                            @if($isExternalLink)
+                                <a href="{{ route('learn.resource.download', $res) }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-400 hover:underline">Open Drive / Link &nearr;</a>
+                            @else
+                                <a href="{{ route('learn.resource.download', $res) }}" class="text-xs font-semibold text-amber-400 hover:underline">Download Licensed Copy</a>
+                            @endif
                         </div>
                     @endforeach
                 </div>

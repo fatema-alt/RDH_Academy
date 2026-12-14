@@ -230,6 +230,16 @@ class LearningController extends Controller
         [$allowed, $reason] = $videoSecurity->canAccessLesson($user, $lesson);
         abort_unless($allowed && $resource->is_active, 403, $reason ?? 'Resource access denied.');
 
+        if (filter_var($resource->file_path, FILTER_VALIDATE_URL)) {
+            AuditLog::record('resource.downloaded', $resource, [
+                'lesson_id' => $lesson->id,
+                'student_email' => $user->maskedEmail(),
+                'type' => $resource->file_type,
+            ], $user->id, $request);
+
+            return redirect()->away($resource->file_path);
+        }
+
         abort_unless(Storage::disk('local')->exists($resource->file_path), 404, 'Resource file missing.');
 
         AuditLog::record('resource.downloaded', $resource, [

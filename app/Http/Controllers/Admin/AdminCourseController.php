@@ -538,20 +538,37 @@ class AdminCourseController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:190'],
-            'file' => ['required', 'file', 'max:20480'],
+            'file' => ['nullable', 'file', 'max:20480', 'required_without:drive_url'],
+            'drive_url' => ['nullable', 'url', 'max:1000', 'required_without:file'],
         ]);
 
-        $path = $request->file('file')->store('resources', 'local');
+        if ($request->hasFile('file')) {
+            $path = $request->file('file')->store('resources', 'local');
+            LessonResource::create([
+                'lesson_id' => $lesson->id,
+                'title' => $data['title'],
+                'file_path' => $path,
+                'file_type' => $request->file('file')->getClientOriginalExtension(),
+                'file_size' => $request->file('file')->getSize(),
+                'is_watermarkable' => true,
+            ]);
+
+            return back()->with('status', 'Private downloadable resource attached.')->with('active_step', 4);
+        }
+
+        $driveUrl = trim((string) $data['drive_url']);
+        $isDrive = str_contains(strtolower($driveUrl), 'drive.google.com') || str_contains(strtolower($driveUrl), 'docs.google.com');
+
         LessonResource::create([
             'lesson_id' => $lesson->id,
             'title' => $data['title'],
-            'file_path' => $path,
-            'file_type' => $request->file('file')->getClientOriginalExtension(),
-            'file_size' => $request->file('file')->getSize(),
-            'is_watermarkable' => true,
+            'file_path' => $driveUrl,
+            'file_type' => $isDrive ? 'drive' : 'link',
+            'file_size' => 0,
+            'is_watermarkable' => false,
         ]);
 
-        return back()->with('status', 'Private downloadable resource attached.')->with('active_step', 4);
+        return back()->with('status', 'Drive / external material link attached.')->with('active_step', 4);
     }
 
     public function updateResource(Request $request, Lesson $lesson, LessonResource $resource): RedirectResponse
@@ -561,16 +578,28 @@ class AdminCourseController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:190'],
             'file' => ['nullable', 'file', 'max:20480'],
+            'drive_url' => ['nullable', 'url', 'max:1000'],
         ]);
 
         $updates = ['title' => $data['title']];
         if ($request->hasFile('file')) {
-            if ($resource->file_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($resource->file_path)) {
+            if ($resource->file_path && !filter_var($resource->file_path, FILTER_VALIDATE_URL) && \Illuminate\Support\Facades\Storage::disk('local')->exists($resource->file_path)) {
                 \Illuminate\Support\Facades\Storage::disk('local')->delete($resource->file_path);
             }
             $updates['file_path'] = $request->file('file')->store('resources', 'local');
             $updates['file_type'] = $request->file('file')->getClientOriginalExtension();
             $updates['file_size'] = $request->file('file')->getSize();
+            $updates['is_watermarkable'] = true;
+        } elseif (!empty($data['drive_url'])) {
+            if ($resource->file_path && !filter_var($resource->file_path, FILTER_VALIDATE_URL) && \Illuminate\Support\Facades\Storage::disk('local')->exists($resource->file_path)) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($resource->file_path);
+            }
+            $driveUrl = trim((string) $data['drive_url']);
+            $isDrive = str_contains(strtolower($driveUrl), 'drive.google.com') || str_contains(strtolower($driveUrl), 'docs.google.com');
+            $updates['file_path'] = $driveUrl;
+            $updates['file_type'] = $isDrive ? 'drive' : 'link';
+            $updates['file_size'] = 0;
+            $updates['is_watermarkable'] = false;
         }
 
         $resource->update($updates);
@@ -583,7 +612,7 @@ class AdminCourseController extends Controller
     {
         abort_unless($resource->lesson_id === $lesson->id, 404);
 
-        if ($resource->file_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($resource->file_path)) {
+        if ($resource->file_path && !filter_var($resource->file_path, FILTER_VALIDATE_URL) && \Illuminate\Support\Facades\Storage::disk('local')->exists($resource->file_path)) {
             \Illuminate\Support\Facades\Storage::disk('local')->delete($resource->file_path);
         }
 

@@ -580,7 +580,7 @@
 
                                         {{-- Module / Lesson Materials Panel --}}
                                         <div id="materials-lesson-{{ $lesson->id }}" class="hidden rounded-lg bg-stone-50 border border-stone-200 p-3 space-y-2.5">
-                                            <div class="font-semibold text-stone-700">Lesson Materials (PDFs, Guides, Worksheets)</div>
+                                            <div class="font-semibold text-stone-700">Lesson Materials (PDFs, Product Lists, Google Drive Links)</div>
                                             @forelse($lesson->resources as $resource)
                                                 <div class="rounded-lg bg-white border border-stone-200 p-2.5 space-y-2">
                                                     <form method="POST" action="{{ route('admin.lessons.resources.update', [$lesson, $resource]) }}" enctype="multipart/form-data"
@@ -588,6 +588,9 @@
                                                         @csrf @method('PUT')
                                                         <input type="text" name="title" value="{{ $resource->title }}" required placeholder="Material title *" class="flex-1 min-w-[160px] rounded border border-stone-300 px-2.5 py-1">
                                                         <span class="text-[11px] uppercase px-2 py-0.5 rounded bg-stone-100 text-stone-600">{{ $resource->file_type }}</span>
+                                                        @if(in_array($resource->file_type, ['drive', 'link'], true))
+                                                            <input type="url" name="drive_url" value="{{ $resource->file_path }}" placeholder="Google Drive / external link" class="flex-1 min-w-[200px] rounded border border-stone-300 px-2.5 py-1">
+                                                        @endif
                                                         <input type="file" name="file" class="text-[11px] text-stone-600 max-w-[190px]" title="Optional replacement file">
                                                         <button type="submit" class="px-2.5 py-1 rounded bg-stone-900 text-amber-400 font-semibold">Update</button>
                                                     </form>
@@ -607,11 +610,16 @@
                                             @endforelse
 
                                             <form method="POST" action="{{ route('admin.lessons.resources.store', $lesson) }}" enctype="multipart/form-data"
-                                                  class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
+                                                  class="space-y-2 pt-2 border-t border-stone-200">
                                                 @csrf
-                                                <input type="text" name="title" required placeholder="New material title (e.g. Skincare Prep PDF) *" class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 bg-white">
-                                                <input type="file" name="file" required class="text-[11px] text-stone-600">
-                                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-semibold hover:bg-amber-400">+ Attach material</button>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <input type="text" name="title" required placeholder="Material title (e.g. Product List Images / Skincare PDF) *" class="flex-1 min-w-[200px] rounded-lg border border-stone-300 px-2.5 py-1.5 bg-white">
+                                                    <input type="url" name="drive_url" placeholder="Google Drive link (optional if uploading file)" class="flex-1 min-w-[220px] rounded-lg border border-stone-300 px-2.5 py-1.5 bg-white">
+                                                </div>
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <input type="file" name="file" class="text-[11px] text-stone-600" title="Or upload a file instead of a Drive link">
+                                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-semibold hover:bg-amber-400">+ Attach material</button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>
