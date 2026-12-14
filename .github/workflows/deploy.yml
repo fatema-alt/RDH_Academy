@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,10 +25,7 @@ jobs:
             cd ${{ secrets.HOSTINGER_PATH }}
             git pull origin main
             rm -f bootstrap/cache/*.php
-            composer install --no-dev --no-scripts --optimize-autoloader --no-interaction
-            rm -f bootstrap/cache/*.php
-            composer dump-autoload --optimize --no-dev --no-interaction
-            php artisan package:discover --ansi
+            composer install --optimize-autoloader --no-interaction
             php artisan migrate --force
             php artisan optimize:clear
             php artisan config:cache
