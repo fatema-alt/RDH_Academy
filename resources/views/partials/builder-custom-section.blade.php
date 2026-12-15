@@ -11,10 +11,13 @@
     $goldText = $bg === 'espresso' ? 'text-[#DCC38B]' : 'text-[#A8844A]';
     $cardClass = $bg === 'espresso' ? 'bg-[#3A2D21] border-[#A8844A]/35' : 'bg-[#FFFDF9] border-[#E3D2B4]';
     $borderLine = $bg === 'espresso' ? 'border-[#A8844A]/30' : 'border-[#E3D2B4]';
+    $resolvedSectionId = !empty($sectionId)
+        ? $sectionId
+        : (!empty($sec['anchor_id']) ? ltrim(trim((string) $sec['anchor_id']), '#') : ($sec['id'] ?? null));
 @endphp
 
 @if($type === 'custom_text')
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-4xl mx-auto px-6 text-center space-y-4">
             @if(!empty($sec['eyebrow']))
                 <span class="text-[11px] font-medium tracking-[0.22em] uppercase {{ $goldText }} block">{{ $sec['eyebrow'] }}</span>
@@ -47,7 +50,7 @@
     </section>
 
 @elseif($type === 'custom_quote')
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-3xl mx-auto px-6 text-center space-y-4">
             <blockquote class="font-script text-[clamp(30px,4.2vw,44px)] leading-snug {{ $goldText }}">
                 {{ $sec['quote'] ?? '“Where talent becomes a timeless craft.”' }}
@@ -63,7 +66,7 @@
 
 @elseif($type === 'custom_faq')
     @php $faqItems = collect($sec['items'] ?? [])->filter()->values(); @endphp
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-4xl mx-auto px-6 space-y-6">
             @if(!empty($sec['heading']))
                 <div class="rdh-section-title text-center">
@@ -116,7 +119,7 @@
 
 @elseif($type === 'custom_image_text')
     @php $imgLeft = ($sec['image_position'] ?? 'left') === 'left'; @endphp
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-12 gap-10 items-center">
             <div class="md:col-span-6 {{ $imgLeft ? '' : 'md:order-2' }}">
                 @if(!empty($sec['image']))
@@ -155,7 +158,7 @@
         }
         $aspect = ($sec['aspect'] ?? '16:9') === '4:3' ? 'aspect-[4/3]' : 'aspect-video';
     @endphp
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif data-rdh-video-section="1" class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-5xl mx-auto px-6 space-y-8 text-center">
             @if(!empty($sec['heading']) || !empty($sec['subtitle']))
                 <div class="space-y-2">
@@ -193,7 +196,7 @@
             default => 'md:grid-cols-3',
         };
     @endphp
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-6xl mx-auto px-6 space-y-10">
             @if(!empty($sec['heading']) || !empty($sec['subtitle']))
                 <div class="rdh-section-title text-center">
@@ -218,7 +221,7 @@
     </section>
 
 @elseif($type === 'custom_features')
-    <section @if(!empty($sectionId)) id="{{ $sectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
+    <section @if(!empty($resolvedSectionId)) id="{{ $resolvedSectionId }}" @endif class="{{ $wrapClass }} py-16 sm:py-20 scroll-mt-24">
         <div class="max-w-6xl mx-auto px-6 space-y-10">
             @if(!empty($sec['heading']))
                 <div class="rdh-section-title text-center">

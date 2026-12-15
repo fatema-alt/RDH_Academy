@@ -983,7 +983,31 @@ function renderContentFields(idx, sec) {
     }
     if (t === 'custom_testimonial') return [fieldInput(idx, 'quote', 'Quote', 'textarea'), fieldInput(idx, 'student_name', 'Student Name'), fieldInput(idx, 'course_title', 'Course Title')].join('');
     if (t === 'custom_cta') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
-    if (t === 'custom_floating_guide') return [fieldInput(idx, 'heading', 'Popup Title'), fieldInput(idx, 'body', 'Message Text', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Target (#id or URL)')}</div>`, fieldInput(idx, 'delay_ms', 'Appear Delay (ms)')].join('');
+    if (t === 'custom_floating_guide') {
+        const targetOptions = sections
+            .filter((s, i) => i !== idx && s.type !== 'custom_floating_guide' && (s.anchor_id || s.id))
+            .map(s => {
+                const sid = (s.anchor_id || s.id).replace(/^#/, '');
+                const selected = (sec.cta_url || '') === '#' + sid ? 'selected' : '';
+                return `<option value="#${esc(sid)}" ${selected}>${esc(s.label || s.type)} (#${esc(sid)})</option>`;
+            }).join('');
+        const pickerHtml = targetOptions ? `
+            <div>
+                <label class="block text-[11px] text-stone-400 mb-1">Quick Pick Target Section</label>
+                <select onchange="if(this.value){ updateField(${idx}, 'cta_url', this.value); renderInspector(); }"
+                        class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="">— Select a section on this page —</option>
+                    ${targetOptions}
+                </select>
+            </div>` : '';
+        return [
+            fieldInput(idx, 'heading', 'Popup Title'),
+            fieldInput(idx, 'body', 'Message Text', 'textarea'),
+            `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Target (#id or URL)')}</div>`,
+            pickerHtml,
+            fieldInput(idx, 'delay_ms', 'Appear Delay (ms)')
+        ].join('');
+    }
     if (t === 'custom_button') return [`<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
     return '<div class="text-xs text-stone-400">Adjust spacing/theme in the Style tab.</div>';
 }
@@ -1023,6 +1047,12 @@ function renderInspector() {
                     <option value="marble" ${bg==='marble'?'selected':''}>Gold-Veined Marble</option>
                     <option value="espresso" ${bg==='espresso'?'selected':''}>Deep Espresso Brown (#2B2118)</option>
                 </select></div>`;
+            if (sec.type !== 'custom_floating_guide') {
+                html += `<div><label class="block text-[11px] text-stone-400 mb-1">Section Anchor ID (for #links)</label>
+                    <input type="text" value="${esc(sec.anchor_id || '')}" placeholder="${esc(sec.id || 'e.g. guide-video')}"
+                           oninput="updateField(${activeIndex}, 'anchor_id', this.value)"
+                           class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-stone-500"></div>`;
+            }
         }
         if (sec.type === 'custom_image') {
             html += `<div><label class="block text-[11px] text-stone-400 mb-1">Frame Style</label>

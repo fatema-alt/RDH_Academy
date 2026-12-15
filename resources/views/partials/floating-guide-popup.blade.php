@@ -142,15 +142,12 @@
             ctaBtn.addEventListener('click', function () {
                 const targetId = ctaBtn.getAttribute('data-rdh-fg-target') || 'course-guide-video';
                 let target = document.getElementById(targetId);
-                if (!target && targetId === 'course-guide-video') {
-                    const mediaEl = document.querySelector('main section video, main section iframe');
-                    target = mediaEl ? mediaEl.closest('section') : null;
-                    if (target) {
-                        target.id = 'course-guide-video';
-                        target.classList.add('scroll-mt-24');
-                    }
+                if (!target) {
+                    const mediaEl = document.querySelector('[data-rdh-video-section], section video, section iframe');
+                    target = mediaEl ? (mediaEl.matches('section') ? mediaEl : mediaEl.closest('section')) : null;
                 }
                 if (target) {
+                    target.classList.add('scroll-mt-24');
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
                 hideToast();
