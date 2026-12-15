@@ -319,4 +319,16 @@
             <div class="h-px bg-[#E3D2B4] w-full"></div>
         </div>
     </div>
+
+@elseif($type === 'custom_floating_guide')
+    @include('partials.floating-guide-popup', [
+        'popupId' => 'rdh-fg-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($sec['id'] ?? uniqid())),
+        'heading' => $sec['heading'] ?? 'কোর্স কিনবেন কীভাবে?',
+        'body' => $sec['body'] ?? 'কীভাবে কোর্স কিনবেন এবং Student Portal-এর মাধ্যমে ক্লাস করবেন, তা জানতে আমাদের ভিডিও গাইডটি দেখুন।',
+        'ctaText' => $sec['cta_text'] ?? 'ভিডিও গাইড দেখুন ↓',
+        'ctaUrl' => $sec['cta_url'] ?? '#course-guide-video',
+        'delayMs' => $sec['delay_ms'] ?? 2000,
+        'position' => $sec['position'] ?? 'bottom-right',
+        'bgStyle' => $bg,
+    ])
 @endif

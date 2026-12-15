@@ -213,6 +213,14 @@
                         <div class="text-[11px] font-semibold text-white">CTA Banner</div>
                         <div class="text-[9px] text-stone-400">Drag to Canvas</div>
                     </button>
+                    <button type="button" draggable="true" ondragstart="onDragNewWidget(event, 'custom_floating_guide')" onclick="addCustomSection('custom_floating_guide')" data-widget="floating popup toast notification video guide scroll"
+                            class="widget-btn col-span-2 p-2.5 rounded-xl bg-[#1a1f2e] hover:bg-[#22283a] border border-white/10 hover:border-[#DCC38B]/50 flex items-center justify-center gap-2.5 transition cursor-grab active:cursor-grabbing">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-[#DCC38B] grid place-items-center text-xs shrink-0">&#9654;</span>
+                        <div class="text-left">
+                            <div class="text-[11px] font-semibold text-white">Floating Guide Popup</div>
+                            <div class="text-[9px] text-stone-400">Corner Toast &middot; Smooth Scroll / Link</div>
+                        </div>
+                    </button>
                 </div>
             </div>
 
@@ -436,6 +444,7 @@ function buildSectionTemplate(type) {
         custom_stats: { id: uid, type: 'custom_stats', label: 'Stats Counter Bar', enabled: true, s1_value: '10,000+', s1_label: 'Salon Clients', s2_value: '5,000+', s2_label: 'Graduates', s3_value: '80%', s3_label: 'Practical', s4_value: '17+', s4_label: 'Courses', bg_style: 'espresso' },
         custom_testimonial: { id: uid, type: 'custom_testimonial', label: 'Student Testimonial', enabled: true, quote: 'RDH Academy gave me the confidence to launch my own bridal studio.', student_name: 'Maliha Chowdhury', course_title: 'Professional Beautification', bg_style: 'marble' },
         custom_cta: { id: uid, type: 'custom_cta', label: 'CTA Banner', enabled: true, heading: 'Ready to begin your journey?', subtitle: 'Book a free career counseling session or browse our courses.', cta_text: 'Book Free Session', cta_url: '/free-session', bg_style: 'espresso' },
+        custom_floating_guide: { id: uid, type: 'custom_floating_guide', label: 'Floating Guide Popup', enabled: true, heading: 'কোর্স কিনবেন কীভাবে?', body: 'কীভাবে কোর্স কিনবেন এবং Student Portal-এর মাধ্যমে ক্লাস করবেন, তা জানতে আমাদের ভিডিও গাইডটি দেখুন।', cta_text: 'ভিডিও গাইড দেখুন ↓', cta_url: '#course-guide-video', delay_ms: '2000', position: 'bottom-right', bg_style: 'ivory' },
         custom_button: { id: uid, type: 'custom_button', label: 'Action Button', enabled: true, cta_text: 'Browse Courses', cta_url: '/courses', align: 'center', variant: 'gold', bg_style: 'ivory' },
         custom_spacer: { id: uid, type: 'custom_spacer', label: 'Spacer', enabled: true, size: 'md', bg_style: 'ivory' },
         custom_divider: { id: uid, type: 'custom_divider', label: 'Gold Divider', enabled: true, bg_style: 'ivory' },
@@ -974,6 +983,7 @@ function renderContentFields(idx, sec) {
     }
     if (t === 'custom_testimonial') return [fieldInput(idx, 'quote', 'Quote', 'textarea'), fieldInput(idx, 'student_name', 'Student Name'), fieldInput(idx, 'course_title', 'Course Title')].join('');
     if (t === 'custom_cta') return [fieldInput(idx, 'heading', 'Heading'), fieldInput(idx, 'subtitle', 'Subtitle', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
+    if (t === 'custom_floating_guide') return [fieldInput(idx, 'heading', 'Popup Title'), fieldInput(idx, 'body', 'Message Text', 'textarea'), `<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Target (#id or URL)')}</div>`, fieldInput(idx, 'delay_ms', 'Appear Delay (ms)')].join('');
     if (t === 'custom_button') return [`<div class="grid grid-cols-2 gap-2">${fieldInput(idx, 'cta_text', 'Button Text')}${fieldInput(idx, 'cta_url', 'Button URL')}</div>`].join('');
     return '<div class="text-xs text-stone-400">Adjust spacing/theme in the Style tab.</div>';
 }
@@ -1063,6 +1073,14 @@ function renderInspector() {
                     <option value="sm" ${size==='sm'?'selected':''}>Small (32px)</option>
                     <option value="md" ${size==='md'?'selected':''}>Medium (64px)</option>
                     <option value="lg" ${size==='lg'?'selected':''}>Large (96px)</option>
+                </select></div>`;
+        }
+        if (sec.type === 'custom_floating_guide') {
+            const posCorner = sec.position || 'bottom-right';
+            html += `<div><label class="block text-[11px] text-stone-400 mb-1">Desktop Position</label>
+                <select onchange="updateField(${activeIndex}, 'position', this.value)" class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white">
+                    <option value="bottom-right" ${posCorner==='bottom-right'?'selected':''}>Bottom Right</option>
+                    <option value="bottom-left" ${posCorner==='bottom-left'?'selected':''}>Bottom Left</option>
                 </select></div>`;
         }
         html += `</div>`;
