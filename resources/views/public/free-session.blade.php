@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Book Your Free Session Seat — RDH Academy of Beautification')
+@section('title', __('Book Your Free Session Seat — RDH Academy of Beautification'))
 @section('meta_description', $course->short_description)
 
 @section('content')
@@ -42,16 +42,16 @@
                     <div class="pt-2">
                         <a href="#book-seat-form" onclick="window.rdhTrackEvent('InitiateCheckout', {content_name: 'Free Session CTA'})"
                            class="rdh-btn-gold">
-                            {{ $sec['cta_text'] ?? 'Book Your Free Session Seat ↓' }}
+                            {{ __($sec['cta_text'] ?? 'Book Your Free Session Seat ↓') }}
                         </a>
                     </div>
                 </div>
 
                 <div id="book-seat-form" class="lg:col-span-5 bg-[#FFFDF9] text-[#2B2118] p-7 sm:p-9 border border-[#E3D2B4] outline outline-1 outline-[#A8844A]/45 -outline-offset-[8px] space-y-5 shadow-xl">
                     <div>
-                        <span class="text-[11px] font-medium uppercase tracking-[0.18em] text-[#A8844A]">{{ $sec['form_badge'] ?? 'Instant Seat Confirmation' }}</span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#2B2118] mt-1">{{ $sec['form_title'] ?? 'ফ্রি সেশনে আপনার সিট বুক করুন' }}</h2>
-                        <p class="text-xs text-[#7B6B58] mt-1">{{ $sec['form_subtitle'] ?? '' }}</p>
+                        <span class="text-[11px] font-medium uppercase tracking-[0.18em] text-[#A8844A]">{{ __($sec['form_badge'] ?? 'Instant Seat Confirmation') }}</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#2B2118] mt-1">{{ __($sec['form_title'] ?? 'ফ্রি সেশনে আপনার সিট বুক করুন') }}</h2>
+                        <p class="text-xs text-[#7B6B58] mt-1">{{ __($sec['form_subtitle'] ?? '') }}</p>
                     </div>
 
                     <form method="POST" action="{{ route('free-session.book') }}" class="space-y-4" id="rdh-free-session-form">
@@ -64,28 +64,28 @@
                             </div>
                         @endif
                         <div>
-                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">Full Name <span class="text-rose-700">*</span></label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">{{ __('Full Name') }} <span class="text-rose-700">*</span></label>
                             <input type="text" name="full_name" value="{{ old('full_name', auth()->user()?->name) }}" required placeholder="আপনার পূর্ণ নাম লিখুন"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:border-[#A8844A] focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">Mobile Number <span class="text-rose-700">*</span></label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">{{ __('Mobile Number') }} <span class="text-rose-700">*</span></label>
                             <input type="text" name="mobile_number" value="{{ old('mobile_number', auth()->user()?->phone) }}" required placeholder="01XXXXXXXXX"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:border-[#A8844A] focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">WhatsApp Number <span class="text-rose-700">*</span></label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">{{ __('WhatsApp Number') }} <span class="text-rose-700">*</span></label>
                             <input type="text" name="whatsapp_number" value="{{ old('whatsapp_number', auth()->user()?->whatsapp ?? auth()->user()?->phone) }}" required placeholder="01XXXXXXXXX (সেশন লিংক ও রিমাইন্ডারের জন্য)"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:border-[#A8844A] focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">Email Address (Optional)</label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">{{ __('Email Address (Optional)') }}</label>
                             <input type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="you@example.com (ঐচ্ছিক)"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:border-[#A8844A] focus:outline-none">
                         </div>
                         @guest
                             <div>
-                                <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">Password <span class="text-rose-700">*</span></label>
+                                <label class="block text-[11px] tracking-[0.12em] uppercase font-medium text-[#2B2118] mb-1">{{ __('Password') }} <span class="text-rose-700">*</span></label>
                                 <div class="relative">
                                     <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন (লগইন করার জন্য)"
                                            class="w-full border border-[#E3D2B4] bg-[#FBF7F0] pl-3.5 pr-10 py-2.5 text-sm text-[#2B2118] focus:border-[#A8844A] focus:outline-none">
@@ -101,7 +101,7 @@
                         @endguest
 
                         <button type="submit" class="rdh-btn-gold w-full cursor-pointer">
-                            {{ $sec['submit_text'] ?? 'Book Your Free Session Seat' }}
+                            {{ __($sec['submit_text'] ?? 'Book Your Free Session Seat') }}
                         </button>
                     </form>
                 </div>
@@ -157,7 +157,7 @@
         <section id="sec-benefits" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
             <div class="grid lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-7 bg-[#FFFDF9] border border-[#E3D2B4] p-7 sm:p-9 space-y-4">
-                    <h2 class="font-serif text-3xl font-medium text-[#2B2118]">{{ $sec['heading'] ?? 'Benefits & Learning Outcomes' }}</h2>
+                    <h2 class="font-serif text-3xl font-medium text-[#2B2118]">{{ __($sec['heading'] ?? 'Benefits & Learning Outcomes') }}</h2>
                     <ul class="space-y-3 text-sm text-[#7B6B58]">
                         @foreach($sec['outcomes'] ?? [] as $outcome)
                             <li class="flex items-start gap-2.5">

@@ -25,13 +25,13 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-6 space-y-5">
             <div class="text-xs text-[#7B6B58] tracking-[0.06em]">
-                <a href="{{ route('courses.index') }}" class="hover:text-[#A8844A] transition">Courses</a>
+                <a href="{{ route('courses.index') }}" class="hover:text-[#A8844A] transition">{{ __('Courses') }}</a>
                 <span class="mx-1.5">/</span>
-                <a href="{{ route('courses.index', ['category' => $course->category->slug]) }}" class="hover:text-[#A8844A] transition">{{ $course->category->name }}</a>
+                <a href="{{ route('courses.index', ['category' => $course->category->slug]) }}" class="hover:text-[#A8844A] transition">{{ __($course->category->name) }}</a>
             </div>
 
             <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A]">
-                {{ $course->courseType->name }} &middot; {{ $course->level }}
+                {{ __($course->courseType->name) }} &middot; {{ __($course->level) }}
             </div>
 
             <h1 class="font-serif text-[clamp(34px,4.8vw,54px)] font-medium text-[#2B2118] leading-[1.1]">
@@ -57,7 +57,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E3D2B4]">
                     <div>
                         <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8844A]">
-                            Course Fee &amp; Options
+                            {{ __('Course Fee & Options') }}
                         </div>
                         <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
                             <span id="course-price-display" class="font-serif text-3xl sm:text-4xl font-semibold text-[#2B2118]">
@@ -66,14 +66,14 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                             @if(!$course->hasPriceRange() && $course->hasDiscount())
                                 <span class="text-sm text-[#7B6B58] line-through">{{ $currency }}{{ number_format($course->regular_price) }}</span>
                                 <span class="px-2.5 py-0.5 bg-[#F0E5D1] border border-[#A8844A]/40 text-[#A8844A] text-[11px] tracking-[0.1em] uppercase font-semibold">
-                                    Save {{ $course->discountPercent() }}%
+                                    {{ __('Save') }} {{ $course->discountPercent() }}%
                                 </span>
                             @endif
                         </div>
                     </div>
                     @if($initialVariant)
                         <div id="selected-variant-badge" class="px-3 py-1 bg-[#F0E5D1] border border-[#A8844A]/40 text-[#2B2118] text-xs font-medium">
-                            Selected: <span id="selected-variant-label" class="font-semibold text-[#A8844A]">{{ $initialVariant->name }}</span>
+                            {{ __('Selected') }}: <span id="selected-variant-label" class="font-semibold text-[#A8844A]">{{ $initialVariant->name }}</span>
                         </div>
                     @endif
                 </div>
@@ -200,7 +200,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                         @endif
                         @if($course->batches->isNotEmpty())
                             <div class="space-y-1.5">
-                                <label class="block text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">Select Batch</label>
+                                <label class="block text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">{{ __('Select Batch') }}</label>
                                 <select name="batch_id" class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-xs text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
                                     @foreach($course->batches as $batch)
                                         <option value="{{ $batch->id }}">{{ $batch->name }}</option>
@@ -213,16 +213,16 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <button type="submit" class="rdh-btn-gold cursor-pointer">
-                        {{ $pageConfig['cta_button_text'] ?? 'Enroll now' }} &rarr;
+                        {{ __($pageConfig['cta_button_text'] ?? 'Enroll now') }} &rarr;
                     </button>
                 </div>
             </form>
 
             @if($enrolled && $enrolled->isAccessible())
                 <div class="text-xs text-[#7B6B58] pt-1">
-                    Already enrolled?
+                    {{ __('Already enrolled?') }}
                     <a href="{{ route('learn.player', $course->slug) }}" class="font-medium text-[#A8844A] underline hover:text-[#2B2118]">
-                        Go to course player &rarr;
+                        {{ __('Go to course player') }} &rarr;
                     </a>
                 </div>
             @endif
@@ -250,12 +250,12 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
 <section class="bg-[#FFFDF9] border-b border-[#E3D2B4]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E3D2B4]">
         <div class="py-5 px-4">
-            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">Instructor</div>
-            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->instructor?->name ?? 'RDH Faculty' }}</div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">{{ __('Instructor') }}</div>
+            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->instructor?->name ?? __('RDH Faculty') }}</div>
         </div>
         <div class="py-5 px-4">
-            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">Format</div>
-            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->delivery_format ?: 'HD video + support' }}</div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">{{ __('Format') }}</div>
+            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->delivery_format ?: __('HD video + support') }}</div>
         </div>
         <div class="py-5 px-4">
             <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">Access</div>

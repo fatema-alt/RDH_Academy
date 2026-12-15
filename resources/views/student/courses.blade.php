@@ -1,20 +1,20 @@
 @extends('layouts.portal')
 
-@section('title', 'My Courses — RDH Academy')
+@section('title', __('My Courses — RDH Academy'))
 
 @section('content')
 <div class="rdh-marble-bg min-h-[78vh] py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
-            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Learning Library</span>
-            <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">My Courses</h1>
-            <p class="text-xs text-[#7B6B58] mt-1">Manage your active, completed, pending, and expired courses.</p>
+            <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">{{ __('Learning Library') }}</span>
+            <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">{{ __('My Courses') }}</h1>
+            <p class="text-xs text-[#7B6B58] mt-1">{{ __('Manage your active, completed, pending, and expired courses.') }}</p>
         </div>
 
         @include('student.partials.upgrade-alert')
 
         <section class="space-y-4">
-            <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-[#A8844A]">Active Courses ({{ $active->count() }})</h2>
+            <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-[#A8844A]">{{ __('Active Courses') }} ({{ $active->count() }})</h2>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($active as $enr)
                     @php $pct = $enr->completionPercentage(); @endphp
@@ -27,9 +27,9 @@
                             </div>
                             <span class="text-xs text-[#7B6B58]">{{ $pct }}%</span>
                         </div>
-                        <div class="text-xs text-[#7B6B58]">Expires: {{ $enr->expires_at?->format('d M Y') ?? 'Lifetime' }}</div>
+                        <div class="text-xs text-[#7B6B58]">{{ __('Expires') }}: {{ $enr->expires_at?->format('d M Y') ?? __('Lifetime') }}</div>
                         <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-gold w-full">
-                            Open Lesson Player &rarr;
+                            {{ __('Open Lesson Player') }} &rarr;
                         </a>
                         @if($enr->course->drive_link)
                             <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
@@ -38,22 +38,22 @@
                         @endif
                     </div>
                 @empty
-                    <p class="text-sm text-[#7B6B58] col-span-full">No active courses.</p>
+                    <p class="text-sm text-[#7B6B58] col-span-full">{{ __('No active courses.') }}</p>
                 @endforelse
             </div>
         </section>
 
         <section class="space-y-4">
-            <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-emerald-800">Completed Courses ({{ $completed->count() }})</h2>
+            <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-emerald-800">{{ __('Completed Courses') }} ({{ $completed->count() }})</h2>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($completed as $enr)
                     <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 space-y-3">
                         <h3 class="font-serif text-xl font-medium text-[#2B2118]">{{ $enr->course->title }}</h3>
                         @if($enr->certificate)
-                            <div class="text-xs text-emerald-800 font-medium">Certificate ID: {{ $enr->certificate->certificate_code }}</div>
-                            <a href="{{ route('certificates.verify', ['code' => $enr->certificate->certificate_code]) }}" class="rdh-btn-gold w-full">View / Verify Certificate</a>
+                            <div class="text-xs text-emerald-800 font-medium">{{ __('Certificate ID') }}: {{ $enr->certificate->certificate_code }}</div>
+                            <a href="{{ route('certificates.verify', ['code' => $enr->certificate->certificate_code]) }}" class="rdh-btn-gold w-full">{{ __('View / Verify Certificate') }}</a>
                         @endif
-                        <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-outline w-full">Review Lessons</a>
+                        <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-outline w-full">{{ __('Review Lessons') }}</a>
                         @if($enr->course->drive_link)
                             <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
                                 {{ $enr->course->drive_link_title ?: 'Product List / Drive' }} &nearr;

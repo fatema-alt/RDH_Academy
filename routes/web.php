@@ -16,6 +16,12 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
+// Language Switcher (bn / en)
+Route::get('/locale/{locale}', function (string $locale) {
+    session(['locale' => $locale]);
+    return back()->withCookie(cookie('rdh_locale', $locale, 60 * 24 * 365));
+})->whereIn('locale', ['bn', 'en'])->name('locale.switch');
+
 // Public Website
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/about', [PublicController::class, 'about'])->name('about');

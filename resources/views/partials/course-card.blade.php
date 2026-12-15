@@ -7,7 +7,7 @@
          data-type="{{ $typeSlug }}">
     @if($course->hasDiscount())
         <span class="absolute top-6 right-6 z-10 rounded-full bg-[#FFFDF9]/95 text-[#A8844A] text-[11px] font-medium tracking-[0.1em] uppercase px-3 py-1 border border-[#E3D2B4] shadow-xs">
-            {{ $course->discountPercent() }}% OFF
+            {{ $course->discountPercent() }}% {{ __('OFF') }}
         </span>
     @endif
 
@@ -52,7 +52,7 @@
             </div>
 
             <a href="{{ route('courses.show', $course->slug) }}" class="rdh-btn-gold w-full">
-                View Course
+                {{ __('View Course') }}
             </a>
         </div>
     </div>

@@ -1,6 +1,6 @@
 @extends('layouts.portal')
 
-@section('title', 'Student Dashboard — RDH Academy')
+@section('title', __('Student Dashboard — RDH Academy'))
 
 @section('content')
 @php
@@ -15,16 +15,16 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">Student Portal</span>
-                <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">Welcome back, {{ $user->name }}</h1>
-                <p class="text-xs text-[#7B6B58] mt-1">Pick up where you left off.</p>
+                <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A] block mb-1">{{ __('Student Portal') }}</span>
+                <h1 class="font-serif text-[clamp(28px,4vw,42px)] font-medium text-[#2B2118]">{{ __('Welcome back') }}, {{ $user->name }}</h1>
+                <p class="text-xs text-[#7B6B58] mt-1">{{ __('Pick up where you left off.') }}</p>
             </div>
             <div class="flex items-center gap-2.5 text-xs">
                 <a href="{{ route('student.tickets') }}" class="rdh-btn-outline bg-[#FFFDF9]">
-                    Support Desk
+                    {{ __('Support Desk') }}
                 </a>
                 <a href="{{ route('courses.index') }}" class="rdh-btn-gold">
-                    Browse Catalogue
+                    {{ __('Browse Catalogue') }}
                 </a>
             </div>
         </div>
@@ -34,9 +34,9 @@
                 @if($primaryEnr)
                     <div class="bg-[#2B2118] text-[#F3E8D4] border border-[#A8844A]/40 p-7 space-y-5 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span class="uppercase tracking-[0.2em] text-[#DCC38B] font-medium text-[11px]">Continue Learning</span>
+                            <span class="uppercase tracking-[0.2em] text-[#DCC38B] font-medium text-[11px]">{{ __('Continue Learning') }}</span>
                             <span class="text-[#CDBB9C]">
-                                {{ $primaryEnr->expires_at ? 'Access until ' . $primaryEnr->expires_at->format('d M Y') : 'Lifetime access' }}
+                                {{ $primaryEnr->expires_at ? __('Access until') . ' ' . $primaryEnr->expires_at->format('d M Y') : __('Lifetime access') }}
                             </span>
                         </div>
                         <div>
@@ -51,11 +51,11 @@
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <a href="{{ route('learn.player', $primaryEnr->course->slug) }}" class="rdh-btn-gold">
-                                {{ $primaryPct > 0 ? 'Resume Course' : 'Start Course' }} &rarr;
+                                {{ $primaryPct > 0 ? __('Resume Course') : __('Start Course') }} &rarr;
                             </a>
                             @if($activeEnrollments->count() > 1)
                                 <a href="{{ route('student.courses') }}" class="text-xs text-[#DCC38B] hover:underline">
-                                    View all {{ $activeEnrollments->count() }} active courses &rarr;
+                                    {{ __('View all') }} {{ $activeEnrollments->count() }} {{ __('active courses') }} &rarr;
                                 </a>
                             @endif
                         </div>
@@ -63,11 +63,11 @@
                 @else
                     <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-7 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">No active courses yet</h2>
-                            <p class="text-xs text-[#7B6B58] mt-1">Explore our Online, Offline, and Recorded beautification courses.</p>
+                            <h2 class="font-serif text-2xl font-medium text-[#2B2118]">{{ __('No active courses yet') }}</h2>
+                            <p class="text-xs text-[#7B6B58] mt-1">{{ __('Explore our Online, Offline, and Recorded beautification courses.') }}</p>
                         </div>
                         <a href="{{ route('courses.index') }}" class="rdh-btn-gold">
-                            Browse Catalogue &rarr;
+                            {{ __('Browse Catalogue') }} &rarr;
                         </a>
                     </div>
                 @endif

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,7 @@
 
     <div class="bg-[#1E1610] text-[#DCC38B] border-b border-[#A8844A]/20 text-center text-[11px] sm:text-xs tracking-[0.16em] uppercase py-2 px-3">
         <a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">
-            Free Career Session &middot; Call {{ $contactPhone }}
+            {{ __('Free Career Session') }} &middot; {{ __('Call') }} {{ $contactPhone }}
         </a>
     </div>
 
@@ -48,68 +48,75 @@
                 </a>
             </div>
 
-            <nav class="hidden lg:flex items-center gap-7 text-[12px] tracking-[0.15em] uppercase text-[#F3E8D4]/90">
-                <a href="{{ route('home') }}" class="py-1.5 border-b {{ request()->routeIs('home') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Home</a>
+            @php($isBn = app()->getLocale() === 'bn')
+            <nav class="hidden lg:flex items-center gap-7 {{ $isBn ? 'text-[15px] font-medium tracking-normal' : 'text-[13px] font-medium tracking-[0.12em] uppercase' }} text-[#F3E8D4]">
+                <a href="{{ route('home') }}" class="py-1.5 border-b {{ request()->routeIs('home') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Home') }}</a>
 
                 <div class="relative group">
-                    <a href="{{ route('courses.index') }}" class="inline-flex items-center gap-1 py-2 border-b {{ request()->routeIs('courses.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">
-                        <span>Courses</span>
-                        <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                    <a href="{{ route('courses.index') }}" class="inline-flex items-center gap-1 py-2 border-b {{ request()->routeIs('courses.*') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">
+                        <span>{{ __('Courses') }}</span>
+                        <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                     </a>
-                    <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-52 z-50">
-                        <div class="bg-[#2B2118] border border-[#A8844A]/40 rounded-xl shadow-xl py-1.5 text-xs tracking-[0.1em] overflow-hidden">
-                            <a href="{{ route('courses.index') }}" class="block px-4 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B] font-medium border-b border-[#A8844A]/20">All Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Online Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Offline Courses</a>
-                            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">Recorded Courses</a>
+                    <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-56 z-50">
+                        <div class="bg-[#2B2118] border border-[#A8844A]/40 rounded-xl shadow-xl py-1.5 {{ $isBn ? 'text-sm tracking-normal' : 'text-xs tracking-[0.1em]' }} overflow-hidden">
+                            <a href="{{ route('courses.index') }}" class="block px-4 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B] font-medium border-b border-[#A8844A]/20">{{ __('All Courses') }}</a>
+                            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">{{ __('Online Courses') }}</a>
+                            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">{{ __('Offline Courses') }}</a>
+                            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block px-4 py-2 text-[#F3E8D4] hover:bg-[#3A2D21] hover:text-[#DCC38B]">{{ __('Recorded Courses') }}</a>
                         </div>
                     </div>
                 </div>
 
-                <a href="{{ route('free-session.show') }}" class="px-3.5 py-1.5 rounded-full border border-[#DCC38B]/50 bg-[#A8844A]/20 text-[#DCC38B] hover:bg-[#A8844A] hover:text-white transition {{ request()->routeIs('free-session.*') ? 'bg-[#A8844A] text-white' : '' }}">Free Session</a>
-                <a href="{{ route('about') }}" class="py-1.5 border-b {{ request()->routeIs('about') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">About</a>
-                <a href="{{ route('blog.index') }}" class="py-1.5 border-b {{ request()->routeIs('blog.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Journal</a>
-                <a href="{{ route('certificates.verify') }}" class="py-1.5 border-b {{ request()->routeIs('certificates.*') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Verify</a>
-                <a href="{{ route('contact') }}" class="py-1.5 border-b {{ request()->routeIs('contact') ? 'border-[#DCC38B] text-[#DCC38B] font-medium' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Contact</a>
+                <a href="{{ route('free-session.show') }}" class="px-4 py-1.5 rounded-full border border-[#DCC38B]/50 bg-[#A8844A]/20 text-[#DCC38B] hover:bg-[#A8844A] hover:text-white transition {{ request()->routeIs('free-session.*') ? 'bg-[#A8844A] text-white' : '' }}">{{ __('Free Session') }}</a>
+                <a href="{{ route('about') }}" class="py-1.5 border-b {{ request()->routeIs('about') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('About') }}</a>
+                <a href="{{ route('blog.index') }}" class="py-1.5 border-b {{ request()->routeIs('blog.*') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Journal') }}</a>
+                <a href="{{ route('certificates.verify') }}" class="py-1.5 border-b {{ request()->routeIs('certificates.*') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Verify') }}</a>
+                <a href="{{ route('contact') }}" class="py-1.5 border-b {{ request()->routeIs('contact') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Contact') }}</a>
             </nav>
 
-            <div class="flex items-center gap-2.5 text-xs tracking-[0.12em] uppercase">
+            <div class="flex items-center gap-2 sm:gap-2.5 {{ $isBn ? 'text-sm tracking-normal' : 'text-xs tracking-[0.12em] uppercase' }}">
+                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-xs font-medium tracking-normal" role="group" aria-label="Language">
+                    <a href="{{ route('locale.switch', 'bn') }}"
+                       class="px-3 py-1 rounded-full transition {{ $isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
+                    <a href="{{ route('locale.switch', 'en') }}"
+                       class="px-3 py-1 rounded-full transition {{ !$isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
+                </div>
                 @auth
                     @if(auth()->user()->isStaff())
-                        <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium">Admin</a>
+                        <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium">{{ __('Admin') }}</a>
                     @endif
-                    <a href="{{ route('student.dashboard') }}" aria-label="Student Portal"
+                    <a href="{{ route('student.dashboard') }}" aria-label="{{ __('Student Portal') }}"
                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
                         </svg>
-                        <span>Portal</span>
+                        <span>{{ __('Portal') }}</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" aria-label="Sign In" title="Sign In"
+                    <a href="{{ route('login') }}" aria-label="{{ __('Sign In') }}" title="{{ __('Sign In') }}"
                        class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
                         </svg>
                     </a>
-                    <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">Enroll</a>
+                    <a href="{{ route('register') }}" class="px-4 sm:px-5 py-2.5 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">{{ __('Enroll') }}</a>
                 @endauth
             </div>
         </div>
 
-        <div id="public-mobile-menu" class="hidden lg:hidden border-t border-[#A8844A]/30 bg-[#2B2118] px-4 py-4 space-y-1 text-xs tracking-[0.14em] uppercase">
-            <a href="{{ route('home') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Home</a>
-            <a href="{{ route('courses.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">All Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Online Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Offline Courses</a>
-            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• Recorded Courses</a>
-            <a href="{{ route('free-session.show') }}" class="block px-3 py-2.5 text-[#DCC38B] font-medium hover:bg-[#3A2D21]">Free Session</a>
-            <a href="{{ route('about') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">About &amp; Team</a>
-            <a href="{{ route('blog.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Journal</a>
-            <a href="{{ route('certificates.verify') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Verify Certificate</a>
-            <a href="{{ route('contact') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">Contact</a>
+        <div id="public-mobile-menu" class="hidden lg:hidden border-t border-[#A8844A]/30 bg-[#2B2118] px-4 py-4 space-y-1 {{ $isBn ? 'text-sm font-medium tracking-normal' : 'text-xs font-medium tracking-[0.14em] uppercase' }}">
+            <a href="{{ route('home') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('Home') }}</a>
+            <a href="{{ route('courses.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('All Courses') }}</a>
+            <a href="{{ route('courses.index', ['category' => 'online']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• {{ __('Online Courses') }}</a>
+            <a href="{{ route('courses.index', ['category' => 'offline']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• {{ __('Offline Courses') }}</a>
+            <a href="{{ route('courses.index', ['category' => 'recorded']) }}" class="block pl-6 pr-3 py-2 text-[#CDBB9C] hover:text-[#DCC38B]">• {{ __('Recorded Courses') }}</a>
+            <a href="{{ route('free-session.show') }}" class="block px-3 py-2.5 text-[#DCC38B] font-medium hover:bg-[#3A2D21]">{{ __('Free Session') }}</a>
+            <a href="{{ route('about') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('About & Team') }}</a>
+            <a href="{{ route('blog.index') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('Journal') }}</a>
+            <a href="{{ route('certificates.verify') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('Verify Certificate') }}</a>
+            <a href="{{ route('contact') }}" class="block px-3 py-2.5 text-[#F3E8D4] hover:bg-[#3A2D21]">{{ __('Contact') }}</a>
             @guest
-                <a href="{{ route('login') }}" class="block px-3 py-2.5 text-[#F3E8D4] border-t border-[#A8844A]/30 mt-2 pt-3">Sign In</a>
+                <a href="{{ route('login') }}" class="block px-3 py-2.5 text-[#F3E8D4] border-t border-[#A8844A]/30 mt-2 pt-3">{{ __('Sign In') }}</a>
             @endguest
         </div>
     </header>
@@ -151,34 +158,34 @@
                 <p class="leading-relaxed text-[#CDBB9C] max-w-sm">{{ \App\Models\Setting::getValue('footer_about', 'Beauty training that turns learners into working professionals.') }}</p>
             </div>
             <div class="lg:col-span-2 min-w-0">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Explore</h4>
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">{{ __('Explore') }}</h4>
                 <ul class="space-y-2.5">
-                    <li><a href="{{ route('courses.index') }}" class="hover:text-[#FBF7F0] transition">Course Catalogue</a></li>
-                    <li><a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">Free Career Session</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-[#FBF7F0] transition">About &amp; Trainers</a></li>
-                    <li><a href="{{ route('blog.index') }}" class="hover:text-[#FBF7F0] transition">Beauty Journal</a></li>
-                    <li><a href="{{ route('certificates.verify') }}" class="hover:text-[#FBF7F0] transition">Certificate Verification</a></li>
+                    <li><a href="{{ route('courses.index') }}" class="hover:text-[#FBF7F0] transition">{{ __('Course Catalogue') }}</a></li>
+                    <li><a href="{{ route('free-session.show') }}" class="hover:text-[#FBF7F0] transition">{{ __('Free Career Session') }}</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-[#FBF7F0] transition">{{ __('About & Trainers') }}</a></li>
+                    <li><a href="{{ route('blog.index') }}" class="hover:text-[#FBF7F0] transition">{{ __('Beauty Journal') }}</a></li>
+                    <li><a href="{{ route('certificates.verify') }}" class="hover:text-[#FBF7F0] transition">{{ __('Certificate Verification') }}</a></li>
                 </ul>
             </div>
             <div class="lg:col-span-3 min-w-0">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Policies &amp; Support</h4>
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">{{ __('Policies & Support') }}</h4>
                 <ul class="space-y-2.5">
-                    <li><a href="{{ route('pages.show', 'terms-and-content-policy') }}" class="hover:text-[#FBF7F0] transition">Terms &amp; Content Security</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-[#FBF7F0] transition">Admissions Enquiry</a></li>
+                    <li><a href="{{ route('pages.show', 'terms-and-content-policy') }}" class="hover:text-[#FBF7F0] transition">{{ __('Terms & Content Security') }}</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-[#FBF7F0] transition">{{ __('Admissions Enquiry') }}</a></li>
                     @auth
-                        <li><a href="{{ route('student.tickets') }}" class="hover:text-[#FBF7F0] transition">Student Support Tickets</a></li>
+                        <li><a href="{{ route('student.tickets') }}" class="hover:text-[#FBF7F0] transition">{{ __('Student Support Tickets') }}</a></li>
                     @endauth
                 </ul>
             </div>
             <div class="lg:col-span-3 min-w-0 space-y-2.5">
-                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">Contact</h4>
+                <h4 class="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DCC38B] mb-4">{{ __('Contact') }}</h4>
                 <p class="leading-relaxed break-words">{{ \App\Models\Setting::getValue('contact_address') }}</p>
-                <p class="break-words">Phone: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="hover:text-[#FBF7F0] transition">{{ $contactPhone }}</a></p>
-                <p class="break-words">Email: {{ \App\Models\Setting::getValue('contact_email') }}</p>
+                <p class="break-words">{{ __('Phone') }}: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="hover:text-[#FBF7F0] transition">{{ $contactPhone }}</a></p>
+                <p class="break-words">{{ __('Email') }}: {{ \App\Models\Setting::getValue('contact_email') }}</p>
             </div>
         </div>
         <div class="border-t border-[#A8844A]/25 py-5 px-4 text-center text-xs tracking-[0.08em] text-[#A8967B] space-y-1.5">
-            <div>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</div>
+            <div>&copy; {{ date('Y') }} {{ $siteName }}. {{ __('All rights reserved.') }}</div>
             <div>
                 Powered by <a href="https://digislashagency.com/" target="_blank" rel="noopener noreferrer" class="text-[#DCC38B] hover:text-[#FBF7F0] underline underline-offset-4 transition">Digislash Agency</a>
             </div>

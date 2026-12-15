@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Student Portal — RDH Academy')</title>
+    <title>@yield('title', __('Student Portal — RDH Academy'))</title>
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,16 +34,23 @@
                 </a>
             </div>
 
-            <nav class="hidden md:flex items-center gap-5 text-[12px] tracking-[0.14em] uppercase font-medium text-[#F3E8D4]/90">
-                <a href="{{ route('student.dashboard') }}" class="py-1.5 border-b {{ request()->routeIs('student.dashboard') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Overview</a>
-                <a href="{{ route('student.courses') }}" class="py-1.5 border-b {{ request()->routeIs('student.courses') || request()->routeIs('learn.*') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">My courses</a>
-                <a href="{{ route('student.orders') }}" class="py-1.5 border-b {{ request()->routeIs('student.orders*') || request()->routeIs('student.invoice') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Orders</a>
-                <a href="{{ route('student.sessions') }}" class="py-1.5 border-b {{ request()->routeIs('student.sessions') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Devices</a>
-                <a href="{{ route('student.tickets') }}" class="py-1.5 border-b {{ request()->routeIs('student.tickets') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Support</a>
-                <a href="{{ route('student.profile') }}" class="py-1.5 border-b {{ request()->routeIs('student.profile') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">Profile</a>
+            @php($isBn = app()->getLocale() === 'bn')
+            <nav class="hidden md:flex items-center gap-5 {{ $isBn ? 'text-[15px] font-medium tracking-normal' : 'text-[13px] font-medium tracking-[0.12em] uppercase' }} text-[#F3E8D4]">
+                <a href="{{ route('student.dashboard') }}" class="py-1.5 border-b {{ request()->routeIs('student.dashboard') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Overview') }}</a>
+                <a href="{{ route('student.courses') }}" class="py-1.5 border-b {{ request()->routeIs('student.courses') || request()->routeIs('learn.*') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('My courses') }}</a>
+                <a href="{{ route('student.orders') }}" class="py-1.5 border-b {{ request()->routeIs('student.orders*') || request()->routeIs('student.invoice') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Orders') }}</a>
+                <a href="{{ route('student.sessions') }}" class="py-1.5 border-b {{ request()->routeIs('student.sessions') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Devices') }}</a>
+                <a href="{{ route('student.tickets') }}" class="py-1.5 border-b {{ request()->routeIs('student.tickets') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Support') }}</a>
+                <a href="{{ route('student.profile') }}" class="py-1.5 border-b {{ request()->routeIs('student.profile') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Profile') }}</a>
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[10px] font-medium tracking-wider" role="group" aria-label="Language">
+                    <a href="{{ route('locale.switch', 'bn') }}"
+                       class="px-2 py-1 rounded-full transition {{ app()->getLocale() === 'bn' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
+                    <a href="{{ route('locale.switch', 'en') }}"
+                       class="px-2 py-1 rounded-full transition {{ app()->getLocale() === 'en' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
+                </div>
                 <div class="relative">
                     <button type="button" onclick="toggleBellDropdown()" id="bell-btn"
                             class="relative w-10 h-10 rounded-full bg-[#3A2D21] border border-[#A8844A]/45 text-[#F3E8D4] hover:text-[#DCC38B] hover:border-[#DCC38B] transition grid place-items-center cursor-pointer"
@@ -60,11 +67,11 @@
 
                     <div id="bell-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#FFFDF9] border border-[#E3D2B4] text-[#2B2118] shadow-2xl overflow-hidden z-50">
                         <div class="px-4 py-3 border-b border-[#E3D2B4] flex items-center justify-between bg-[#F0E5D1]/50">
-                            <span class="font-serif font-medium text-base text-[#2B2118]">Notifications</span>
+                            <span class="font-serif font-medium text-base text-[#2B2118]">{{ __('Notifications') }}</span>
                             @if($unreadCount > 0)
                                 <form method="POST" action="{{ route('student.notifications.read') }}">
                                     @csrf
-                                    <button class="text-[11px] font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline cursor-pointer">Mark all read</button>
+                                    <button class="text-[11px] font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline cursor-pointer">{{ __('Mark all read') }}</button>
                                 </form>
                             @endif
                         </div>
@@ -81,32 +88,32 @@
                                     </div>
                                 </div>
                             @empty
-                                <div class="px-4 py-8 text-center text-xs text-[#7B6B58]">No notifications yet.</div>
+                                <div class="px-4 py-8 text-center text-xs text-[#7B6B58]">{{ __('No notifications yet.') }}</div>
                             @endforelse
                         </div>
                     </div>
                 </div>
 
                 <a href="{{ route('home') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#A8844A]/45 text-[11px] tracking-[0.12em] uppercase text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
-                    Site
+                    {{ __('Site') }}
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="px-4 py-2 rounded-full bg-[#A8844A] text-white text-[11px] tracking-[0.12em] uppercase font-medium hover:bg-[#c09958] transition cursor-pointer">
-                        Sign out
+                        {{ __('Sign out') }}
                     </button>
                 </form>
             </div>
         </div>
 
         <div id="portal-mobile-menu" class="hidden md:hidden border-t border-[#A8844A]/30 bg-[#2B2118] px-4 py-3 space-y-1 text-xs tracking-[0.14em] uppercase">
-            <a href="{{ route('student.dashboard') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.dashboard') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">Overview</a>
-            <a href="{{ route('student.courses') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.courses') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">My courses</a>
-            <a href="{{ route('student.orders') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.orders*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">Orders &amp; invoices</a>
-            <a href="{{ route('student.sessions') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.sessions') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">Devices</a>
-            <a href="{{ route('student.tickets') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.tickets') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">Support</a>
-            <a href="{{ route('student.profile') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.profile') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">Profile</a>
+            <a href="{{ route('student.dashboard') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.dashboard') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('Overview') }}</a>
+            <a href="{{ route('student.courses') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.courses') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('My courses') }}</a>
+            <a href="{{ route('student.orders') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.orders*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('Orders & invoices') }}</a>
+            <a href="{{ route('student.sessions') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.sessions') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('Devices') }}</a>
+            <a href="{{ route('student.tickets') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.tickets') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('Support') }}</a>
+            <a href="{{ route('student.profile') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('student.profile') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]' }}">{{ __('Profile') }}</a>
         </div>
     </header>
 
