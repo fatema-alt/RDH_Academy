@@ -17,7 +17,14 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
     $totalLessons = $course->modules->sum(fn ($m) => $m->lessons->count());
     $totalMinutes = (int) round($course->modules->sum(fn ($m) => $m->lessons->sum('duration_seconds')) / 60);
     $accessText = $course->access_duration_days ? $course->access_duration_days . ' days access' : 'Lifetime access';
-    $enrolled = auth()->check() ? auth()->user()->enrollments()->where('course_id', $course->id)->first() : null;
+    $user = auth()->user();
+    $hasCourseAccess = $user && (
+        $user->isStaff() || $user->enrollments()
+            ->where('course_id', $course->id)
+            ->whereIn('status', ['active', 'completed'])
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->exists()
+    );
 @endphp
 
 {{-- 1. Hero Split (Champagne Editorial Layout) --}}
@@ -218,12 +225,23 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 </div>
             </form>
 
-            @if($enrolled && $enrolled->isAccessible())
-                <div class="text-xs text-[#7B6B58] pt-1">
-                    {{ __('Already enrolled?') }}
-                    <a href="{{ route('learn.player', $course->slug) }}" class="font-medium text-[#A8844A] underline hover:text-[#2B2118]">
-                        {{ __('Go to course player') }} &rarr;
-                    </a>
+            @if($hasCourseAccess)
+                <div class="flex flex-wrap items-center gap-3 text-xs text-[#7B6B58] pt-1">
+                    <span>
+                        {{ __('Already enrolled?') }}
+                        <a href="{{ route('learn.player', $course->slug) }}" class="font-medium text-[#A8844A] underline hover:text-[#2B2118]">
+                            {{ __('Go to course player') }} &rarr;
+                        </a>
+                    </span>
+                    @if($course->drive_link)
+                        <a href="{{ route('learn.course.drive', $course->slug) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFDF9] border border-[#A8844A]/60 text-[#2B2118] font-medium hover:border-[#A8844A] hover:text-[#A8844A] transition">
+                            <span>{{ $course->drive_link_title ?: __('Product List / Drive') }}</span>
+                            <span aria-hidden="true">&nearr;</span>
+                        </a>
+                    @endif
                 </div>
             @endif
         </div>

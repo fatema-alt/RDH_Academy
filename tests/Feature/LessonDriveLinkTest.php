@@ -94,18 +94,30 @@ class LessonDriveLinkTest extends TestCase
             'drive_link' => $courseDriveUrl,
         ])->assertRedirect();
 
-        // Non-enrolled student cannot access
+        // Non-enrolled student cannot access and does not see the link on the course details page
+        $this->actingAs($student)
+            ->get(route('courses.show', $course->slug))
+            ->assertOk()
+            ->assertDontSee('Full Course Product List')
+            ->assertDontSee(route('learn.course.drive', $course->slug));
+
         $this->actingAs($student)
             ->get(route('learn.course.drive', $course->slug))
             ->assertForbidden();
 
-        // Enrolled student sees it in My Courses and Lesson Player and can open it
+        // Enrolled student sees it on Course Details, My Courses, and Lesson Player and can open it
         Enrollment::create([
             'user_id' => $student->id,
             'course_id' => $course->id,
             'status' => 'active',
             'enrolled_at' => now(),
         ]);
+
+        $this->actingAs($student)
+            ->get(route('courses.show', $course->slug))
+            ->assertOk()
+            ->assertSee('Full Course Product List')
+            ->assertSee(route('learn.course.drive', $course->slug));
 
         $this->actingAs($student)
             ->get(route('student.courses'))
