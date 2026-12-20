@@ -2,7 +2,8 @@
 @php($catSlug = $course->category->slug ?? 'general')
 @php($typeSlug = $course->courseType->slug ?? 'course')
 
-<article class="rdh-course-card relative bg-[#FFFDF9] border border-[#E3D2B4] rounded-2xl p-3.5 pb-6 flex flex-col text-center transition hover:border-[#A8844A] hover:shadow-[0_12px_32px_rgba(43,33,24,0.06)]"
+<article class="rdh-course-card rdh-reveal relative bg-[#FFFDF9] border border-[#E3D2B4] rounded-2xl p-3.5 pb-6 flex flex-col text-center transition duration-300 hover:-translate-y-1 hover:border-[#A8844A] hover:shadow-[0_14px_34px_rgba(43,33,24,0.08)]"
+         @if(isset($revealDelay)) data-delay="{{ $revealDelay }}" @endif
          data-category="{{ $catSlug }}"
          data-type="{{ $typeSlug }}">
     @if($course->hasDiscount())
