@@ -16,7 +16,7 @@
                 @if(!empty($sec['eyebrow']))
                     <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block">{{ __($sec['eyebrow']) }}</span>
                 @endif
-                <h1 class="font-serif text-[clamp(30px,4vw,44px)] font-medium text-[#2B2118]">{{ __($sec['heading'] ?? 'Verify RDH Certificate') }}</h1>
+                <h1 class="font-editorial font-serif text-[clamp(30px,4vw,44px)] font-semibold text-[#2B2118]">{{ __($sec['heading'] ?? 'Verify RDH Certificate') }}</h1>
                 @if(!empty($sec['subtitle']))
                     <p class="text-sm text-[#7B6B58]">{{ __($sec['subtitle']) }}</p>
                 @endif

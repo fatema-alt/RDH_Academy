@@ -62,7 +62,7 @@
                     <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60"></span>
                 </div>
 
-                <h1 class="rdh-hero-stagger rdh-gold-text font-serif font-normal text-[clamp(42px,10.5vw,124px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
+                <h1 class="font-editorial rdh-hero-stagger rdh-gold-text font-serif font-semibold text-[clamp(42px,10.5vw,124px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
                     style="--rdh-delay: 100ms;">
                     {{ $sec['heading'] ?? 'RDH ACADEMY' }}
                 </h1>
@@ -151,7 +151,7 @@
 
             <div class="max-w-6xl mx-auto px-6 relative z-10">
                 <div class="rdh-reveal rdh-section-title text-center mb-12">
-                    <h2 class="font-serif text-[clamp(32px,4.4vw,52px)] font-medium tracking-[0.02em] text-[#2B2118]">
+                    <h2 class="font-editorial font-serif text-[clamp(32px,4.4vw,52px)] font-semibold tracking-[0.02em] text-[#2B2118]">
                         {{ __($sec['heading'] ?? 'Find your perfect course') }}
                     </h2>
                     @if(!empty($sec['subtitle']))
@@ -190,7 +190,7 @@
         <section id="learn" class="bg-[#F0E5D1] py-20 sm:py-24">
             <div class="max-w-6xl mx-auto px-6">
                 <div class="rdh-reveal rdh-section-title text-center mb-14">
-                    <h2 class="font-serif text-[clamp(32px,4.4vw,52px)] font-medium tracking-[0.02em] text-[#2B2118]">
+                    <h2 class="font-editorial font-serif text-[clamp(32px,4.4vw,52px)] font-semibold tracking-[0.02em] text-[#2B2118]">
                         {{ __($sec['heading'] ?? 'Learn the way that suits you') }}
                     </h2>
                 </div>
@@ -337,7 +337,7 @@
 
                 <div class="rdh-reveal md:col-span-8 text-center" data-delay="120">
                     <div class="rdh-section-title mb-7">
-                        <h2 class="font-serif text-[clamp(32px,4.2vw,48px)] font-medium text-[#2B2118]">{{ __($sec['heading'] ?? 'Student stories') }}</h2>
+                        <h2 class="font-editorial font-serif text-[clamp(32px,4.2vw,48px)] font-semibold text-[#2B2118]">{{ __($sec['heading'] ?? 'Student stories') }}</h2>
                     </div>
 
                     <div class="min-h-[190px] flex flex-col justify-center">
@@ -377,7 +377,7 @@
         <section id="contact" class="bg-[#F0E5D1] py-20 sm:py-24">
             <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-14 items-start">
                 <div class="rdh-reveal">
-                    <h2 class="font-serif text-[36px] sm:text-[42px] font-medium text-[#2B2118] mb-6">
+                    <h2 class="font-editorial font-serif text-[36px] sm:text-[42px] font-semibold text-[#2B2118] mb-6">
                         {{ __($sec['faq_heading'] ?? 'Frequently asked questions') }}
                     </h2>
                     <div class="divide-y divide-[#E3D2B4] border-t border-b border-[#E3D2B4]">
@@ -393,7 +393,7 @@
                 </div>
 
                 <div class="rdh-reveal bg-[#FFFDF9] p-8 sm:p-11 outline outline-1 outline-[#A8844A] -outline-offset-[10px] text-center" data-delay="120">
-                    <h2 class="font-serif text-[32px] sm:text-[36px] font-medium text-[#2B2118] mb-3">
+                    <h2 class="font-editorial font-serif text-[32px] sm:text-[36px] font-semibold text-[#2B2118] mb-3">
                         {{ __($sec['card_heading'] ?? 'Ready to start your beauty career?') }}
                     </h2>
                     <p class="text-[#7B6B58] text-[15px] mb-5">

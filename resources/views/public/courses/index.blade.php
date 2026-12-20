@@ -23,7 +23,7 @@
                 @if(!empty($sec['eyebrow']))
                     <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block mb-2">{{ __($sec['eyebrow']) }}</span>
                 @endif
-                <h1 class="font-serif text-[clamp(34px,5vw,56px)] font-medium text-[#2B2118]">{{ __($sec['heading'] ?? 'Course & Service Catalogue') }}</h1>
+                <h1 class="font-editorial font-serif text-[clamp(34px,5vw,56px)] font-semibold text-[#2B2118]">{{ __($sec['heading'] ?? 'Course & Service Catalogue') }}</h1>
                 @if(!empty($sec['subtitle']))
                     <p class="text-[#7B6B58] mt-2">{{ __($sec['subtitle']) }}</p>
                 @endif

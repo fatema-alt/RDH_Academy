@@ -49,7 +49,7 @@
                     @if(!empty($sec['eyebrow']))
                         <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block">{{ $sec['eyebrow'] }}</span>
                     @endif
-                    <h1 class="font-serif text-[clamp(32px,4.4vw,54px)] font-medium text-[#2B2118] leading-[1.16]" style="font-family:'Cormorant Garamond','Hind Siliguri',serif">
+                    <h1 class="font-editorial font-serif text-[clamp(32px,4.4vw,54px)] font-semibold text-[#2B2118] leading-[1.16]">
                         {{ $sec['heading'] ?? 'দক্ষতা থেকে আত্মবিশ্বাস, আত্মবিশ্বাস থেকে সফলতা।' }}
                     </h1>
                     @if(!empty($sec['body']))
@@ -132,7 +132,7 @@
                     @if(!empty($sec['eyebrow']))
                         <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block">{{ $sec['eyebrow'] }}</span>
                     @endif
-                    <h2 class="font-serif text-[clamp(28px,3.8vw,44px)] font-medium text-[#2B2118] leading-snug" style="font-family:'Cormorant Garamond','Hind Siliguri',serif">
+                    <h2 class="font-editorial font-serif text-[clamp(28px,3.8vw,44px)] font-semibold text-[#2B2118] leading-snug">
                         {{ $sec['heading'] ?? 'একটি ছোট স্বপ্ন থেকে একটি বড় উদ্যোগ' }}
                     </h2>
                     <div class="w-16 h-px bg-[#A8844A]"></div>
@@ -201,7 +201,7 @@
                     @if(!empty($sec['eyebrow']))
                         <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block mb-2">{{ $sec['eyebrow'] }}</span>
                     @endif
-                    <h2 class="font-serif text-[clamp(30px,4vw,46px)] font-medium text-[#2B2118]" style="font-family:'Cormorant Garamond','Hind Siliguri',serif">
+                    <h2 class="font-editorial font-serif text-[clamp(30px,4vw,46px)] font-semibold text-[#2B2118]">
                         {{ $sec['heading'] ?? 'কেন RDH Academy বেছে নেবেন?' }}
                     </h2>
                 </div>
@@ -253,7 +253,7 @@
                         @if(!empty($sec['eyebrow']))
                             <span class="text-[11px] font-medium tracking-[0.22em] uppercase text-[#A8844A] block mb-1.5">{{ $sec['eyebrow'] }}</span>
                         @endif
-                        <h2 class="font-serif text-[clamp(32px,4.2vw,52px)] font-medium text-[#2B2118] leading-tight" style="font-family:'Cormorant Garamond','Hind Siliguri',serif">
+                        <h2 class="font-editorial font-serif text-[clamp(32px,4.2vw,52px)] font-semibold text-[#2B2118] leading-tight">
                             {{ $sec['name'] ?? 'হাবিবা আক্তার · Habiba Akter' }}
                         </h2>
                         @if(!empty($sec['designation']))
@@ -606,7 +606,7 @@
                 </div>
 
                 <div class="bg-[#2B2118] text-[#F3E8D4] border border-[#A8844A]/45 p-8 sm:p-12 text-center space-y-6 outline outline-1 outline-[#A8844A]/35 -outline-offset-[10px]">
-                    <h2 class="font-serif text-[clamp(28px,3.8vw,42px)] font-medium text-[#FBF7F0]" style="font-family:'Cormorant Garamond','Hind Siliguri',serif">
+                    <h2 class="font-editorial font-serif text-[clamp(28px,3.8vw,42px)] font-semibold text-[#FBF7F0]">
                         {{ $sec['cta_heading'] ?? 'আপনার দক্ষতার যাত্রা শুরু হোক আজ থেকেই।' }}
                     </h2>
                     <div class="flex flex-col sm:flex-row justify-center gap-3.5">

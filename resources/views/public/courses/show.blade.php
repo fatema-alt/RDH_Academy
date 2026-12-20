@@ -41,7 +41,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 {{ __($course->courseType->name) }} &middot; {{ __($course->level) }}
             </div>
 
-            <h1 class="font-serif text-[clamp(34px,4.8vw,54px)] font-medium text-[#2B2118] leading-[1.1]">
+            <h1 class="font-editorial font-serif text-[clamp(34px,4.8vw,54px)] font-semibold text-[#2B2118] leading-[1.1]">
                 {{ $course->title }}
             </h1>
 

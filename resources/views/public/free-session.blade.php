@@ -19,7 +19,7 @@
                             {{ str_replace([' • আসন সংখ্যা সীমিত', 'আসন সংখ্যা সীমিত'], '', $sec['badge']) }}
                         </span>
                     @endif
-                    <h1 class="font-serif text-[clamp(32px,4.5vw,52px)] font-medium text-[#FBF7F0] leading-tight">
+                    <h1 class="font-editorial font-serif text-[clamp(32px,4.5vw,52px)] font-semibold text-[#FBF7F0] leading-tight">
                         {{ $sec['heading'] ?? $course->title }}
                     </h1>
                     <p class="text-[#CDBB9C] text-base sm:text-lg leading-relaxed">
@@ -50,7 +50,7 @@
                 <div id="book-seat-form" class="lg:col-span-5 bg-[#FFFDF9] text-[#2B2118] p-7 sm:p-9 border border-[#E3D2B4] outline outline-1 outline-[#A8844A]/45 -outline-offset-[8px] space-y-5 shadow-xl">
                     <div>
                         <span class="text-[11px] font-medium uppercase tracking-[0.18em] text-[#A8844A]">{{ __($sec['form_badge'] ?? 'Instant Seat Confirmation') }}</span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#2B2118] mt-1">{{ __($sec['form_title'] ?? 'ফ্রি সেশনে আপনার সিট বুক করুন') }}</h2>
+                        <h2 class="font-editorial font-serif text-2xl sm:text-3xl font-semibold text-[#2B2118] mt-1">{{ __($sec['form_title'] ?? 'ফ্রি সেশনে আপনার সিট বুক করুন') }}</h2>
                         <p class="text-xs text-[#7B6B58] mt-1">{{ __($sec['form_subtitle'] ?? '') }}</p>
                     </div>
 

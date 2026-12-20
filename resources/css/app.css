@@ -6,9 +6,9 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Jost', 'Hind Siliguri', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Cormorant Garamond', 'Tiro Bangla', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+    --font-serif: 'Cormorant Garamond', 'Noto Serif Bengali', 'Hind Siliguri', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
     --font-script: 'Pinyon Script', cursive;
 }
 
@@ -34,11 +34,15 @@
         font-family: var(--font-sans);
         background-color: var(--rdh-bg);
         color: var(--rdh-ink);
-        font-weight: 300;
+        font-weight: 400;
     }
     h1, h2, h3, h4 {
         font-family: var(--font-serif);
     }
+}
+
+.font-editorial {
+    font-family: 'Noto Serif Bengali', 'Hind Siliguri', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
 }
 
 .rdh-marble-bg {
