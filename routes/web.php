@@ -77,6 +77,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/payment/gateway/{payment}', [CheckoutController::class, 'gateway'])->name('payment.gateway');
     Route::post('/payment/callback', [CheckoutController::class, 'callback'])->name('payment.callback');
 });
+Route::get('/payment/eps/success', [CheckoutController::class, 'epsSuccess'])->name('payment.eps.success');
+Route::get('/payment/eps/fail', [CheckoutController::class, 'epsFail'])->name('payment.eps.fail');
+Route::get('/payment/eps/cancel', [CheckoutController::class, 'epsCancel'])->name('payment.eps.cancel');
 
 // Student Portal & Protected Learning
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {

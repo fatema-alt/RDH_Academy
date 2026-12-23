@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\DataLayerService;
+use App\Services\EpsPaymentService;
 use App\Services\PaymentVerificationService;
 use App\Services\SessionSecurityService;
 use Illuminate\Http\JsonResponse;
@@ -20,8 +21,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -39,7 +42,7 @@ class CheckoutController extends Controller
         return Cart::where('session_id', $request->session()->getId())->with(['course', 'variant', 'batch'])->get();
     }
 
-    public function show(Request $request): View|RedirectResponse
+    public function show(Request $request, EpsPaymentService $eps): View|RedirectResponse
     {
         $items = $this->resolveCheckoutItems($request);
         if ($items->isEmpty()) {
@@ -63,19 +66,29 @@ class CheckoutController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'title', 'slug', 'regular_price', 'sale_price']);
 
-        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses'));
+        $epsEnabled = $eps->isEnabled();
+
+        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses', 'epsEnabled'));
     }
 
-    public function process(Request $request, SessionSecurityService $sessionSecurity, DataLayerService $dataLayer): RedirectResponse
-    {
+    public function process(
+        Request $request,
+        SessionSecurityService $sessionSecurity,
+        DataLayerService $dataLayer,
+        EpsPaymentService $eps
+    ): RedirectResponse {
+        $epsEnabled = $eps->isEnabled();
+        $allowedMethods = $epsEnabled ? ['bkash', 'nagad', 'rocket', 'eps'] : ['bkash', 'nagad', 'rocket'];
+        $isEps = $epsEnabled && $request->input('payment_method') === 'eps';
+
         $rules = [
             'student_name' => ['required', 'string', 'max:120'],
             'student_email' => ['required', 'email', 'max:190'],
             'student_phone' => ['required', 'string', 'max:30'],
             'billing_address' => ['required', 'string', 'max:500'],
-            'payment_method' => ['required', 'in:bkash,nagad,rocket'],
-            'sender_number' => ['required', 'string', 'max:30'],
-            'transaction_reference' => ['required', 'string', 'max:120'],
+            'payment_method' => ['required', Rule::in($allowedMethods)],
+            'sender_number' => $isEps ? ['nullable', 'string', 'max:30'] : ['required', 'string', 'max:30'],
+            'transaction_reference' => $isEps ? ['nullable', 'string', 'max:120'] : ['required', 'string', 'max:120'],
             'terms_accepted' => ['accepted'],
         ];
 
@@ -96,7 +109,7 @@ class CheckoutController extends Controller
         $isNewGuestUser = !Auth::check();
         $oldSessionId = $request->session()->getId();
 
-        [$user, $payment] = DB::transaction(function () use ($request, $data, $items, $isNewGuestUser, $oldSessionId) {
+        [$user, $payment] = DB::transaction(function () use ($request, $data, $items, $isNewGuestUser, $oldSessionId, $isEps) {
             if ($isNewGuestUser) {
                 $user = User::create([
                     'name' => $data['student_name'],
@@ -134,6 +147,25 @@ class CheckoutController extends Controller
             $total = max(0, $subtotal - $discount);
             $orderNumber = 'RDH-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
 
+            if ($isEps) {
+                $merchantTrxId = now()->format('YmdHis') . random_int(100000, 999999);
+                $orderNotes = 'EPS Online Payment | Ref: ' . $merchantTrxId;
+                $uniqueRef = $merchantTrxId;
+                $gatewayPayload = [
+                    'method' => 'eps',
+                    'merchant_transaction_id' => $merchantTrxId,
+                ];
+            } else {
+                $orderNotes = strtoupper($data['payment_method']) . ' from ' . $data['sender_number'] . ' | TrxID: ' . $data['transaction_reference'];
+                $submittedTrx = trim((string) $data['transaction_reference']);
+                $uniqueRef = strtoupper($data['payment_method']) . '-' . $submittedTrx . '-' . strtoupper(Str::random(4));
+                $gatewayPayload = [
+                    'method' => $data['payment_method'],
+                    'sender_number' => trim((string) $data['sender_number']),
+                    'submitted_trx_id' => $submittedTrx,
+                ];
+            }
+
             $order = Order::create([
                 'order_number' => $orderNumber,
                 'user_id' => $user->id,
@@ -148,7 +180,7 @@ class CheckoutController extends Controller
                 'status' => 'pending',
                 'payment_method' => $data['payment_method'],
                 'terms_accepted_at' => now(),
-                'notes' => strtoupper($data['payment_method']) . ' from ' . $data['sender_number'] . ' | TrxID: ' . $data['transaction_reference'],
+                'notes' => $orderNotes,
             ]);
 
             foreach ($items as $item) {
@@ -163,9 +195,6 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            $submittedTrx = trim((string) $data['transaction_reference']);
-            $uniqueRef = strtoupper($data['payment_method']) . '-' . $submittedTrx . '-' . strtoupper(Str::random(4));
-
             $payment = Payment::create([
                 'order_id' => $order->id,
                 'user_id' => $user->id,
@@ -175,11 +204,7 @@ class CheckoutController extends Controller
                 'amount' => $total,
                 'currency' => 'BDT',
                 'status' => 'pending',
-                'gateway_payload' => [
-                    'method' => $data['payment_method'],
-                    'sender_number' => trim((string) $data['sender_number']),
-                    'submitted_trx_id' => $submittedTrx,
-                ],
+                'gateway_payload' => $gatewayPayload,
             ]);
 
             Cart::where('user_id', $user->id)->delete();
@@ -204,6 +229,34 @@ class CheckoutController extends Controller
             Auth::login($user);
             $request->session()->regenerate();
             $sessionSecurity->registerLoginSession($user, $request);
+        }
+
+        if ($isEps) {
+            try {
+                $init = $eps->initializePayment($payment, $payment->order, (string) $request->ip());
+                $payment->update([
+                    'gateway_payload' => array_merge($payment->gateway_payload ?? [], [
+                        'eps_transaction_id' => $init['transaction_id'],
+                        'redirect_url' => $init['redirect_url'],
+                    ]),
+                ]);
+
+                return redirect()->away($init['redirect_url']);
+            } catch (\Throwable $e) {
+                Log::error('EPS initialization failed', [
+                    'payment_id' => $payment->id,
+                    'error' => $e->getMessage(),
+                ]);
+
+                $payment->update([
+                    'status' => 'failed',
+                    'gateway_payload' => array_merge($payment->gateway_payload ?? [], ['eps_error' => $e->getMessage()]),
+                ]);
+                $payment->order->update(['status' => 'failed']);
+
+                return redirect()->route('student.orders')
+                    ->withErrors(['payment' => 'Could not connect to EPS payment gateway: ' . $e->getMessage()]);
+            }
         }
 
         $dataLayer->flashEvent($request, $dataLayer->purchase($payment->order));
@@ -340,5 +393,115 @@ class CheckoutController extends Controller
 
         return redirect()->route('student.orders')
             ->withErrors(['payment' => "Payment status: {$verifiedPayment->status}. Course access was not granted."]);
+    }
+
+    public function epsSuccess(
+        Request $request,
+        EpsPaymentService $eps,
+        PaymentVerificationService $verificationService,
+        DataLayerService $dataLayer
+    ): RedirectResponse {
+        $merchantTrxId = $this->extractEpsMerchantTransactionId($request);
+        $fallbackRoute = Auth::check() ? 'student.orders' : 'login';
+
+        if (!$merchantTrxId) {
+            return redirect()->route($fallbackRoute)
+                ->withErrors(['payment' => 'Missing EPS transaction reference in callback.']);
+        }
+
+        $payment = Payment::with('order')
+            ->where('gateway', 'eps')
+            ->where('transaction_reference', $merchantTrxId)
+            ->first();
+
+        if (!$payment) {
+            return redirect()->route($fallbackRoute)
+                ->withErrors(['payment' => 'Payment record not found for EPS transaction.']);
+        }
+
+        try {
+            $epsData = $eps->verifyTransaction($merchantTrxId);
+        } catch (\Throwable $e) {
+            Log::error('EPS verification failed', ['merchant_trx_id' => $merchantTrxId, 'error' => $e->getMessage()]);
+            return redirect()->route($fallbackRoute)
+                ->withErrors(['payment' => 'Unable to verify EPS payment right now. Please contact support with Ref: ' . $merchantTrxId]);
+        }
+
+        $epsStatus = (string) ($epsData['Status'] ?? '');
+        $returnedMerchantId = (string) ($epsData['MerchantTransactionId'] ?? $merchantTrxId);
+        $returnedAmount = (float) ($epsData['TotalAmount'] ?? 0);
+
+        $isValidSuccess = strcasecmp($epsStatus, 'Success') === 0
+            && $returnedMerchantId === (string) $payment->transaction_reference
+            && ($returnedAmount + 0.01) >= (float) $payment->amount;
+
+        $verifiedPayment = $verificationService->verifyAndCompletePayment(
+            $payment,
+            $isValidSuccess ? 'paid' : 'failed',
+            [
+                'eps_verification' => $epsData,
+                'eps_transaction_id' => $epsData['EpsTransactionId'] ?? null,
+                'financial_entity' => $epsData['FinancialEntity'] ?? null,
+                'callback_ip' => $request->ip(),
+                'verified_via' => 'eps_api',
+            ]
+        );
+
+        if ($verifiedPayment->status === 'paid') {
+            $dataLayer->flashEvent($request, $dataLayer->purchase($verifiedPayment->order));
+            $successRoute = Auth::check() ? 'student.courses' : 'login';
+
+            return redirect()->route($successRoute)
+                ->with('status', 'Payment verified via EPS! Your course access has been unlocked.');
+        }
+
+        return redirect()->route($fallbackRoute)
+            ->withErrors(['payment' => 'EPS payment could not be verified as paid (Status: ' . ($epsStatus ?: 'Failed') . ').']);
+    }
+
+    public function epsFail(Request $request, PaymentVerificationService $verificationService): RedirectResponse
+    {
+        return $this->handleEpsNonSuccess($request, $verificationService, 'failed', 'Your EPS payment failed. Please try again.');
+    }
+
+    public function epsCancel(Request $request, PaymentVerificationService $verificationService): RedirectResponse
+    {
+        return $this->handleEpsNonSuccess($request, $verificationService, 'cancelled', 'Your EPS payment was cancelled.');
+    }
+
+    protected function handleEpsNonSuccess(
+        Request $request,
+        PaymentVerificationService $verificationService,
+        string $status,
+        string $message
+    ): RedirectResponse {
+        $merchantTrxId = $this->extractEpsMerchantTransactionId($request);
+        if ($merchantTrxId) {
+            $payment = Payment::where('gateway', 'eps')
+                ->where('transaction_reference', $merchantTrxId)
+                ->first();
+
+            if ($payment) {
+                $verificationService->verifyAndCompletePayment($payment, $status, [
+                    'eps_callback_query' => $request->query(),
+                    'callback_ip' => $request->ip(),
+                    'verified_via' => 'eps_redirect_' . $status,
+                ]);
+            }
+        }
+
+        $fallbackRoute = Auth::check() ? 'student.orders' : 'login';
+        return redirect()->route($fallbackRoute)->withErrors(['payment' => $message]);
+    }
+
+    protected function extractEpsMerchantTransactionId(Request $request): ?string
+    {
+        $value = $request->query('MerchantTransactionId')
+            ?? $request->query('merchantTransactionId')
+            ?? $request->input('MerchantTransactionId')
+            ?? $request->input('merchantTransactionId');
+
+        $trimmed = is_string($value) ? trim($value) : '';
+        return $trimmed !== '' ? $trimmed : null;
     }
 }

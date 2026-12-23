@@ -84,6 +84,7 @@ class AdminContentController extends Controller
             'meta_pixel_id', 'ga4_id', 'gtm_id', 'stape_server_url', 'tiktok_pixel_id',
             'upgrade_alert_enabled', 'upgrade_alert_after_days', 'upgrade_alert_title', 'upgrade_alert_message', 'upgrade_alert_coupon',
             'bkash_number', 'nagad_number', 'rocket_number',
+            'eps_enabled', 'eps_mode', 'eps_username', 'eps_password', 'eps_hash_key', 'eps_merchant_id', 'eps_store_id',
             'max_registered_devices', 'max_concurrent_playback', 'new_device_otp_required',
             'student_device_removal_allowed', 'ip_monitoring_enabled', 'ip_change_notification_enabled',
             'ip_alert_threshold_24h', 'playback_session_ttl_minutes', 'ip_log_retention_days',

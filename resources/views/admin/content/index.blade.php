@@ -101,6 +101,55 @@
             </div>
         </div>
         <div class="pt-2 border-t border-stone-100 space-y-2">
+            <div class="text-xs font-bold text-amber-700">EPS Payment Gateway (Online Payment)</div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">EPS Gateway Status</label>
+                    <select name="eps_enabled" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
+                        <option value="0" @selected(($settings['eps_enabled'] ?? '0') === '0')>Disabled</option>
+                        <option value="1" @selected(($settings['eps_enabled'] ?? '0') === '1')>Enabled</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Environment Mode</label>
+                    <select name="eps_mode" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
+                        <option value="sandbox" @selected(($settings['eps_mode'] ?? 'sandbox') === 'sandbox')>Sandbox (Testing)</option>
+                        <option value="live" @selected(($settings['eps_mode'] ?? 'sandbox') === 'live')>Live (Production)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">EPS Username</label>
+                    <input type="text" name="eps_username" value="{{ $settings['eps_username'] ?? '' }}" placeholder="merchant@example.com" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">EPS Password</label>
+                    <div class="relative">
+                        <input type="password" name="eps_password" value="{{ $settings['eps_password'] ?? '' }}" autocomplete="new-password" class="w-full rounded-lg border border-stone-300 pl-3 pr-9 py-1.5">
+                        <button type="button" onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password';" class="absolute inset-y-0 right-0 px-2.5 text-xs text-stone-500 hover:text-stone-800">Show</button>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1">EPS Hash Key</label>
+                <div class="relative">
+                    <input type="password" name="eps_hash_key" value="{{ $settings['eps_hash_key'] ?? '' }}" autocomplete="off" class="w-full rounded-lg border border-stone-300 pl-3 pr-12 py-1.5 font-mono text-xs">
+                    <button type="button" onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password';" class="absolute inset-y-0 right-0 px-2.5 text-xs text-stone-500 hover:text-stone-800">Show</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">EPS Merchant ID</label>
+                    <input type="text" name="eps_merchant_id" value="{{ $settings['eps_merchant_id'] ?? '' }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">EPS Store ID</label>
+                    <input type="text" name="eps_store_id" value="{{ $settings['eps_store_id'] ?? '' }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 font-mono text-xs">
+                </div>
+            </div>
+        </div>
+        <div class="pt-2 border-t border-stone-100 space-y-2">
             <div class="text-xs font-bold text-amber-700">Device &amp; Soft IP Security Policy</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>

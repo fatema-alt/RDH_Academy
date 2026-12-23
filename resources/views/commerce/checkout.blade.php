@@ -122,32 +122,58 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->beginChe
                 </div>
 
                 <div class="pt-5 border-t border-[#E3D2B4] space-y-4">
+                    @php
+                        $defaultMethod = old('payment_method', !empty($epsEnabled) ? 'eps' : 'bkash');
+                    @endphp
                     <div>
                         <h3 class="font-serif text-xl font-medium text-[#2B2118]">Select Payment Method</h3>
-                        <p class="text-xs text-[#7B6B58] mt-0.5">Choose bKash, Nagad, or Rocket, send the exact amount, and paste your Transaction ID below.</p>
+                        <p class="text-xs text-[#7B6B58] mt-0.5">
+                            @if(!empty($epsEnabled))
+                                Pay instantly online via EPS (Cards, bKash, Nagad, Rocket &amp; Banks) or choose manual Send Money below.
+                            @else
+                                Choose bKash, Nagad, or Rocket, send the exact amount, and paste your Transaction ID below.
+                            @endif
+                        </p>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-3">
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method', 'bkash') === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked(old('payment_method', 'bkash') === 'bkash') onchange="selectMfs('bkash')">
+                    <div class="grid {{ !empty($epsEnabled) ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3' }} gap-3">
+                        @if(!empty($epsEnabled))
+                            <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'eps' ? 'border-emerald-700 bg-emerald-50/60' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                <input type="radio" name="payment_method" value="eps" class="sr-only" @checked($defaultMethod === 'eps') onchange="selectMfs('eps')">
+                                <div class="font-bold text-sm text-emerald-800">EPS Online</div>
+                                <div class="text-[11px] text-[#7B6B58]">Instant Unlock</div>
+                            </label>
+                        @endif
+
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked($defaultMethod === 'bkash') onchange="selectMfs('bkash')">
                             <div class="font-bold text-sm text-pink-700">bKash</div>
                             <div class="text-[11px] text-[#7B6B58]">Send Money</div>
                         </label>
 
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked(old('payment_method') === 'nagad') onchange="selectMfs('nagad')">
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked($defaultMethod === 'nagad') onchange="selectMfs('nagad')">
                             <div class="font-bold text-sm text-orange-700">Nagad</div>
                             <div class="text-[11px] text-[#7B6B58]">Send Money</div>
                         </label>
 
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ old('payment_method') === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked(old('payment_method') === 'rocket') onchange="selectMfs('rocket')">
+                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                            <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked($defaultMethod === 'rocket') onchange="selectMfs('rocket')">
                             <div class="font-bold text-sm text-purple-700">Rocket</div>
                             <div class="text-[11px] text-[#7B6B58]">Send Money</div>
                         </label>
                     </div>
 
-                    <div id="mfs-instructions" class="bg-[#2B2118] text-[#F3E8D4] p-5 border border-[#A8844A]/40 space-y-3">
+                    @if(!empty($epsEnabled))
+                        <div id="eps-instructions" class="bg-white border border-[#E3D2B4] p-4 space-y-3 {{ $defaultMethod === 'eps' ? '' : 'hidden' }}">
+                            <img src="{{ asset('images/eps-pay-with.png') }}" alt="Pay with EPS" class="w-full h-auto rounded border border-stone-200">
+                            <p class="text-xs text-[#7B6B58]">
+                                You will be redirected to the secure <strong>EPS (Easy Payment System)</strong> gateway to pay <strong>{{ $currency }}{{ number_format($total) }}</strong> via Visa, Mastercard, Amex, bKash, Nagad, Rocket, or Bank. Your course unlocks automatically right after payment.
+                            </p>
+                        </div>
+                    @endif
+
+                    <div id="mfs-instructions" class="bg-[#2B2118] text-[#F3E8D4] p-5 border border-[#A8844A]/40 space-y-3 {{ $defaultMethod === 'eps' ? 'hidden' : '' }}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <div class="text-[11px] uppercase tracking-[0.14em] text-[#DCC38B] font-medium" id="mfs-label">bKash Personal / Merchant Number</div>
@@ -160,15 +186,15 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->beginChe
                         <div class="text-xs text-[#CDBB9C] space-y-1 border-t border-[#A8844A]/25 pt-3" id="mfs-steps"></div>
                     </div>
 
-                    <div class="grid sm:grid-cols-2 gap-4">
+                    <div id="manual-mfs-fields" class="grid sm:grid-cols-2 gap-4 {{ $defaultMethod === 'eps' ? 'hidden' : '' }}">
                         <div>
                             <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Sender Mobile Number <span class="text-rose-700">*</span></label>
-                            <input type="text" name="sender_number" value="{{ old('sender_number') }}" required placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)"
+                            <input type="text" name="sender_number" id="sender_number_input" value="{{ old('sender_number') }}" @if($defaultMethod !== 'eps') required @endif placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
                         </div>
                         <div>
                             <label class="block text-[11px] tracking-[0.14em] uppercase font-medium text-[#2B2118] mb-1.5">Transaction ID (TrxID) <span class="text-rose-700">*</span></label>
-                            <input type="text" name="transaction_reference" value="{{ old('transaction_reference') }}" required placeholder="e.g. 9A7B6C5D4E"
+                            <input type="text" name="transaction_reference" id="transaction_reference_input" value="{{ old('transaction_reference') }}" @if($defaultMethod !== 'eps') required @endif placeholder="e.g. 9A7B6C5D4E"
                                    class="w-full border border-[#E3D2B4] bg-[#FBF7F0] px-3.5 py-2.5 text-sm font-mono text-[#2B2118] focus:outline-none focus:border-[#A8844A]">
                         </div>
                     </div>
@@ -338,17 +364,42 @@ const mfsConfig = {
 };
 
 function selectMfs(method) {
-    const cfg = mfsConfig[method] || mfsConfig.bkash;
-    document.getElementById('mfs-label').textContent = cfg.label;
-    document.getElementById('mfs-number').textContent = cfg.number;
-    document.getElementById('mfs-steps').innerHTML = cfg.steps.map(s => `<div>${s}</div>`).join('');
+    const epsBox = document.getElementById('eps-instructions');
+    const mfsBox = document.getElementById('mfs-instructions');
+    const manualFields = document.getElementById('manual-mfs-fields');
+    const senderInput = document.getElementById('sender_number_input');
+    const trxInput = document.getElementById('transaction_reference_input');
+    const submitBtn = document.getElementById('checkout-submit-btn');
+
+    if (method === 'eps') {
+        if (epsBox) epsBox.classList.remove('hidden');
+        if (mfsBox) mfsBox.classList.add('hidden');
+        if (manualFields) manualFields.classList.add('hidden');
+        if (senderInput) senderInput.required = false;
+        if (trxInput) trxInput.required = false;
+        if (submitBtn) submitBtn.textContent = 'Pay Online with EPS';
+    } else {
+        if (epsBox) epsBox.classList.add('hidden');
+        if (mfsBox) mfsBox.classList.remove('hidden');
+        if (manualFields) manualFields.classList.remove('hidden');
+        if (senderInput) senderInput.required = true;
+        if (trxInput) trxInput.required = true;
+        if (submitBtn) submitBtn.textContent = 'Submit Payment & Complete Order';
+
+        const cfg = mfsConfig[method] || mfsConfig.bkash;
+        document.getElementById('mfs-label').textContent = cfg.label;
+        document.getElementById('mfs-number').textContent = cfg.number;
+        document.getElementById('mfs-steps').innerHTML = cfg.steps.map(s => `<div>${s}</div>`).join('');
+    }
 
     document.querySelectorAll('.mfs-option').forEach(el => {
         const radio = el.querySelector('input[type="radio"]');
         const active = radio.value === method;
-        el.classList.remove('border-pink-600', 'bg-pink-50/50', 'border-orange-600', 'bg-orange-50/50', 'border-purple-600', 'bg-purple-50/50', 'border-[#E3D2B4]');
+        el.classList.remove('border-emerald-700', 'bg-emerald-50/60', 'border-pink-600', 'bg-pink-50/50', 'border-orange-600', 'bg-orange-50/50', 'border-purple-600', 'bg-purple-50/50', 'border-[#E3D2B4]');
         if (!active) {
             el.classList.add('border-[#E3D2B4]');
+        } else if (method === 'eps') {
+            el.classList.add('border-emerald-700', 'bg-emerald-50/60');
         } else if (method === 'bkash') {
             el.classList.add('border-pink-600', 'bg-pink-50/50');
         } else if (method === 'nagad') {

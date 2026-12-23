@@ -184,6 +184,13 @@
                 <p class="break-words">{{ __('Email') }}: {{ \App\Models\Setting::getValue('contact_email') }}</p>
             </div>
         </div>
+        @if(app(\App\Services\EpsPaymentService::class)->isEnabled())
+            <div class="border-t border-[#A8844A]/20 py-4 px-4">
+                <div class="max-w-4xl mx-auto flex justify-center">
+                    <img src="{{ asset('images/eps-footer-dark.png') }}" alt="Verified by EPS Payment Gateway" class="w-full max-w-3xl h-auto rounded">
+                </div>
+            </div>
+        @endif
         <div class="border-t border-[#A8844A]/25 py-5 px-4 text-center text-xs tracking-[0.08em] text-[#A8967B] space-y-1.5">
             <div>&copy; {{ date('Y') }} {{ $siteName }}. {{ __('All rights reserved.') }}</div>
             <div>
