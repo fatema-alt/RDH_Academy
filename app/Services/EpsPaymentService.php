@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class EpsPaymentService
@@ -77,7 +78,11 @@ class EpsPaymentService
 
         $json = $response->json();
         if (!$response->successful() || empty($json['token'])) {
-            $msg = is_array($json) ? ($json['errorMessage'] ?? $json['message'] ?? 'Unable to authenticate with EPS.') : 'Unable to authenticate with EPS.';
+            Log::warning('EPS GetToken failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+            $msg = $this->extractErrorMessage($json, $response->status(), $response->body(), 'Unable to authenticate with EPS.');
             throw new RuntimeException('EPS Auth Error: ' . $msg);
         }
 
@@ -155,7 +160,12 @@ class EpsPaymentService
 
         $json = $response->json();
         if (!$response->successful() || empty($json['RedirectURL'])) {
-            $msg = is_array($json) ? ($json['ErrorMessage'] ?? $json['errorMessage'] ?? $json['message'] ?? 'Failed to initialize EPS payment.') : 'Failed to initialize EPS payment.';
+            Log::warning('EPS InitializeEPS failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'mode' => $this->mode(),
+            ]);
+            $msg = $this->extractErrorMessage($json, $response->status(), $response->body(), 'Failed to initialize EPS payment.');
             throw new RuntimeException('EPS Initialize Error: ' . $msg);
         }
 
@@ -186,5 +196,36 @@ class EpsPaymentService
         }
 
         return $json;
+    }
+
+    protected function extractErrorMessage(mixed $json, int $status, string $rawBody, string $fallback): string
+    {
+        if (is_array($json)) {
+            foreach (['ErrorMessage', 'errorMessage', 'Message', 'message', 'title'] as $key) {
+                $val = $json[$key] ?? null;
+                if (is_string($val) && trim($val) !== '') {
+                    $code = $json['ErrorCode'] ?? $json['errorCode'] ?? null;
+                    $suffix = ($code !== null && $code !== '') ? " (Code: {$code})" : '';
+                    return trim($val) . $suffix . " [HTTP {$status}]";
+                }
+            }
+
+            if (!empty($json['errors']) && is_array($json['errors'])) {
+                $flat = [];
+                foreach ($json['errors'] as $field => $msgs) {
+                    $flat[] = $field . ': ' . (is_array($msgs) ? implode(', ', $msgs) : (string) $msgs);
+                }
+                if ($flat !== []) {
+                    return implode(' | ', $flat) . " [HTTP {$status}]";
+                }
+            }
+        }
+
+        $trimmedBody = trim($rawBody);
+        if ($trimmedBody !== '') {
+            return mb_substr($trimmedBody, 0, 220) . " [HTTP {$status}]";
+        }
+
+        return "{$fallback} [HTTP {$status}]";
     }
 }
