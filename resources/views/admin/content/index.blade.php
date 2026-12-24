@@ -88,7 +88,7 @@
             <div class="grid grid-cols-3 gap-2">
                 <div>
                     <label class="block text-xs font-semibold mb-1">bKash Number</label>
-                    <input type="text" name="bkash_number" value="{{ $settings['bkash_number'] ?? '01632956412' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+                    <input type="text" name="bkash_number" value="{{ $settings['bkash_number'] ?? '' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nagad Number</label>

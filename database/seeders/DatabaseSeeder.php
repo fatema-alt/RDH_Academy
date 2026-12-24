@@ -122,7 +122,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'site_tagline', 'value' => 'Fueling the future of Digital Bangladesh — Professional Beauty, Makeup, Hair & Skincare Training', 'group' => 'general'],
             ['key' => 'primary_color', 'value' => '#0c0a09', 'group' => 'theme'],
             ['key' => 'accent_color', 'value' => '#d4af37', 'group' => 'theme'],
-            ['key' => 'contact_phone', 'value' => '01632956412 | 01816692115 | 01886092117', 'group' => 'contact'],
+            ['key' => 'contact_phone', 'value' => '01816692115 | 01886092117', 'group' => 'contact'],
             ['key' => 'contact_email', 'value' => 'info@rdhacademyofbeautification.com', 'group' => 'contact'],
             ['key' => 'contact_address', 'value' => 'বাসা-২১, রোড-০২, ব্লক-ডি, মিরপুর-৬ (মেয়েদের বাংলা স্কুলের পাশে), ঢাকা-১২১৬, বাংলাদেশ', 'group' => 'contact'],
             ['key' => 'facebook_url', 'value' => 'https://www.facebook.com/rdhacademyofbeautification', 'group' => 'social'],
@@ -132,7 +132,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'hero_subtitle', 'value' => 'RDH Makeover & Skin Care Salon-এর সাফল্যের ধারাবাহিকতায় ২০২০ সালে যাত্রা শুরু করে RDH Academy of Beautification। ৮০% প্র্যাকটিক্যাল ও ২০% থিওরি ভিত্তিক রেকর্ডেড, লাইভ অনলাইন এবং মিরপুর-৬ ক্যাম্পাস ট্রেনিং।', 'group' => 'homepage'],
             ['key' => 'footer_about', 'value' => 'RDH Academy of Beautification শুধু একটি বিউটি ট্রেনিং ইনস্টিটিউট নয়; এটি একটি স্বপ্নের কারখানা—যেখানে প্রতিটি শিক্ষার্থী দক্ষতা অর্জন করে আত্মবিশ্বাসী নারী উদ্যোক্তা হিসেবে গড়ে ওঠেন।', 'group' => 'footer'],
             ['key' => 'currency_symbol', 'value' => '৳', 'group' => 'commerce'],
-            ['key' => 'bkash_number', 'value' => '01632956412', 'group' => 'commerce'],
+            ['key' => 'bkash_number', 'value' => '', 'group' => 'commerce'],
             ['key' => 'nagad_number', 'value' => '01816692115', 'group' => 'commerce'],
             ['key' => 'rocket_number', 'value' => '01886092117', 'group' => 'commerce'],
             ['key' => 'max_concurrent_sessions', 'value' => '2', 'group' => 'security'],
@@ -463,7 +463,7 @@ class DatabaseSeeder extends Seeder
                 "RDH ACADEMY OF BEAUTIFICATION - COURSE CHECKLIST & HYGIENE GUIDE\n"
                 . "===================================================================\n"
                 . "Campus: House 21, Road 02, Block D, Mirpur-6, Dhaka-1216\n"
-                . "Hotline: 01632956412 | 01816692115 | 01886092117\n"
+                . "Hotline: 01816692115 | 01886092117\n"
             );
         }
 

@@ -13,7 +13,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->beginChe
 @section('content')
 @php
     $currency = \App\Models\Setting::getValue('currency_symbol', '৳');
-    $bkashNo = \App\Models\Setting::getValue('bkash_number', '01632956412');
+    $bkashNo = \App\Models\Setting::getValue('bkash_number', '');
     $nagadNo = \App\Models\Setting::getValue('nagad_number', '01816692115');
     $rocketNo = \App\Models\Setting::getValue('rocket_number', '01886092117');
 @endphp

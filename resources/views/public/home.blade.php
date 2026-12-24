@@ -5,7 +5,7 @@
 @section('content')
 @php
     $currency = \App\Models\Setting::getValue('currency_symbol', '৳');
-    $contactPhone = \App\Models\Setting::getValue('contact_phone', '01632956412 · 01816692115');
+    $contactPhone = \App\Models\Setting::getValue('contact_phone', '01816692115 · 01886092117');
     $contactEmail = \App\Models\Setting::getValue('contact_email', 'info@rdhacademyofbeautification.com');
     $contactAddress = \App\Models\Setting::getValue('contact_address', 'বাসা-২৬, রোড-০২, ব্লক-ডি, মিরপুর-৬, ঢাকা');
     $sectionsToRender = $pageSections ?? app(\App\Services\LandingPageBuilderService::class)->homeDefaultSections();
