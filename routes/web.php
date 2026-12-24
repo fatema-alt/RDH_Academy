@@ -153,6 +153,11 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
 
     Route::middleware('staff:orders.manage')->group(function () {
         Route::get('/orders', [AdminCommerceController::class, 'orders'])->name('orders.index');
+        Route::get('/coupons', [AdminCommerceController::class, 'coupons'])->name('coupons.index');
+        Route::post('/coupons', [AdminCommerceController::class, 'storeCoupon'])->name('coupons.store');
+        Route::put('/coupons/{coupon}', [AdminCommerceController::class, 'updateCoupon'])->name('coupons.update');
+        Route::post('/coupons/{coupon}/toggle', [AdminCommerceController::class, 'toggleCoupon'])->name('coupons.toggle');
+        Route::delete('/coupons/{coupon}', [AdminCommerceController::class, 'destroyCoupon'])->name('coupons.destroy');
         Route::get('/abandoned-carts', [AdminCommerceController::class, 'abandonedCarts'])->name('abandoned-carts.index');
         Route::get('/abandoned-carts/export', [AdminCommerceController::class, 'exportAbandonedCarts'])->name('abandoned-carts.export');
         Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])->name('abandoned-carts.status');

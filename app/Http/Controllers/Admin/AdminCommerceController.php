@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AbandonedCart;
 use App\Models\AuditLog;
+use App\Models\Coupon;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\Payment;
@@ -18,6 +19,7 @@ use App\Services\PaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -275,5 +277,138 @@ class AdminCommerceController extends Controller
             }
             fclose($out);
         }, 'abandoned-carts-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    public function coupons(Request $request): View
+    {
+        $status = (string) $request->query('status', 'all');
+        $search = trim((string) $request->query('q', ''));
+
+        $query = Coupon::query()->latest();
+
+        if ($status === 'active') {
+            $query->where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()));
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        } elseif ($status === 'expired') {
+            $query->whereNotNull('valid_until')->where('valid_until', '<=', now());
+        }
+
+        if ($search !== '') {
+            $query->where('code', 'like', '%' . strtoupper($search) . '%');
+        }
+
+        $coupons = $query->paginate(20)->withQueryString();
+
+        $summary = [
+            'total' => Coupon::count(),
+            'active' => Coupon::where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()))
+                ->count(),
+            'total_uses' => (int) Coupon::sum('used_count'),
+            'expired' => Coupon::whereNotNull('valid_until')->where('valid_until', '<=', now())->count(),
+        ];
+
+        return view('admin.coupons.index', compact('coupons', 'status', 'search', 'summary'));
+    }
+
+    public function storeCoupon(Request $request): RedirectResponse
+    {
+        $data = $this->validateCouponData($request);
+        $coupon = Coupon::create($data);
+
+        AuditLog::record('coupon.created', $coupon, [
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => $coupon->value,
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Coupon {$coupon->code} created.");
+    }
+
+    public function updateCoupon(Request $request, Coupon $coupon): RedirectResponse
+    {
+        $data = $this->validateCouponData($request, $coupon);
+        $coupon->update($data);
+
+        AuditLog::record('coupon.updated', $coupon, [
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => $coupon->value,
+            'is_active' => $coupon->is_active,
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Coupon {$coupon->code} updated.");
+    }
+
+    public function toggleCoupon(Request $request, Coupon $coupon): RedirectResponse
+    {
+        $coupon->update(['is_active' => !$coupon->is_active]);
+
+        AuditLog::record('coupon.toggled', $coupon, [
+            'code' => $coupon->code,
+            'is_active' => $coupon->is_active,
+        ], auth()->id(), $request);
+
+        $state = $coupon->is_active ? 'activated' : 'deactivated';
+
+        return back()->with('status', "Coupon {$coupon->code} {$state}.");
+    }
+
+    public function destroyCoupon(Request $request, Coupon $coupon): RedirectResponse
+    {
+        $code = $coupon->code;
+        $couponId = $coupon->id;
+
+        $coupon->delete();
+
+        AuditLog::record('coupon.deleted', null, [
+            'coupon_id' => $couponId,
+            'code' => $code,
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Coupon {$code} deleted.");
+    }
+
+    /**
+     * Normalize and validate coupon fields for create and update requests.
+     */
+    protected function validateCouponData(Request $request, ?Coupon $coupon = null): array
+    {
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code'))),
+        ]);
+
+        $data = $request->validate([
+            'code' => [
+                'required',
+                'string',
+                'max:50',
+                'alpha_dash',
+                Rule::unique('coupons', 'code')->ignore($coupon?->id),
+            ],
+            'type' => ['required', 'in:percentage,fixed'],
+            'value' => [
+                'required',
+                'numeric',
+                'min:0.01',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request) {
+                    if ($request->input('type') === 'percentage' && (float) $value > 100) {
+                        $fail('Percentage discount cannot exceed 100%.');
+                    }
+                },
+            ],
+            'min_order_amount' => ['nullable', 'numeric', 'min:0'],
+            'max_uses' => ['nullable', 'integer', 'min:1'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['min_order_amount'] = $data['min_order_amount'] ?? 0;
+        $data['is_active'] = $request->boolean('is_active');
+
+        return $data;
     }
 }
