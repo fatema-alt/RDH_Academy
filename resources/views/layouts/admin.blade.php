@@ -169,7 +169,7 @@
         ];
     @endphp
 
-    <aside class="w-72 bg-[#2B2118] text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#A8844A]/30 sticky top-0 h-screen">
+    <aside class="w-64 bg-[#2B2118] text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#A8844A]/30 sticky top-0 h-screen">
         <div class="p-5 border-b border-[#A8844A]/25 space-y-2 flex-shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="block">
                 <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-10 w-auto object-contain">
@@ -190,17 +190,12 @@
                         </div>
                         @foreach($visibleItems as $item)
                             <a href="{{ $item['route'] }}"
-                               class="group flex items-start gap-3 px-3 py-2 rounded-xl transition {{ $item['active'] ? 'bg-[#A8844A] text-white shadow-sm' : 'text-[#F3E8D4]/90 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
-                                <svg class="w-4 h-4 mt-0.5 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75 group-hover:text-[#DCC38B]' }}"
+                               class="group flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition {{ $item['active'] ? 'bg-[#A8844A] text-white shadow-sm' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                                <svg class="w-4 h-4 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75 group-hover:text-[#DCC38B]' }}"
                                      fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                                 </svg>
-                                <div class="min-w-0 leading-tight">
-                                    <div class="text-[13px] font-medium truncate">{{ $item['label'] }}</div>
-                                    <div class="text-[10.5px] mt-0.5 truncate {{ $item['active'] ? 'text-white/85' : 'text-[#F3E8D4]/55 group-hover:text-[#DCC38B]/80' }}">
-                                        {{ $item['desc'] }}
-                                    </div>
-                                </div>
+                                <span class="truncate">{{ $item['label'] }}</span>
                             </a>
                         @endforeach
                     </div>
@@ -235,9 +230,12 @@
                     <div class="space-y-1">
                         <div class="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/60">{{ $group['heading'] }}</div>
                         @foreach($visibleItems as $item)
-                            <a href="{{ $item['route'] }}" class="block px-3 py-2 rounded-lg {{ $item['active'] ? 'bg-[#A8844A] text-white font-medium' : 'hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
-                                <div class="text-sm">{{ $item['label'] }}</div>
-                                <div class="text-[11px] opacity-70">{{ $item['desc'] }}</div>
+                            <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ $item['active'] ? 'bg-[#A8844A] text-white font-medium' : 'hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                                <svg class="w-4 h-4 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75' }}"
+                                     fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                                </svg>
+                                <span>{{ $item['label'] }}</span>
                             </a>
                         @endforeach
                     </div>
