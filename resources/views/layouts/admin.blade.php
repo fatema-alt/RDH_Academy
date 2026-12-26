@@ -169,14 +169,14 @@
         ];
     @endphp
 
-    <aside class="w-64 bg-[#2B2118] text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#A8844A]/30 sticky top-0 h-screen">
-        <div class="p-5 border-b border-[#A8844A]/25 space-y-2 flex-shrink-0">
+    <aside class="w-64 bg-[#2B2118]/90 backdrop-blur-2xl text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#DCC38B]/20 shadow-[8px_0_32px_rgba(43,33,24,0.16)] sticky top-0 h-screen">
+        <div class="p-5 border-b border-[#DCC38B]/15 space-y-2.5 flex-shrink-0 bg-gradient-to-b from-white/[0.04] to-transparent">
             <a href="{{ route('admin.dashboard') }}" class="block">
                 <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-10 w-auto object-contain">
             </a>
             <div class="flex items-center justify-between gap-2">
                 <p class="text-[11px] tracking-[0.14em] uppercase text-[#DCC38B] font-medium truncate">{{ $user->name }}</p>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#3A2D21] text-[#DCC38B] border border-[#A8844A]/30">Admin</span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.08] text-[#DCC38B] border border-[#DCC38B]/25 backdrop-blur-sm">Admin</span>
             </div>
         </div>
 
@@ -185,12 +185,12 @@
                 @php($visibleItems = array_values(array_filter($group['items'], fn ($item) => $item['visible'])))
                 @if(count($visibleItems) > 0)
                     <div class="space-y-1">
-                        <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/60">
+                        <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/55">
                             {{ $group['heading'] }}
                         </div>
                         @foreach($visibleItems as $item)
                             <a href="{{ $item['route'] }}"
-                               class="group flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition {{ $item['active'] ? 'bg-[#A8844A] text-white shadow-sm' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                               class="group flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition {{ $item['active'] ? 'bg-gradient-to-r from-[#A8844A] to-[#8f6e3a] text-white shadow-[0_6px_18px_rgba(168,132,74,0.35)] ring-1 ring-[#F3E8D4]/25' : 'text-[#F3E8D4]/85 hover:bg-white/[0.06] hover:text-[#DCC38B]' }}">
                                 <svg class="w-4 h-4 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75 group-hover:text-[#DCC38B]' }}"
                                      fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
@@ -203,34 +203,36 @@
             @endforeach
         </nav>
 
-        <div class="p-4 border-t border-[#A8844A]/25 text-xs space-y-2 flex-shrink-0">
-            <a href="{{ route('home') }}" class="block text-[#DCC38B]/85 hover:text-[#FBF7F0] transition">&larr; Public Website</a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="text-rose-300 hover:text-rose-200 transition cursor-pointer">Sign Out</button>
-            </form>
+        <div class="p-3.5 border-t border-[#DCC38B]/15 flex-shrink-0">
+            <div class="rounded-xl bg-white/[0.05] border border-[#DCC38B]/15 p-3 text-xs space-y-2">
+                <a href="{{ route('home') }}" class="block text-[#DCC38B]/90 hover:text-[#FBF7F0] transition">&larr; Public Website</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="text-rose-300 hover:text-rose-200 transition cursor-pointer">Sign Out</button>
+                </form>
+            </div>
         </div>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E3D2B4] px-4 sm:px-6 py-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header class="bg-[#FFFDF9]/65 backdrop-blur-xl border-b border-[#DCC38B]/40 shadow-[0_4px_24px_rgba(43,33,24,0.04)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3 sticky top-0 z-30">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="document.getElementById('admin-mobile-nav').classList.toggle('hidden')"
-                        class="md:hidden p-2 rounded-lg border border-[#E3D2B4] text-[#2B2118] hover:border-[#A8844A] transition" aria-label="Menu">
+                        class="md:hidden p-2 rounded-lg border border-[#E3D2B4] bg-[#FFFDF9]/70 text-[#2B2118] hover:border-[#A8844A] transition" aria-label="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <h1 class="font-serif text-2xl font-medium text-[#2B2118]">@yield('heading', 'Admin Panel')</h1>
             </div>
             <a href="{{ route('home') }}" class="text-[11px] tracking-[0.14em] uppercase font-medium text-[#A8844A] hover:underline md:hidden">Public Site</a>
         </header>
-        <div id="admin-mobile-nav" class="hidden md:hidden bg-[#2B2118] text-[#F3E8D4] px-4 py-4 space-y-4 text-sm border-b border-[#A8844A]/30">
+        <div id="admin-mobile-nav" class="hidden md:hidden bg-[#2B2118]/95 backdrop-blur-xl text-[#F3E8D4] px-4 py-4 space-y-4 text-sm border-b border-[#DCC38B]/20">
             @foreach($navGroups as $group)
                 @php($visibleItems = array_values(array_filter($group['items'], fn ($item) => $item['visible'])))
                 @if(count($visibleItems) > 0)
                     <div class="space-y-1">
                         <div class="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/60">{{ $group['heading'] }}</div>
                         @foreach($visibleItems as $item)
-                            <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ $item['active'] ? 'bg-[#A8844A] text-white font-medium' : 'hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                            <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl {{ $item['active'] ? 'bg-gradient-to-r from-[#A8844A] to-[#8f6e3a] text-white font-medium' : 'hover:bg-white/[0.06] hover:text-[#DCC38B]' }}">
                                 <svg class="w-4 h-4 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75' }}"
                                      fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
@@ -243,7 +245,7 @@
             @endforeach
         </div>
 
-        <main class="p-6 flex-1 rdh-marble-bg">
+        <main class="p-6 flex-1 rdh-admin-canvas">
             @if(session('status'))
                 <div class="mb-4 rounded-xl bg-[#FFFDF9] border border-[#A8844A]/50 text-[#2B2118] px-4 py-3 text-sm shadow-xs">{{ session('status') }}</div>
             @endif
