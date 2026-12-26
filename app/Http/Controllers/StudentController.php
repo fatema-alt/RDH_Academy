@@ -12,6 +12,8 @@ use App\Models\Setting;
 use App\Models\SupportTicket;
 use App\Models\UserNotification;
 use App\Services\DeviceSecurityService;
+use App\Services\EpsPaymentService;
+use App\Services\PaymentVerificationService;
 use App\Services\SessionSecurityService;
 use App\Services\UpgradeAlertService;
 use App\Services\VideoSecurityService;
@@ -79,14 +81,57 @@ class StudentController extends Controller
         return view('student.courses', compact('active', 'completed', 'expired', 'pendingOrders', 'upgradeAlert'));
     }
 
-    public function orders(): View
+    public function orders(EpsPaymentService $eps, PaymentVerificationService $verificationService): View
     {
+        $unlocked = $eps->syncPendingPaymentsForUser((int) auth()->id(), $verificationService);
+        if ($unlocked > 0) {
+            session()->flash('status', 'EPS payment verified automatically! Your course access has been unlocked.');
+        }
+
         $orders = Order::with(['items.course', 'payments'])
             ->where('user_id', auth()->id())
             ->latest()
             ->paginate(10);
 
         return view('student.orders', compact('orders'));
+    }
+
+    public function verifyEpsOrder(
+        Request $request,
+        Order $order,
+        EpsPaymentService $eps,
+        PaymentVerificationService $verificationService
+    ): RedirectResponse {
+        abort_unless($order->user_id === auth()->id(), 403);
+
+        $payment = $order->payments()->where('gateway', 'eps')->latest('id')->first();
+        if (!$payment) {
+            return back()->withErrors(['payment' => 'No EPS payment record found for this order.']);
+        }
+
+        if ($payment->status === 'paid') {
+            return back()->with('status', 'This order is already paid and unlocked.');
+        }
+
+        try {
+            $updated = $eps->syncPendingPayment($payment, $verificationService, [
+                'callback_ip' => $request->ip(),
+                'verified_via' => 'student_manual_eps_check',
+            ]);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['payment' => 'Could not reach EPS right now: ' . $e->getMessage()]);
+        }
+
+        if ($updated->status === 'paid') {
+            return redirect()->route('student.courses')
+                ->with('status', 'Payment verified via EPS! Your course access has been unlocked.');
+        }
+
+        if ($updated->status === 'pending') {
+            return back()->with('status', 'EPS reports this payment is still pending. Please check again shortly.');
+        }
+
+        return back()->withErrors(['payment' => 'EPS reported payment status: ' . ucfirst($updated->status) . '.']);
     }
 
     public function invoice(Order $order): View

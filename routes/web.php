@@ -77,15 +77,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/payment/gateway/{payment}', [CheckoutController::class, 'gateway'])->name('payment.gateway');
     Route::post('/payment/callback', [CheckoutController::class, 'callback'])->name('payment.callback');
 });
-Route::get('/payment/eps/success', [CheckoutController::class, 'epsSuccess'])->name('payment.eps.success');
-Route::get('/payment/eps/fail', [CheckoutController::class, 'epsFail'])->name('payment.eps.fail');
-Route::get('/payment/eps/cancel', [CheckoutController::class, 'epsCancel'])->name('payment.eps.cancel');
+Route::match(['get', 'post'], '/payment/eps/success', [CheckoutController::class, 'epsSuccess'])->name('payment.eps.success');
+Route::match(['get', 'post'], '/payment/eps/fail', [CheckoutController::class, 'epsFail'])->name('payment.eps.fail');
+Route::match(['get', 'post'], '/payment/eps/cancel', [CheckoutController::class, 'epsCancel'])->name('payment.eps.cancel');
 
 // Student Portal & Protected Learning
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
     Route::get('/courses', [StudentController::class, 'courses'])->name('courses');
     Route::get('/orders', [StudentController::class, 'orders'])->name('orders');
+    Route::post('/orders/{order}/verify-eps', [StudentController::class, 'verifyEpsOrder'])->name('orders.verify-eps');
     Route::get('/orders/{order}/invoice', [StudentController::class, 'invoice'])->name('invoice');
     Route::get('/profile', [StudentController::class, 'profile'])->name('profile');
     Route::put('/profile', [StudentController::class, 'updateProfile'])->name('profile.update');
@@ -163,6 +164,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])->name('abandoned-carts.status');
         Route::delete('/abandoned-carts/{abandonedCart}', [AdminCommerceController::class, 'destroyAbandonedCart'])->name('abandoned-carts.destroy');
         Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])->name('payments.verify');
+        Route::post('/payments/{payment}/sync-eps', [AdminCommerceController::class, 'syncEpsPayment'])->name('payments.sync-eps');
         Route::post('/payments/{payment}/refund', [AdminCommerceController::class, 'refundPayment'])->name('payments.refund');
     });
 

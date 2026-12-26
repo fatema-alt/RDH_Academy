@@ -238,4 +238,136 @@ class EpsPaymentGatewayTest extends TestCase
         $this->assertSame('cancelled', $order->fresh()->status);
         $this->assertSame(0, Enrollment::where('order_id', $order->id)->count());
     }
+
+    public function test_pending_eps_payment_auto_verifies_on_student_orders_and_manual_sync(): void
+    {
+        $this->configureEpsSettings('sandbox');
+
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = Course::where('slug', 'online-beautification-course')->firstOrFail();
+        $amount = $course->effectivePrice();
+
+        $order = Order::create([
+            'order_number' => 'RDH-20261226-AUTO1',
+            'user_id' => $student->id,
+            'student_name' => $student->name,
+            'student_email' => $student->email,
+            'student_phone' => '01711112222',
+            'billing_address' => 'Dhaka',
+            'subtotal' => $amount,
+            'discount_amount' => 0,
+            'total_amount' => $amount,
+            'status' => 'pending',
+            'payment_method' => 'eps',
+        ]);
+        $order->items()->create([
+            'course_id' => $course->id,
+            'title' => $course->title,
+            'price' => $amount,
+            'quantity' => 1,
+        ]);
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'user_id' => $student->id,
+            'gateway' => 'eps',
+            'transaction_reference' => '20261226120000111222',
+            'idempotency_key' => 'eps-idem-auto-1',
+            'amount' => $amount,
+            'currency' => 'BDT',
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://sandboxpgapi.eps.com.bd/v1/Auth/GetToken' => Http::response([
+                'token' => 'fake-eps-jwt-token',
+            ], 200),
+            'https://sandboxpgapi.eps.com.bd/v1/EPSEngine/CheckMerchantTransactionStatus*' => Http::response([
+                'MerchantTransactionId' => '20261226120000111222',
+                'Status' => 'Success',
+                'TotalAmount' => (string) $amount,
+                'EpsTransactionId' => 'eps-trx-auto-1',
+                'FinancialEntity' => 'bKash',
+            ], 200),
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('student.orders'))
+            ->assertOk()
+            ->assertSee('Paid');
+
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'order_id' => $order->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_admin_can_sync_pending_eps_payment_and_reconcile_command_works(): void
+    {
+        $this->configureEpsSettings('sandbox');
+
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $course = Course::where('slug', 'online-beautification-course')->firstOrFail();
+        $amount = $course->effectivePrice();
+
+        $order = Order::create([
+            'order_number' => 'RDH-20261226-SYNC1',
+            'user_id' => $student->id,
+            'student_name' => $student->name,
+            'student_email' => $student->email,
+            'student_phone' => '01711112222',
+            'billing_address' => 'Dhaka',
+            'subtotal' => $amount,
+            'discount_amount' => 0,
+            'total_amount' => $amount,
+            'status' => 'pending',
+            'payment_method' => 'eps',
+        ]);
+        $order->items()->create([
+            'course_id' => $course->id,
+            'title' => $course->title,
+            'price' => $amount,
+            'quantity' => 1,
+        ]);
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'user_id' => $student->id,
+            'gateway' => 'eps',
+            'transaction_reference' => '20261226120000333444',
+            'idempotency_key' => 'eps-idem-sync-1',
+            'amount' => $amount,
+            'currency' => 'BDT',
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://sandboxpgapi.eps.com.bd/v1/Auth/GetToken' => Http::response([
+                'token' => 'fake-eps-jwt-token',
+            ], 200),
+            'https://sandboxpgapi.eps.com.bd/v1/EPSEngine/CheckMerchantTransactionStatus*' => Http::response([
+                'merchantTransactionId' => '20261226120000333444',
+                'status' => 'Success',
+                'totalAmount' => (string) $amount,
+                'epsTransactionId' => 'eps-trx-sync-1',
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.payments.sync-eps', $payment))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'order_id' => $order->id,
+            'status' => 'active',
+        ]);
+    }
 }

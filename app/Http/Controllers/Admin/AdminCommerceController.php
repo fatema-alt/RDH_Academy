@@ -15,6 +15,7 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\DeviceSecurityService;
+use App\Services\EpsPaymentService;
 use App\Services\PaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,36 @@ class AdminCommerceController extends Controller
         $service->verifyAndCompletePayment($payment, $status, ['verified_by_admin' => auth()->user()->email], auth()->user());
 
         return back()->with('status', "Payment {$payment->transaction_reference} marked as {$status}.");
+    }
+
+    public function syncEpsPayment(
+        Request $request,
+        Payment $payment,
+        EpsPaymentService $eps,
+        PaymentVerificationService $service
+    ): RedirectResponse {
+        if ($payment->gateway !== 'eps') {
+            return back()->withErrors(['payment' => 'Selected payment is not an EPS payment.']);
+        }
+
+        try {
+            $updated = $eps->syncPendingPayment($payment, $service, [
+                'callback_ip' => $request->ip(),
+                'verified_via' => 'admin_eps_sync',
+            ]);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['payment' => 'EPS sync failed: ' . $e->getMessage()]);
+        }
+
+        if ($updated->status === 'paid') {
+            return back()->with('status', "EPS payment {$payment->transaction_reference} verified as Paid and course access unlocked.");
+        }
+
+        if ($updated->status === 'pending') {
+            return back()->with('status', "EPS reports {$payment->transaction_reference} is still pending.");
+        }
+
+        return back()->with('status', "EPS payment {$payment->transaction_reference} synced with status: {$updated->status}.");
     }
 
     public function refundPayment(Request $request, Payment $payment, PaymentVerificationService $service): RedirectResponse

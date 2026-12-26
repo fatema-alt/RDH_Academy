@@ -46,13 +46,19 @@
                     </td>
                     <td class="px-4 py-3 text-right space-x-2">
                         @if($payment && $payment->status === 'pending')
+                            @if($payment->gateway === 'eps')
+                                <form method="POST" action="{{ route('admin.payments.sync-eps', $payment) }}" class="inline">
+                                    @csrf
+                                    <button class="px-2.5 py-1 rounded bg-[#A8844A] text-white text-xs font-semibold hover:bg-[#8f6e3a] cursor-pointer">Sync EPS (Auto)</button>
+                                </form>
+                            @endif
                             <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
                                 @csrf <input type="hidden" name="status" value="paid">
-                                <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600">Verify &amp; Unlock</button>
+                                <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600 cursor-pointer">Verify &amp; Unlock</button>
                             </form>
                             <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
                                 @csrf <input type="hidden" name="status" value="failed">
-                                <button class="px-2.5 py-1 rounded bg-stone-200 text-stone-700 text-xs font-semibold hover:bg-stone-300">Reject</button>
+                                <button class="px-2.5 py-1 rounded bg-stone-200 text-stone-700 text-xs font-semibold hover:bg-stone-300 cursor-pointer">Reject</button>
                             </form>
                         @endif
                         @if($payment && $payment->status === 'paid')

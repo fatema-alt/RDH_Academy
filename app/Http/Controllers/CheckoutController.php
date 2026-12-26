@@ -420,32 +420,17 @@ class CheckoutController extends Controller
         }
 
         try {
-            $epsData = $eps->verifyTransaction($merchantTrxId);
+            $verifiedPayment = $eps->syncPendingPayment(
+                $payment,
+                $verificationService,
+                ['callback_ip' => $request->ip(), 'verified_via' => 'eps_api'],
+                true
+            );
         } catch (\Throwable $e) {
             Log::error('EPS verification failed', ['merchant_trx_id' => $merchantTrxId, 'error' => $e->getMessage()]);
             return redirect()->route($fallbackRoute)
                 ->withErrors(['payment' => 'Unable to verify EPS payment right now. Please contact support with Ref: ' . $merchantTrxId]);
         }
-
-        $epsStatus = (string) ($epsData['Status'] ?? '');
-        $returnedMerchantId = (string) ($epsData['MerchantTransactionId'] ?? $merchantTrxId);
-        $returnedAmount = (float) ($epsData['TotalAmount'] ?? 0);
-
-        $isValidSuccess = strcasecmp($epsStatus, 'Success') === 0
-            && $returnedMerchantId === (string) $payment->transaction_reference
-            && ($returnedAmount + 0.01) >= (float) $payment->amount;
-
-        $verifiedPayment = $verificationService->verifyAndCompletePayment(
-            $payment,
-            $isValidSuccess ? 'paid' : 'failed',
-            [
-                'eps_verification' => $epsData,
-                'eps_transaction_id' => $epsData['EpsTransactionId'] ?? null,
-                'financial_entity' => $epsData['FinancialEntity'] ?? null,
-                'callback_ip' => $request->ip(),
-                'verified_via' => 'eps_api',
-            ]
-        );
 
         if ($verifiedPayment->status === 'paid') {
             $dataLayer->flashEvent($request, $dataLayer->purchase($verifiedPayment->order));
@@ -454,6 +439,15 @@ class CheckoutController extends Controller
             return redirect()->route($successRoute)
                 ->with('status', 'Payment verified via EPS! Your course access has been unlocked.');
         }
+
+        if ($verifiedPayment->status === 'pending') {
+            return redirect()->route($fallbackRoute)
+                ->with('status', 'Your EPS payment is still processing. Your course will unlock automatically once confirmed.');
+        }
+
+        $epsStatus = (string) ($verifiedPayment->gateway_payload['eps_verification']['Status']
+            ?? $verifiedPayment->gateway_payload['eps_verification']['status']
+            ?? ucfirst($verifiedPayment->status));
 
         return redirect()->route($fallbackRoute)
             ->withErrors(['payment' => 'EPS payment could not be verified as paid (Status: ' . ($epsStatus ?: 'Failed') . ').']);

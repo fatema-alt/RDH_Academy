@@ -18,47 +18,197 @@
     </style>
 </head>
 <body class="rdh-admin bg-[#FBF7F0] text-[#2B2118] antialiased min-h-screen flex selection:bg-[#DCC38B]/40 selection:text-[#2B2118]">
-    <aside class="w-64 bg-[#2B2118] text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#A8844A]/30">
-        <div class="p-5 border-b border-[#A8844A]/25 space-y-2">
+    @php
+        $user = auth()->user();
+        $navGroups = [
+            [
+                'heading' => 'Overview',
+                'items' => [
+                    [
+                        'label' => 'Dashboard',
+                        'desc' => 'KPIs, revenue & quick stats',
+                        'route' => route('admin.dashboard'),
+                        'active' => request()->routeIs('admin.dashboard'),
+                        'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+                        'visible' => true,
+                    ],
+                ],
+            ],
+            [
+                'heading' => 'Academy & Students',
+                'items' => [
+                    [
+                        'label' => 'Courses & Batches',
+                        'desc' => 'Curriculum, lessons & pricing',
+                        'route' => route('admin.courses.index'),
+                        'active' => request()->routeIs('admin.courses.*'),
+                        'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+                        'visible' => $user->hasPermission('courses.manage'),
+                    ],
+                    [
+                        'label' => 'Media Library',
+                        'desc' => 'Videos, images & resources',
+                        'route' => route('admin.media.index'),
+                        'active' => request()->routeIs('admin.media.*'),
+                        'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+                        'visible' => $user->hasPermission('courses.manage'),
+                    ],
+                    [
+                        'label' => 'Students & Access',
+                        'desc' => 'Enrollments, devices & status',
+                        'route' => route('admin.students.index'),
+                        'active' => request()->routeIs('admin.students.*'),
+                        'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+                        'visible' => $user->hasPermission('students.manage'),
+                    ],
+                ],
+            ],
+            [
+                'heading' => 'Sales & Marketing',
+                'items' => [
+                    [
+                        'label' => 'Orders & Payments',
+                        'desc' => 'EPS sync, manual checks & refunds',
+                        'route' => route('admin.orders.index'),
+                        'active' => request()->routeIs('admin.orders.*'),
+                        'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+                        'visible' => $user->hasPermission('orders.manage'),
+                    ],
+                    [
+                        'label' => 'Coupons & Discounts',
+                        'desc' => 'Promo codes, limits & expiry',
+                        'route' => route('admin.coupons.index'),
+                        'active' => request()->routeIs('admin.coupons.*'),
+                        'icon' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+                        'visible' => $user->hasPermission('orders.manage'),
+                    ],
+                    [
+                        'label' => 'Abandoned Carts',
+                        'desc' => 'Checkout leads & CSV export',
+                        'route' => route('admin.abandoned-carts.index'),
+                        'active' => request()->routeIs('admin.abandoned-carts.*'),
+                        'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
+                        'visible' => $user->hasPermission('orders.manage'),
+                    ],
+                ],
+            ],
+            [
+                'heading' => 'Website & Support',
+                'items' => [
+                    [
+                        'label' => 'Landing Page Builder',
+                        'desc' => 'Sections, layout & live preview',
+                        'route' => route('admin.landing-builder'),
+                        'active' => request()->routeIs('admin.landing-builder*'),
+                        'icon' => 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z',
+                        'visible' => $user->hasPermission('content.manage'),
+                    ],
+                    [
+                        'label' => 'Content & Settings',
+                        'desc' => 'EPS gateway, GTM, blog & FAQs',
+                        'route' => route('admin.content.index'),
+                        'active' => request()->routeIs('admin.content.*'),
+                        'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+                        'visible' => $user->hasPermission('content.manage'),
+                    ],
+                    [
+                        'label' => 'Support Tickets',
+                        'desc' => 'Student questions & replies',
+                        'route' => route('admin.tickets.index'),
+                        'active' => request()->routeIs('admin.tickets.*'),
+                        'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z',
+                        'visible' => $user->hasPermission('support.manage'),
+                    ],
+                ],
+            ],
+            [
+                'heading' => 'System & Security',
+                'items' => [
+                    [
+                        'label' => 'Reports & Export',
+                        'desc' => 'Sales analytics & CSV downloads',
+                        'route' => route('admin.reports'),
+                        'active' => request()->routeIs('admin.reports*'),
+                        'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+                        'visible' => $user->hasPermission('reports.view'),
+                    ],
+                    [
+                        'label' => 'Roles & Staff',
+                        'desc' => 'Team roles & permissions',
+                        'route' => route('admin.roles.index'),
+                        'active' => request()->routeIs('admin.roles.*'),
+                        'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+                        'visible' => $user->hasPermission('roles.manage'),
+                    ],
+                    [
+                        'label' => 'Audit & Playback Logs',
+                        'desc' => 'Admin actions & video sessions',
+                        'route' => route('admin.logs'),
+                        'active' => request()->routeIs('admin.logs'),
+                        'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                        'visible' => $user->hasPermission('logs.view'),
+                    ],
+                    [
+                        'label' => 'Database Backups',
+                        'desc' => 'Create & download snapshots',
+                        'route' => route('admin.backups.index'),
+                        'active' => request()->routeIs('admin.backups.*'),
+                        'icon' => 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4',
+                        'visible' => $user->hasPermission('logs.view'),
+                    ],
+                    [
+                        'label' => 'Account & Password',
+                        'desc' => 'Your profile & credentials',
+                        'route' => route('admin.account.edit'),
+                        'active' => request()->routeIs('admin.account.*'),
+                        'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+                        'visible' => true,
+                    ],
+                ],
+            ],
+        ];
+    @endphp
+
+    <aside class="w-72 bg-[#2B2118] text-[#F3E8D4] flex-shrink-0 hidden md:flex flex-col border-r border-[#A8844A]/30 sticky top-0 h-screen">
+        <div class="p-5 border-b border-[#A8844A]/25 space-y-2 flex-shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="block">
                 <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-10 w-auto object-contain">
             </a>
-            <p class="text-[11px] tracking-[0.14em] uppercase text-[#DCC38B] font-medium">{{ auth()->user()->name }}</p>
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] tracking-[0.14em] uppercase text-[#DCC38B] font-medium truncate">{{ $user->name }}</p>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#3A2D21] text-[#DCC38B] border border-[#A8844A]/30">Admin</span>
+            </div>
         </div>
-        <nav class="p-4 space-y-1 text-sm flex-1">
-            <a href="{{ route('admin.dashboard') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.dashboard') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Dashboard</a>
-            @if(auth()->user()->hasPermission('courses.manage'))
-                <a href="{{ route('admin.courses.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.courses.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Courses &amp; Batches</a>
-                <a href="{{ route('admin.media.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.media.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Media Library</a>
-            @endif
-            @if(auth()->user()->hasPermission('students.manage'))
-                <a href="{{ route('admin.students.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.students.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Students &amp; Access</a>
-            @endif
-            @if(auth()->user()->hasPermission('orders.manage'))
-                <a href="{{ route('admin.orders.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.orders.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Orders &amp; Payments</a>
-                <a href="{{ route('admin.coupons.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.coupons.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Coupons &amp; Discounts</a>
-                <a href="{{ route('admin.abandoned-carts.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.abandoned-carts.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Abandoned Carts</a>
-            @endif
-            @if(auth()->user()->hasPermission('support.manage'))
-                <a href="{{ route('admin.tickets.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.tickets.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Support Tickets</a>
-            @endif
-            @if(auth()->user()->hasPermission('content.manage'))
-                <a href="{{ route('admin.landing-builder') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.landing-builder*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Landing Page Builder</a>
-                <a href="{{ route('admin.content.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.content.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Content &amp; Settings</a>
-            @endif
-            @if(auth()->user()->hasPermission('reports.view'))
-                <a href="{{ route('admin.reports') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.reports*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Reports &amp; Export</a>
-            @endif
-            @if(auth()->user()->hasPermission('roles.manage'))
-                <a href="{{ route('admin.roles.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.roles.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Roles &amp; Staff</a>
-            @endif
-            @if(auth()->user()->hasPermission('logs.view'))
-                <a href="{{ route('admin.logs') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.logs') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Audit &amp; Playback Logs</a>
-                <a href="{{ route('admin.backups.index') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.backups.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Database Backups</a>
-            @endif
-            <a href="{{ route('admin.account.edit') }}" class="block px-3.5 py-2 rounded-lg transition {{ request()->routeIs('admin.account.*') ? 'bg-[#A8844A] text-white font-medium' : 'text-[#F3E8D4]/85 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">Account &amp; Password</a>
+
+        <nav class="p-3.5 space-y-5 flex-1 overflow-y-auto">
+            @foreach($navGroups as $group)
+                @php($visibleItems = array_values(array_filter($group['items'], fn ($item) => $item['visible'])))
+                @if(count($visibleItems) > 0)
+                    <div class="space-y-1">
+                        <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/60">
+                            {{ $group['heading'] }}
+                        </div>
+                        @foreach($visibleItems as $item)
+                            <a href="{{ $item['route'] }}"
+                               class="group flex items-start gap-3 px-3 py-2 rounded-xl transition {{ $item['active'] ? 'bg-[#A8844A] text-white shadow-sm' : 'text-[#F3E8D4]/90 hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                                <svg class="w-4 h-4 mt-0.5 flex-shrink-0 {{ $item['active'] ? 'text-white' : 'text-[#DCC38B]/75 group-hover:text-[#DCC38B]' }}"
+                                     fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                                </svg>
+                                <div class="min-w-0 leading-tight">
+                                    <div class="text-[13px] font-medium truncate">{{ $item['label'] }}</div>
+                                    <div class="text-[10.5px] mt-0.5 truncate {{ $item['active'] ? 'text-white/85' : 'text-[#F3E8D4]/55 group-hover:text-[#DCC38B]/80' }}">
+                                        {{ $item['desc'] }}
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            @endforeach
         </nav>
-        <div class="p-4 border-t border-[#A8844A]/25 text-xs space-y-2">
+
+        <div class="p-4 border-t border-[#A8844A]/25 text-xs space-y-2 flex-shrink-0">
             <a href="{{ route('home') }}" class="block text-[#DCC38B]/85 hover:text-[#FBF7F0] transition">&larr; Public Website</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -78,28 +228,21 @@
             </div>
             <a href="{{ route('home') }}" class="text-[11px] tracking-[0.14em] uppercase font-medium text-[#A8844A] hover:underline md:hidden">Public Site</a>
         </header>
-        <div id="admin-mobile-nav" class="hidden md:hidden bg-[#2B2118] text-[#F3E8D4] px-4 py-3 space-y-1 text-sm border-b border-[#A8844A]/30">
-            <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Dashboard</a>
-            @if(auth()->user()->hasPermission('courses.manage'))
-                <a href="{{ route('admin.courses.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Courses &amp; Batches</a>
-                <a href="{{ route('admin.media.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Media Library</a>
-            @endif
-            @if(auth()->user()->hasPermission('students.manage'))
-                <a href="{{ route('admin.students.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Students &amp; Access</a>
-            @endif
-            @if(auth()->user()->hasPermission('orders.manage'))
-                <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Orders &amp; Payments</a>
-                <a href="{{ route('admin.coupons.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Coupons &amp; Discounts</a>
-                <a href="{{ route('admin.abandoned-carts.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Abandoned Carts</a>
-            @endif
-            @if(auth()->user()->hasPermission('content.manage'))
-                <a href="{{ route('admin.landing-builder') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Landing Page Builder</a>
-                <a href="{{ route('admin.content.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Content &amp; Settings</a>
-            @endif
-            @if(auth()->user()->hasPermission('logs.view'))
-                <a href="{{ route('admin.backups.index') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Database Backups</a>
-            @endif
-            <a href="{{ route('admin.account.edit') }}" class="block px-3 py-2 rounded-lg hover:bg-[#3A2D21] hover:text-[#DCC38B]">Account &amp; Password</a>
+        <div id="admin-mobile-nav" class="hidden md:hidden bg-[#2B2118] text-[#F3E8D4] px-4 py-4 space-y-4 text-sm border-b border-[#A8844A]/30">
+            @foreach($navGroups as $group)
+                @php($visibleItems = array_values(array_filter($group['items'], fn ($item) => $item['visible'])))
+                @if(count($visibleItems) > 0)
+                    <div class="space-y-1">
+                        <div class="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCC38B]/60">{{ $group['heading'] }}</div>
+                        @foreach($visibleItems as $item)
+                            <a href="{{ $item['route'] }}" class="block px-3 py-2 rounded-lg {{ $item['active'] ? 'bg-[#A8844A] text-white font-medium' : 'hover:bg-[#3A2D21] hover:text-[#DCC38B]' }}">
+                                <div class="text-sm">{{ $item['label'] }}</div>
+                                <div class="text-[11px] opacity-70">{{ $item['desc'] }}</div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            @endforeach
         </div>
 
         <main class="p-6 flex-1 rdh-marble-bg">

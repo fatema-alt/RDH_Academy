@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => EnsureStaffPermission::class,
         ]);
+        $middleware->validateCsrfTokens(except: [
+            'payment/eps/*',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

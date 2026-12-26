@@ -41,7 +41,15 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3.5 text-xs text-[#7B6B58]">{{ $order->created_at->format('d M Y') }}</td>
-                            <td class="px-4 py-3.5 text-right">
+                            <td class="px-4 py-3.5 text-right space-x-3">
+                                @if($order->status === 'pending' && $order->payment_method === 'eps')
+                                    <form method="POST" action="{{ route('student.orders.verify-eps', $order) }}" class="inline">
+                                        @csrf
+                                        <button type="submit" class="px-3 py-1 rounded-full bg-[#A8844A] text-white text-[11px] font-medium uppercase tracking-[0.08em] hover:bg-[#8f6e3a] transition cursor-pointer">
+                                            Verify EPS
+                                        </button>
+                                    </form>
+                                @endif
                                 <a href="{{ route('student.invoice', $order) }}" class="text-xs font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline">View Receipt &rarr;</a>
                             </td>
                         </tr>

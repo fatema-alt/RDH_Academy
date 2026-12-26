@@ -67,6 +67,7 @@ class EpsPaymentService
         }
 
         $response = Http::timeout(20)
+            ->retry(2, 400, null, false)
             ->acceptJson()
             ->withHeaders([
                 'x-hash' => $this->generateHash($creds['username']),
@@ -181,6 +182,7 @@ class EpsPaymentService
         $token = $this->getToken();
 
         $response = Http::timeout(20)
+            ->retry(2, 400, null, false)
             ->acceptJson()
             ->withToken($token)
             ->withHeaders([
@@ -192,10 +194,104 @@ class EpsPaymentService
 
         $json = $response->json();
         if (!$response->successful() || !is_array($json)) {
-            throw new RuntimeException('Unable to verify transaction status with EPS.');
+            Log::warning('EPS CheckMerchantTransactionStatus failed', [
+                'merchant_transaction_id' => $merchantTransactionId,
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'mode' => $this->mode(),
+            ]);
+            $msg = $this->extractErrorMessage($json, $response->status(), $response->body(), 'Unable to verify transaction status with EPS.');
+            throw new RuntimeException('EPS Verify Error: ' . $msg);
         }
 
         return $json;
+    }
+
+    /**
+     * Query EPS for a pending payment and automatically complete or fail it.
+     */
+    public function syncPendingPayment(
+        Payment $payment,
+        PaymentVerificationService $verificationService,
+        array $context = [],
+        bool $failOnNonSuccess = false
+    ): Payment {
+        if ($payment->gateway !== 'eps' || $payment->status !== 'pending') {
+            return $payment;
+        }
+
+        $epsData = $this->verifyTransaction((string) $payment->transaction_reference);
+
+        $epsStatus = trim((string) ($epsData['Status'] ?? $epsData['status'] ?? ''));
+        $returnedMerchantId = trim((string) ($epsData['MerchantTransactionId'] ?? $epsData['merchantTransactionId'] ?? $payment->transaction_reference));
+        $returnedAmount = (float) ($epsData['TotalAmount'] ?? $epsData['totalAmount'] ?? 0);
+
+        $payload = array_merge([
+            'eps_verification' => $epsData,
+            'eps_transaction_id' => $epsData['EpsTransactionId'] ?? $epsData['epsTransactionId'] ?? ($payment->gateway_payload['eps_transaction_id'] ?? null),
+            'financial_entity' => $epsData['FinancialEntity'] ?? $epsData['financialEntity'] ?? null,
+            'verified_via' => $context['verified_via'] ?? 'eps_api',
+        ], $context);
+
+        $isValidSuccess = strcasecmp($epsStatus, 'Success') === 0
+            && $returnedMerchantId === (string) $payment->transaction_reference
+            && ($returnedAmount + 0.01) >= (float) $payment->amount;
+
+        if ($isValidSuccess) {
+            return $verificationService->verifyAndCompletePayment($payment, 'paid', $payload);
+        }
+
+        $isCancelled = in_array(strtolower($epsStatus), ['cancel', 'cancelled', 'canceled'], true);
+        $isExplicitFail = in_array(strtolower($epsStatus), ['fail', 'failed', 'declined', 'expired', 'error'], true);
+
+        if ($isCancelled) {
+            return $verificationService->verifyAndCompletePayment($payment, 'cancelled', $payload);
+        }
+
+        if ($isExplicitFail || ($failOnNonSuccess && !in_array(strtolower($epsStatus), ['', 'pending', 'initiated', 'processing'], true))) {
+            return $verificationService->verifyAndCompletePayment($payment, 'failed', $payload);
+        }
+
+        return $payment;
+    }
+
+    /**
+     * Automatically reconcile recent pending EPS payments for a student.
+     */
+    public function syncPendingPaymentsForUser(int $userId, PaymentVerificationService $verificationService, int $limit = 3): int
+    {
+        if (!$this->isEnabled()) {
+            return 0;
+        }
+
+        $pending = Payment::with('order')
+            ->where('user_id', $userId)
+            ->where('gateway', 'eps')
+            ->where('status', 'pending')
+            ->where('created_at', '>=', now()->subHours(48))
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+
+        $unlocked = 0;
+        foreach ($pending as $payment) {
+            try {
+                $updated = $this->syncPendingPayment($payment, $verificationService, [
+                    'verified_via' => 'student_orders_auto_sync',
+                ]);
+                if ($updated->status === 'paid') {
+                    $unlocked++;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('EPS auto-sync failed', [
+                    'payment_id' => $payment->id,
+                    'merchant_trx_id' => $payment->transaction_reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $unlocked;
     }
 
     protected function extractErrorMessage(mixed $json, int $status, string $rawBody, string $fallback): string
