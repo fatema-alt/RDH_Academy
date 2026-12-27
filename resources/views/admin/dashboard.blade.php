@@ -37,7 +37,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-1">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Enrollments</div>
             <div class="text-2xl font-bold text-stone-900">{{ $stats['enrollments'] }}</div>
-            <div class="text-[11px] text-emerald-700 font-medium">Active &amp; completed</div>
+            <div class="text-[11px] text-emerald-700 font-medium">{{ $stats['completed_courses'] }} completed</div>
         </div>
         <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-1">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Students</div>
@@ -52,7 +52,7 @@
         <a href="{{ route('admin.orders.index') }}" class="bg-white rounded-2xl border {{ $stats['pending_payments'] > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-stone-200' }} p-4 space-y-1 hover:shadow-sm transition block">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Pending Payments</div>
             <div class="text-2xl font-bold {{ $stats['pending_payments'] > 0 ? 'text-amber-700' : 'text-stone-900' }}">{{ $stats['pending_payments'] }}</div>
-            <div class="text-[11px] text-amber-700 font-semibold">Verify orders &rarr;</div>
+            <div class="text-[11px] text-stone-500">Refunds: {{ $currency }}{{ number_format($stats['refunds_total']) }}</div>
         </a>
         <a href="{{ route('admin.tickets.index') }}" class="bg-white rounded-2xl border {{ $stats['open_tickets'] > 0 ? 'border-rose-300 bg-rose-50/30' : 'border-stone-200' }} p-4 space-y-1 hover:shadow-sm transition block">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Open Tickets</div>

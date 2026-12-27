@@ -400,6 +400,9 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/reports/export-sales', [AdminDashboardController::class, 'exportSalesCsv'])
         ->middleware('staff:reports.export|reports.view')
         ->name('reports.export');
+    Route::get('/reports/export-students', [AdminDashboardController::class, 'exportStudentsCsv'])
+        ->middleware('staff:reports.export')
+        ->name('reports.students');
 
     Route::get('/logs', [AdminDashboardController::class, 'logs'])
         ->middleware('staff:security.audit.view|logs.view')
@@ -408,6 +411,8 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::get('/backups', [AdminBackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [AdminBackupController::class, 'store'])->name('backups.store');
         Route::get('/backups/{filename}/download', [AdminBackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups/{filename}/verify', [AdminBackupController::class, 'verify'])->name('backups.verify');
+        Route::post('/backups/{filename}/restore', [AdminBackupController::class, 'restore'])->name('backups.restore');
         Route::delete('/backups/{filename}', [AdminBackupController::class, 'destroy'])->name('backups.destroy');
     });
 });

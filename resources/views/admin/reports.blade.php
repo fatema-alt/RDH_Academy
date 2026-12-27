@@ -6,8 +6,21 @@
 @section('content')
 @php($currency = \App\Models\Setting::getValue('currency_symbol', '৳'))
 
-<div class="mb-4 flex justify-end">
-    <a href="{{ route('admin.reports.export') }}" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Export Sales CSV</a>
+<div class="mb-4 flex flex-wrap justify-between items-center gap-2">
+    <form method="GET" action="{{ route('admin.reports.export') }}" class="flex flex-wrap items-center gap-2 text-xs">
+        <select name="status" class="rounded-xl border px-3 py-2">
+            <option value="all">All Order Statuses</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="refunded">Refunded</option>
+        </select>
+        <input type="date" name="from" class="rounded-xl border px-3 py-2">
+        <input type="date" name="to" class="rounded-xl border px-3 py-2">
+        <button class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-semibold cursor-pointer">Export Sales CSV</button>
+    </form>
+    @if(auth()->user()->hasAnyPermission('reports.export') && auth()->user()->hasAnyPermission('students.view|students.manage'))
+        <a href="{{ route('admin.reports.students') }}" class="px-4 py-2 rounded-xl bg-stone-950 text-amber-300 text-xs font-semibold">Export Students CSV</a>
+    @endif
 </div>
 
 <div class="bg-white rounded-xl border border-stone-200 overflow-hidden mb-6">

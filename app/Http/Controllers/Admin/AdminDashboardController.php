@@ -4,70 +4,28 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\Batch;
-use App\Models\Category;
 use App\Models\Course;
-use App\Models\Enquiry;
-use App\Models\Enrollment;
+use App\Models\DeviceSession;
 use App\Models\IpChangeLog;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\PlaybackLog;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\AdminAnalyticsService;
+use App\Services\EpsPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDashboardController extends Controller
 {
-    public function index(): View
+    public function index(AdminAnalyticsService $analytics): View
     {
-        $stats = [
-            'students' => User::whereHas('roles', fn ($q) => $q->where('slug', 'student'))->count(),
-            'new_students_week' => User::whereHas('roles', fn ($q) => $q->where('slug', 'student'))
-                ->where('created_at', '>=', now()->subDays(7))->count(),
-            'active_courses' => Course::published()->count(),
-            'enrollments' => Enrollment::whereIn('status', ['active', 'completed'])->count(),
-            'orders' => Order::count(),
-            'revenue' => (float) Order::where('status', 'paid')->sum('total_amount'),
-            'month_revenue' => (float) Order::where('status', 'paid')
-                ->where('created_at', '>=', now()->startOfMonth())->sum('total_amount'),
-            'pending_payments' => Payment::where('status', 'pending')->count(),
-            'open_tickets' => SupportTicket::whereIn('status', ['open', 'in_progress'])->count(),
-            'new_enquiries' => Enquiry::where('status', 'new')->count(),
-        ];
-
-        // 7-day Revenue & Enrollment trend for Chart.js
-        $trendLabels = [];
-        $trendRevenue = [];
-        $trendEnrollments = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $day = Carbon::today()->subDays($i);
-            $trendLabels[] = $day->format('d M');
-            $trendRevenue[] = (float) Order::where('status', 'paid')
-                ->whereDate('created_at', $day)->sum('total_amount');
-            $trendEnrollments[] = Enrollment::whereDate('created_at', $day)->count();
-        }
-
-        // Category enrollment breakdown
-        $categoryChart = Category::where('is_active', true)
-            ->orderBy('sort_order')
-            ->get()
-            ->map(function (Category $cat) {
-                $count = Enrollment::whereHas('course', fn ($q) => $q->where('category_id', $cat->id))->count();
-                return ['name' => $cat->name, 'count' => $count];
-            });
-
-        $orderStatusCounts = [
-            'paid' => Order::where('status', 'paid')->count(),
-            'pending' => Order::where('status', 'pending')->count(),
-            'failed' => Order::where('status', 'failed')->count(),
-            'refunded' => Order::where('status', 'refunded')->count(),
-        ];
+        $data = $analytics->executiveDashboard();
 
         $topCourses = Course::published()
             ->with('category')
@@ -80,51 +38,33 @@ class AdminDashboardController extends Controller
         $openTickets = SupportTicket::with('user')->whereIn('status', ['open', 'in_progress'])->latest()->take(5)->get();
         $recentLogs = AuditLog::with('user')->latest()->take(7)->get();
 
-        return view('admin.dashboard', compact(
-            'stats',
-            'trendLabels',
-            'trendRevenue',
-            'trendEnrollments',
-            'categoryChart',
-            'orderStatusCounts',
+        return view('admin.dashboard', array_merge($data, compact(
             'topCourses',
             'recentOrders',
             'openTickets',
             'recentLogs'
-        ));
+        )));
     }
 
-    public function reports(Request $request): View
+    public function reports(Request $request, AdminAnalyticsService $analytics): View
     {
-        $courseRevenue = Course::withCount(['enrollments'])
-            ->get()
-            ->map(function (Course $course) {
-                $paidRevenue = $course->enrollments()
-                    ->whereHas('order', fn ($q) => $q->where('status', 'paid'))
-                    ->with('order')
-                    ->get()
-                    ->sum(fn ($e) => $e->order?->total_amount ?? 0);
-
-                $completedCount = $course->enrollments()->where('status', 'completed')->count();
-
-                return [
-                    'course' => $course,
-                    'enrollments' => $course->enrollments_count,
-                    'completed' => $completedCount,
-                    'revenue' => $paidRevenue,
-                ];
-            });
-
-        $batches = Batch::with(['course', 'students', 'attendances'])->get();
-
-        return view('admin.reports', compact('courseRevenue', 'batches'));
+        return view('admin.reports', $analytics->fullReports());
     }
 
-    public function exportSalesCsv(): StreamedResponse
+    public function exportSalesCsv(Request $request): StreamedResponse
     {
-        $orders = Order::with('user')->latest()->get();
+        $status = (string) $request->query('status', 'all');
+        $from = $request->query('from');
+        $to = $request->query('to');
 
-        AuditLog::record('report.sales_exported', null, ['count' => $orders->count()]);
+        $orders = Order::with('user')
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
+            ->latest()
+            ->get();
+
+        AuditLog::record('report.sales_exported', null, ['count' => $orders->count(), 'status' => $status]);
 
         return response()->streamDownload(function () use ($orders) {
             $out = fopen('php://output', 'w');
@@ -143,16 +83,83 @@ class AdminDashboardController extends Controller
                 ]);
             }
             fclose($out);
-        }, 'rdh-sales-report-' . now()->format('Y-m-d') . '.csv');
+        }, 'rdh-sales-report-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
     }
 
-    public function logs(): View
+    public function exportStudentsCsv(Request $request): StreamedResponse
     {
-        $auditLogs = AuditLog::with('user')->latest()->paginate(20, ['*'], 'audit_page');
+        abort_unless(
+            auth()->user()->hasAnyPermission('reports.export') && auth()->user()->hasAnyPermission('students.view|students.manage'),
+            403,
+            'Unauthorized bulk student export.'
+        );
+
+        $status = (string) $request->query('status', 'all');
+        $students = User::whereHas('roles', fn ($q) => $q->where('slug', 'student'))
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->withCount('enrollments')
+            ->latest()
+            ->get();
+
+        AuditLog::record('report.students_exported', null, ['count' => $students->count()], auth()->id(), $request);
+
+        return response()->streamDownload(function () use ($students) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['ID', 'Name', 'Email', 'Phone', 'Status', 'Enrollments', 'Joined']);
+            foreach ($students as $student) {
+                fputcsv($out, [
+                    $student->id,
+                    $student->name,
+                    $student->email,
+                    $student->phone,
+                    $student->status,
+                    $student->enrollments_count,
+                    $student->created_at->toDateTimeString(),
+                ]);
+            }
+            fclose($out);
+        }, 'rdh-students-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    public function logs(Request $request, EpsPaymentService $eps): View
+    {
+        $actionFilter = trim((string) $request->query('action', ''));
+
+        $auditLogs = AuditLog::with('user')
+            ->when($actionFilter !== '', fn ($q) => $q->where('action', 'like', "%{$actionFilter}%"))
+            ->latest()
+            ->paginate(20, ['*'], 'audit_page')
+            ->withQueryString();
+
         $playbackLogs = PlaybackLog::with(['user', 'lesson', 'course'])->latest()->paginate(20, ['*'], 'playback_page');
         $ipChangeLogs = IpChangeLog::with(['user', 'device'])->latest()->paginate(20, ['*'], 'ip_page');
 
-        return view('admin.logs', compact('auditLogs', 'playbackLogs', 'ipChangeLogs'));
+        $staffSessions = DeviceSession::with('user')
+            ->where('is_active', true)
+            ->whereHas('user.roles', fn ($q) => $q->where('is_staff', true))
+            ->latest('last_active_at')
+            ->take(20)
+            ->get();
+
+        $failedJobs = Schema::hasTable('failed_jobs')
+            ? DB::table('failed_jobs')->latest('failed_at')->take(10)->get()
+            : collect();
+
+        $systemHealth = [
+            'php_version' => PHP_VERSION,
+            'laravel_version' => app()->version(),
+            'environment' => app()->environment(),
+            'db_driver' => config('database.default'),
+            'queue_driver' => config('queue.default'),
+            'pending_jobs' => Schema::hasTable('jobs') ? DB::table('jobs')->count() : 0,
+            'failed_jobs' => Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0,
+            'eps_enabled' => $eps->isEnabled(),
+            'eps_mode' => $eps->mode(),
+        ];
+
+        return view('admin.logs', compact(
+            'auditLogs', 'playbackLogs', 'ipChangeLogs', 'staffSessions', 'failedJobs', 'systemHealth', 'actionFilter'
+        ));
     }
 
     public function account(): View

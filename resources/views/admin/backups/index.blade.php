@@ -85,6 +85,12 @@
                         <td class="px-4 py-3 text-xs text-stone-500">{{ \Carbon\Carbon::createFromTimestamp($file['modified'])->format('d M Y, h:i A') }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex items-center gap-1.5">
+                                <form method="POST" action="{{ route('admin.backups.verify', $file['name']) }}">
+                                    @csrf
+                                    <button type="submit" title="Verify integrity" class="px-2 py-1 rounded-lg border border-emerald-200 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-50 cursor-pointer">
+                                        Verify
+                                    </button>
+                                </form>
                                 <a href="{{ route('admin.backups.download', $file['name']) }}" title="Download backup" aria-label="Download backup"
                                    class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>

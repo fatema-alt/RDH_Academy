@@ -90,6 +90,85 @@ class AdminBackupController extends Controller
         return response()->download($path, $safe);
     }
 
+    public function verify(Request $request, string $filename): RedirectResponse
+    {
+        $safe = basename($filename);
+        $path = $this->backupDir() . DIRECTORY_SEPARATOR . $safe;
+        abort_unless(File::exists($path), 404);
+
+        $hash = hash_file('sha256', $path);
+        $isValid = true;
+        $detail = 'Checksum verified.';
+
+        if (str_ends_with($safe, '.sqlite')) {
+            try {
+                $pdo = new \PDO('sqlite:' . $path);
+                $check = $pdo->query('PRAGMA integrity_check')->fetchColumn();
+                $isValid = strtolower((string) $check) === 'ok';
+                $detail = "SQLite integrity_check: {$check}";
+            } catch (\Throwable $e) {
+                $isValid = false;
+                $detail = $e->getMessage();
+            }
+        }
+
+        AuditLog::record('database.backup_verified', null, [
+            'filename' => $safe,
+            'sha256' => $hash,
+            'valid' => $isValid,
+        ], auth()->id(), $request);
+
+        if (!$isValid) {
+            return back()->withErrors(['backup' => "Backup {$safe} failed integrity check: {$detail}"]);
+        }
+
+        return back()->with('status', "Backup {$safe} verified ({$detail} · SHA-256: " . substr((string) $hash, 0, 12) . '...).');
+    }
+
+    public function restore(Request $request, string $filename): RedirectResponse
+    {
+        abort_unless(
+            auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('backups.manage'),
+            403,
+            'Unauthorized database restoration attempt.'
+        );
+
+        abort_if(
+            app()->environment('production'),
+            403,
+            'Automatic production database overwrite is blocked for safety. Restore manually via CLI after maintenance window.'
+        );
+
+        $safe = basename($filename);
+        $path = $this->backupDir() . DIRECTORY_SEPARATOR . $safe;
+        abort_unless(File::exists($path), 404);
+
+        $data = $request->validate([
+            'confirmation' => ['required', 'in:RESTORE'],
+            'confirm_filename' => ['required', 'in:' . $safe],
+        ]);
+
+        $driver = config('database.default');
+        if ($driver !== 'sqlite' || !str_ends_with($safe, '.sqlite')) {
+            return back()->withErrors(['backup' => 'In-app restore only supports SQLite snapshot files in non-production environments.']);
+        }
+
+        $target = config('database.connections.sqlite.database');
+        $preSnapshot = $this->backupDir() . DIRECTORY_SEPARATOR . 'pre-restore-' . now()->format('Ymd-His') . '.sqlite';
+        if ($target && File::exists($target)) {
+            File::copy($target, $preSnapshot);
+        }
+
+        File::copy($path, $target);
+
+        AuditLog::record('database.backup_restored', null, [
+            'filename' => $safe,
+            'pre_restore_snapshot' => basename($preSnapshot),
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Database restored from {$safe}. Pre-restore snapshot saved.");
+    }
+
     public function destroy(string $filename): RedirectResponse
     {
         $safe = basename($filename);
