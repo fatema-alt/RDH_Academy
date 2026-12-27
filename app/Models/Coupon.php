@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Coupon extends Model
 {
     protected $fillable = [
-        'code', 'type', 'value', 'min_order_amount', 'max_uses', 'used_count', 'valid_from', 'valid_until', 'is_active',
+        'code', 'type', 'value', 'min_order_amount', 'course_ids', 'max_uses', 'used_count', 'valid_from', 'valid_until', 'is_active',
     ];
 
     protected function casts(): array
@@ -15,10 +15,21 @@ class Coupon extends Model
         return [
             'value' => 'decimal:2',
             'min_order_amount' => 'decimal:2',
+            'course_ids' => 'array',
             'valid_from' => 'datetime',
             'valid_until' => 'datetime',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function appliesToCourses(array $courseIds): bool
+    {
+        $restricted = array_filter(array_map('intval', $this->course_ids ?? []));
+        if ($restricted === []) {
+            return true;
+        }
+
+        return count(array_intersect($restricted, array_map('intval', $courseIds))) > 0;
     }
 
     public function isValidForAmount(float $subtotal): bool

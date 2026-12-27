@@ -86,9 +86,13 @@ class AdminCommerceController extends Controller
         return back()->with('status', 'Refund request initiated and awaiting approval.');
     }
 
-    public function approveRefund(Refund $refund, PaymentVerificationService $service): RedirectResponse
+    public function approveRefund(Request $request, Refund $refund, PaymentVerificationService $service): RedirectResponse
     {
-        $service->approveRefund($refund, auth()->user());
+        $data = $request->validate([
+            'gateway_refund_reference' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $service->approveRefund($refund, auth()->user(), $data['gateway_refund_reference'] ?? null);
 
         return back()->with('status', 'Refund approved, processed, and course access revoked.');
     }
@@ -499,7 +503,13 @@ class AdminCommerceController extends Controller
             'expired' => Coupon::whereNotNull('valid_until')->where('valid_until', '<=', now())->count(),
         ];
 
-        return view('admin.coupons.index', compact('coupons', 'status', 'search', 'summary'));
+        return view('admin.coupons.index', [
+            'coupons' => $coupons,
+            'status' => $status,
+            'search' => $search,
+            'summary' => $summary,
+            'courses' => \App\Models\Course::orderBy('title')->get(['id', 'title']),
+        ]);
     }
 
     public function storeCoupon(Request $request): RedirectResponse
@@ -589,6 +599,8 @@ class AdminCommerceController extends Controller
                 },
             ],
             'min_order_amount' => ['nullable', 'numeric', 'min:0'],
+            'course_ids' => ['nullable', 'array'],
+            'course_ids.*' => ['integer', 'exists:courses,id'],
             'max_uses' => ['nullable', 'integer', 'min:1'],
             'valid_from' => ['nullable', 'date'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
@@ -596,6 +608,7 @@ class AdminCommerceController extends Controller
         ]);
 
         $data['min_order_amount'] = $data['min_order_amount'] ?? 0;
+        $data['course_ids'] = !empty($data['course_ids']) ? array_values(array_map('intval', $data['course_ids'])) : null;
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;

@@ -9,6 +9,7 @@ class Refund extends Model
 {
     protected $fillable = [
         'payment_id', 'order_id', 'amount', 'reason', 'status',
+        'gateway_refund_reference', 'refund_method',
         'processed_by', 'processed_at', 'initiated_by', 'initiated_at', 'approved_by', 'approved_at',
     ];
 

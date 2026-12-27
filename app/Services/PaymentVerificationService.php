@@ -144,9 +144,9 @@ class PaymentVerificationService
         });
     }
 
-    public function approveRefund(Refund $refund, User $approver): Refund
+    public function approveRefund(Refund $refund, User $approver, ?string $gatewayRefundRef = null): Refund
     {
-        return DB::transaction(function () use ($refund, $approver) {
+        return DB::transaction(function () use ($refund, $approver, $gatewayRefundRef) {
             $lockedRefund = Refund::whereKey($refund->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedRefund->status === 'processed') {
@@ -162,6 +162,8 @@ class PaymentVerificationService
 
             $lockedRefund->update([
                 'status' => 'processed',
+                'gateway_refund_reference' => $gatewayRefundRef ?: $lockedRefund->gateway_refund_reference,
+                'refund_method' => 'manual',
                 'approved_by' => $approver->id,
                 'approved_at' => now(),
                 'processed_by' => $approver->id,

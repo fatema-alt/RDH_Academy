@@ -1,0 +1,70 @@
+@extends('layouts.admin')
+@section('title', $order->order_number)
+@section('heading', 'Order Details: ' . $order->order_number)
+
+@section('content')
+@php($currency = \App\Models\Setting::getValue('currency_symbol', '৳'))
+
+<div class="space-y-6 text-xs">
+    <div class="flex justify-between items-center">
+        <span class="text-stone-500">Placed {{ $order->created_at->format('d M Y, H:i') }} · Status: <strong class="text-stone-900">{{ ucfirst($order->status) }}</strong></span>
+        <a href="{{ route('admin.orders.index') }}" class="text-amber-700 font-semibold hover:underline">&larr; Back to Orders</a>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-2">
+            <h2 class="font-semibold text-base text-stone-900">Student Information</h2>
+            <div><strong>Name:</strong> {{ $order->student_name }}</div>
+            <div><strong>Email:</strong> {{ $order->student_email }}</div>
+            <div><strong>Phone:</strong> {{ $order->student_phone }}</div>
+            <div><strong>Address:</strong> {{ $order->billing_address ?: '—' }}</div>
+            @if($order->user)
+                <a href="{{ route('admin.students.show', $order->user) }}" class="inline-block mt-2 text-amber-700 font-semibold hover:underline">View 360° Student Profile &rarr;</a>
+            @endif
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-2">
+            <h2 class="font-semibold text-base text-stone-900">Purchased Items &amp; Breakdown</h2>
+            @foreach($order->items as $item)
+                <div class="flex justify-between py-1 border-b border-stone-100">
+                    <span>{{ $item->title }} &times; {{ $item->quantity }}</span>
+                    <span>{{ $currency }}{{ number_format($item->price * $item->quantity) }}</span>
+                </div>
+            @endforeach
+            <div class="flex justify-between pt-1"><span>Subtotal</span><span>{{ $currency }}{{ number_format($order->subtotal) }}</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Discount {{ $order->coupon ? "({$order->coupon->code})" : '' }}</span><span>-{{ $currency }}{{ number_format($order->discount_amount) }}</span></div>
+            <div class="flex justify-between font-bold text-sm pt-1 border-t border-stone-200"><span>Total</span><span>{{ $currency }}{{ number_format($order->total_amount) }}</span></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-2">
+            <h2 class="font-semibold text-base text-stone-900">Enrollment Status</h2>
+            @forelse($order->enrollments as $enr)
+                <div class="py-1.5 border-b border-stone-100 flex justify-between">
+                    <span>{{ $enr->course?->title }}</span>
+                    <strong>{{ ucfirst($enr->status) }}</strong>
+                </div>
+            @empty
+                <div class="text-stone-500">No enrollments activated for this order yet.</div>
+            @endforelse
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+        <h2 class="font-semibold text-base text-stone-900">Payment Transactions &amp; Refund History</h2>
+        @foreach($order->payments as $p)
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                <div class="flex flex-wrap justify-between gap-2">
+                    <span class="font-mono font-bold">{{ $p->transaction_reference }} ({{ strtoupper($p->gateway) }} {{ $p->is_offline ? '· Offline' : '' }})</span>
+                    <span>Amount: <strong>{{ $currency }}{{ number_format($p->amount) }}</strong> · Status: <strong>{{ ucfirst($p->status) }}</strong> · Reconciliation: <strong>{{ ucfirst($p->reconciliation_status) }}</strong></span>
+                </div>
+                @foreach($p->refunds as $r)
+                    <div class="text-rose-800 pt-1">
+                        Refund #{{ $r->id }}: {{ $currency }}{{ number_format($r->amount) }} ({{ ucfirst(str_replace('_', ' ', $r->status)) }}) — {{ $r->reason }}
+                        @if($r->gateway_refund_reference) · Ref: {{ $r->gateway_refund_reference }} @endif
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</div>
+@endsection

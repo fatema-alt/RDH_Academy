@@ -77,6 +77,14 @@
                 <input type="datetime-local" name="valid_until" value="{{ old('valid_until') }}"
                        class="w-full rounded-xl border border-[#E3D2B4] bg-[#FBF7F0] px-3 py-2 text-[#2B2118]">
             </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#7B6B58] mb-1">Course Restrictions (Optional — leave unselected for all courses)</label>
+                <select name="course_ids[]" multiple class="w-full rounded-xl border border-[#E3D2B4] bg-[#FBF7F0] px-3 py-1.5 text-[#2B2118] h-16">
+                    @foreach($courses ?? [] as $course)
+                        <option value="{{ $course->id }}">{{ $course->title }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div class="flex items-end justify-between gap-3">
                 <label class="inline-flex items-center gap-2 py-2 text-xs font-medium text-[#2B2118] cursor-pointer">
                     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E3D2B4] text-[#A8844A]">

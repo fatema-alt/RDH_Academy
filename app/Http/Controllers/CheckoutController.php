@@ -137,7 +137,7 @@ class CheckoutController extends Controller
 
             if ($code = $request->session()->get('cart_coupon')) {
                 $coupon = Coupon::where('code', $code)->first();
-                if ($coupon && $coupon->isValidForAmount($subtotal)) {
+                if ($coupon && $coupon->isValidForAmount($subtotal) && $coupon->appliesToCourses($items->pluck('course_id')->all())) {
                     $discount = $coupon->calculateDiscount($subtotal);
                 } else {
                     $coupon = null;

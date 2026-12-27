@@ -27,7 +27,9 @@
                     $trx = $payload['submitted_trx_id'] ?? $payment?->transaction_reference;
                 @endphp
                 <tr>
-                    <td class="px-4 py-3 font-mono text-xs font-bold">{{ $order->order_number }}</td>
+                    <td class="px-4 py-3 font-mono text-xs font-bold">
+                        <a href="{{ route('admin.orders.show', $order) }}" class="text-amber-700 hover:underline">{{ $order->order_number }}</a>
+                    </td>
                     <td class="px-4 py-3 text-xs">{{ $order->student_name }}<br><span class="text-stone-400">{{ $order->student_email }}</span></td>
                     <td class="px-4 py-3 font-semibold">{{ $currency }}{{ number_format($order->total_amount) }}</td>
                     <td class="px-4 py-3 text-xs">

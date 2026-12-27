@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminCourseController;
 use App\Http\Controllers\Admin\AdminCrmController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFacilityController;
+use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminLandingBuilderController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminPeopleController;
@@ -206,6 +207,27 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/orders', [AdminCommerceController::class, 'orders'])
         ->middleware('staff:payments.view|orders.manage')
         ->name('orders.index');
+    Route::get('/orders/{order}', [AdminFinanceController::class, 'showOrder'])
+        ->middleware('staff:payments.view|orders.manage')
+        ->name('orders.show');
+    Route::get('/finance/payments', [AdminFinanceController::class, 'payments'])
+        ->middleware('staff:payments.view|orders.manage')
+        ->name('finance.payments');
+    Route::post('/finance/offline-payments', [AdminFinanceController::class, 'storeOfflinePayment'])
+        ->middleware('staff:payments.verify|orders.manage')
+        ->name('finance.offline.store');
+    Route::get('/finance/reconciliation', [AdminFinanceController::class, 'reconciliation'])
+        ->middleware('staff:payments.reconcile|orders.manage')
+        ->name('finance.reconciliation');
+    Route::post('/finance/reconciliation/{payment}', [AdminFinanceController::class, 'reconcilePayment'])
+        ->middleware('staff:payments.reconcile|orders.manage')
+        ->name('finance.reconcile');
+    Route::get('/finance/refunds', [AdminFinanceController::class, 'refunds'])
+        ->middleware('staff:payments.view|orders.manage')
+        ->name('finance.refunds');
+    Route::get('/finance/reports', [AdminFinanceController::class, 'financialReport'])
+        ->middleware('staff:reports.view|payments.view|orders.manage')
+        ->name('finance.reports');
     Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])
         ->middleware('staff:payments.verify|orders.manage')
         ->name('payments.verify');

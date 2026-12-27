@@ -85,8 +85,9 @@ class CartController extends Controller
 
         $items = $this->cartQuery($request)->with(['course', 'variant'])->get();
         $subtotal = $items->sum(fn (Cart $item) => $item->unitPrice() * $item->quantity);
+        $courseIds = $items->pluck('course_id')->all();
 
-        if (!$coupon || !$coupon->isValidForAmount($subtotal)) {
+        if (!$coupon || !$coupon->isValidForAmount($subtotal) || !$coupon->appliesToCourses($courseIds)) {
             return back()->withErrors(['code' => 'Invalid, expired, or ineligible coupon code.']);
         }
 
