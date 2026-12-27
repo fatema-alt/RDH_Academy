@@ -55,7 +55,7 @@ class AdminDashboardController extends Controller
             : collect();
 
         $followUpsDueCount = Schema::hasTable('crm_follow_ups')
-            ? CrmFollowUp::where('status', 'pending')
+            ? CrmFollowUp::whereNull('completed_at')
                 ->where('scheduled_at', '<=', now()->endOfDay())
                 ->count()
             : 0;
