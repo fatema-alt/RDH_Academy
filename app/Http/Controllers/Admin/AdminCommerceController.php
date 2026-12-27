@@ -9,6 +9,8 @@ use App\Models\Coupon;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Permission;
+use App\Models\Refund;
 use App\Models\RegisteredDevice;
 use App\Models\Role;
 use App\Models\SupportTicket;
@@ -20,6 +22,8 @@ use App\Services\PaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -28,7 +32,7 @@ class AdminCommerceController extends Controller
 {
     public function orders(): View
     {
-        $orders = Order::with(['user', 'payments', 'items'])->latest()->paginate(20);
+        $orders = Order::with(['user', 'payments.refunds.initiator', 'items'])->latest()->paginate(20);
         return view('admin.orders.index', compact('orders'));
     }
 
@@ -70,10 +74,29 @@ class AdminCommerceController extends Controller
         return back()->with('status', "EPS payment {$payment->transaction_reference} synced with status: {$updated->status}.");
     }
 
+    public function initiateRefund(Request $request, Payment $payment, PaymentVerificationService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:1', 'max:' . max(1, (float) $payment->amount)],
+            'reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $service->initiateRefund($payment, (float) $data['amount'], $data['reason'], auth()->user());
+
+        return back()->with('status', 'Refund request initiated and awaiting approval.');
+    }
+
+    public function approveRefund(Refund $refund, PaymentVerificationService $service): RedirectResponse
+    {
+        $service->approveRefund($refund, auth()->user());
+
+        return back()->with('status', 'Refund approved, processed, and course access revoked.');
+    }
+
     public function refundPayment(Request $request, Payment $payment, PaymentVerificationService $service): RedirectResponse
     {
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:' . max(1, (float) $payment->amount)],
             'reason' => ['required', 'string', 'max:500'],
         ]);
 
@@ -86,6 +109,11 @@ class AdminCommerceController extends Controller
     {
         $query = User::with(['roles', 'enrollments.course', 'registeredDevices' => fn ($q) => $q->where('is_active', true)->whereNull('revoked_at')])
             ->whereHas('roles', fn ($q) => $q->where('slug', 'student'));
+
+        if (auth()->user()->isScopedTrainer()) {
+            $courseIds = auth()->user()->assignedCourseIds();
+            $query->whereHas('enrollments', fn ($q) => $q->whereIn('course_id', $courseIds ?: [-1]));
+        }
 
         if ($search = trim((string) $request->query('q'))) {
             $query->where(function ($q) use ($search) {
@@ -142,6 +170,8 @@ class AdminCommerceController extends Controller
 
     public function updateEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
+        Gate::authorize('update', $enrollment);
+
         $data = $request->validate([
             'status' => ['required', 'in:active,suspended,revoked,expired,completed'],
             'expires_at' => ['nullable', 'date'],
@@ -189,19 +219,147 @@ class AdminCommerceController extends Controller
 
     public function staffRoles(): View
     {
-        $users = User::with('roles')->get();
-        $roles = Role::with('permissions')->get();
-        return view('admin.roles.index', compact('users', 'roles'));
+        Gate::authorize('viewAny', Role::class);
+
+        $users = User::with('roles')->orderBy('name')->get();
+        $roles = Role::with('permissions')->orderBy('id')->get();
+        $permissionGroups = Permission::orderBy('group')->orderBy('name')->get()->groupBy('group');
+
+        return view('admin.roles.index', compact('users', 'roles', 'permissionGroups'));
+    }
+
+    public function storeRole(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Role::class);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_staff' => ['nullable', 'boolean'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['integer', 'exists:permissions,id'],
+        ]);
+
+        $slug = Str::slug($data['name']);
+        if ($slug === '' || Role::where('slug', $slug)->exists()) {
+            return back()->withErrors(['role' => 'A role with this name/slug already exists.']);
+        }
+
+        $permissionIds = $this->filterAllowedPermissionIds($data['permissions'] ?? []);
+
+        $role = Role::create([
+            'name' => $data['name'],
+            'slug' => $slug,
+            'description' => $data['description'] ?? null,
+            'is_staff' => $request->boolean('is_staff', true),
+            'is_system' => false,
+        ]);
+
+        $role->permissions()->sync($permissionIds);
+
+        AuditLog::record('role.created', $role, [
+            'slug' => $role->slug,
+            'is_staff' => $role->is_staff,
+            'permission_count' => count($permissionIds),
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Custom role {$role->name} created.");
+    }
+
+    public function updateRole(Request $request, Role $role): RedirectResponse
+    {
+        Gate::authorize('update', $role);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_staff' => ['nullable', 'boolean'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['integer', 'exists:permissions,id'],
+        ]);
+
+        $permissionIds = $this->filterAllowedPermissionIds($data['permissions'] ?? []);
+
+        $role->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'is_staff' => $role->slug === 'student' ? false : ($role->slug === 'super-admin' ? true : $request->boolean('is_staff', $role->is_staff)),
+        ]);
+
+        if ($role->slug !== 'super-admin') {
+            $role->permissions()->sync($permissionIds);
+        }
+
+        AuditLog::record('role.updated', $role, [
+            'slug' => $role->slug,
+            'permission_count' => count($permissionIds),
+        ], auth()->id(), $request);
+
+        return back()->with('status', "Role {$role->name} permissions updated.");
+    }
+
+    public function destroyRole(Request $request, Role $role): RedirectResponse
+    {
+        Gate::authorize('delete', $role);
+
+        if ($role->users()->exists()) {
+            return back()->withErrors(['role' => 'Reassign users away from this role before deleting it.']);
+        }
+
+        $name = $role->name;
+        $slug = $role->slug;
+        $role->delete();
+
+        AuditLog::record('role.deleted', null, ['name' => $name, 'slug' => $slug], auth()->id(), $request);
+
+        return back()->with('status', "Role {$name} deleted.");
     }
 
     public function assignRole(Request $request, User $user): RedirectResponse
     {
-        $roleId = $request->validate(['role_id' => ['required', 'exists:roles,id']])['role_id'];
-        $user->roles()->sync([$roleId]);
+        Gate::authorize('viewAny', Role::class);
 
-        AuditLog::record('user.role_assigned', $user, ['role_id' => $roleId]);
+        abort_if($user->id === auth()->id(), 403, 'You cannot modify your own role.');
+        abort_if($user->hasRole('super-admin') && !auth()->user()->hasRole('super-admin'), 403, 'Only Super Admin can modify a Super Admin account.');
+
+        $roleIds = $request->has('role_ids')
+            ? $request->validate(['role_ids' => ['required', 'array', 'min:1'], 'role_ids.*' => ['integer', 'exists:roles,id']])['role_ids']
+            : [$request->validate(['role_id' => ['required', 'exists:roles,id']])['role_id']];
+
+        $targetRoles = Role::whereIn('id', $roleIds)->get();
+        if ($targetRoles->contains('slug', 'super-admin') && !auth()->user()->hasRole('super-admin')) {
+            abort(403, 'Only Super Admin can assign the Super Admin role.');
+        }
+
+        $user->roles()->sync($roleIds);
+
+        AuditLog::record('user.role_assigned', $user, [
+            'role_ids' => $roleIds,
+            'roles' => $targetRoles->pluck('slug')->values()->all(),
+        ], auth()->id(), $request);
 
         return back()->with('status', "Updated role for {$user->name}.");
+    }
+
+    /**
+     * Prevent privilege self-escalation by ensuring non-super-admins can only grant permissions they hold.
+     */
+    protected function filterAllowedPermissionIds(array $requestedIds): array
+    {
+        if (auth()->user()->hasRole('super-admin')) {
+            return $requestedIds;
+        }
+
+        $permissions = Permission::whereIn('id', $requestedIds)->get();
+        foreach ($permissions as $permission) {
+            abort_unless(
+                auth()->user()->hasPermission($permission->slug),
+                403,
+                "Cannot grant permission '{$permission->slug}' that you do not hold."
+            );
+        }
+
+        return $permissions->pluck('id')->all();
     }
 
     public function abandonedCarts(Request $request): View

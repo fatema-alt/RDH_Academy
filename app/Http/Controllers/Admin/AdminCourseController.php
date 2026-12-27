@@ -18,6 +18,7 @@ use App\Models\Media;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -25,12 +26,23 @@ class AdminCourseController extends Controller
 {
     public function index(): View
     {
-        $courses = Course::with(['category', 'courseType', 'instructor', 'variants'])->withCount(['lessons', 'enrollments'])->latest()->paginate(15);
+        Gate::authorize('viewAny', Course::class);
+
+        $query = Course::with(['category', 'courseType', 'instructor', 'variants'])
+            ->withCount(['lessons', 'enrollments'])
+            ->latest();
+
+        if (auth()->user()->isScopedTrainer()) {
+            $query->whereIn('id', auth()->user()->assignedCourseIds());
+        }
+
+        $courses = $query->paginate(15);
         return view('admin.courses.index', compact('courses'));
     }
 
     public function create(): View
     {
+        Gate::authorize('create', Course::class);
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
         $courseTypes = CourseType::all();
         $instructors = Instructor::all();
@@ -40,6 +52,7 @@ class AdminCourseController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('create', Course::class);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:190'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -89,6 +102,7 @@ class AdminCourseController extends Controller
 
     public function edit(Course $course): View
     {
+        Gate::authorize('view', $course);
         $course->load(['modules.lessons.resources', 'batches.students.user', 'variants']);
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
         $courseTypes = CourseType::all();
@@ -101,6 +115,7 @@ class AdminCourseController extends Controller
 
     public function update(Request $request, Course $course): RedirectResponse
     {
+        Gate::authorize('update', $course);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:190'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -209,6 +224,7 @@ class AdminCourseController extends Controller
 
     public function destroyLesson(Course $course, Lesson $lesson): RedirectResponse
     {
+        Gate::authorize('update', $course);
         abort_unless($lesson->course_id === $course->id, 404);
         $lesson->delete();
         AuditLog::record('lesson.deleted', $lesson, ['course_id' => $course->id]);
@@ -489,6 +505,7 @@ class AdminCourseController extends Controller
 
     public function storeBatch(Request $request, Course $course): RedirectResponse
     {
+        Gate::authorize('update', $course);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:190'],
             'start_date' => ['nullable', 'date'],
@@ -506,6 +523,7 @@ class AdminCourseController extends Controller
 
     public function destroyBatch(Course $course, Batch $batch): RedirectResponse
     {
+        Gate::authorize('delete', $batch);
         abort_unless($batch->course_id === $course->id, 404);
         AuditLog::record('batch.deleted', $batch, ['course_id' => $course->id, 'name' => $batch->name]);
         $batch->delete();
@@ -532,6 +550,7 @@ class AdminCourseController extends Controller
 
     public function markAttendance(Request $request, Batch $batch): RedirectResponse
     {
+        Gate::authorize('update', $batch);
         $data = $request->validate([
             'session_date' => ['required', 'date'],
             'statuses' => ['required', 'array'],

@@ -111,6 +111,89 @@ class PaymentVerificationService
         });
     }
 
+    public function initiateRefund(Payment $payment, float $amount, string $reason, User $initiator): Refund
+    {
+        return DB::transaction(function () use ($payment, $amount, $reason, $initiator) {
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedPayment->status !== 'paid') {
+                throw new \RuntimeException('Only paid payments can be initiated for refund.');
+            }
+
+            if ($amount <= 0 || $amount > (float) $lockedPayment->amount) {
+                throw new \RuntimeException('Refund amount must be between 1 and the paid amount.');
+            }
+
+            $refund = Refund::create([
+                'payment_id' => $lockedPayment->id,
+                'order_id' => $lockedPayment->order_id,
+                'amount' => $amount,
+                'reason' => $reason,
+                'status' => 'pending_approval',
+                'initiated_by' => $initiator->id,
+                'initiated_at' => now(),
+            ]);
+
+            AuditLog::record('payment.refund_initiated', $refund, [
+                'payment_id' => $lockedPayment->id,
+                'amount' => $amount,
+                'reason' => $reason,
+            ], $initiator->id);
+
+            return $refund;
+        });
+    }
+
+    public function approveRefund(Refund $refund, User $approver): Refund
+    {
+        return DB::transaction(function () use ($refund, $approver) {
+            $lockedRefund = Refund::whereKey($refund->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRefund->status === 'processed') {
+                return $lockedRefund;
+            }
+
+            if ($lockedRefund->initiated_by && $lockedRefund->initiated_by === $approver->id && !$approver->hasRole('super-admin')) {
+                throw new \RuntimeException('Refund initiator cannot approve their own refund request.');
+            }
+
+            $lockedPayment = Payment::whereKey($lockedRefund->payment_id)->lockForUpdate()->firstOrFail();
+            $order = Order::whereKey($lockedRefund->order_id)->lockForUpdate()->firstOrFail();
+
+            $lockedRefund->update([
+                'status' => 'processed',
+                'approved_by' => $approver->id,
+                'approved_at' => now(),
+                'processed_by' => $approver->id,
+                'processed_at' => now(),
+            ]);
+
+            $lockedPayment->update(['status' => 'refunded']);
+            $order->update(['status' => 'refunded']);
+
+            Enrollment::where('order_id', $order->id)->update([
+                'status' => 'revoked',
+                'revoked_reason' => 'Order refunded: ' . $lockedRefund->reason,
+            ]);
+
+            UserNotification::notifyUser(
+                $order->user_id,
+                'Order Refunded & Access Revoked',
+                "Order {$order->order_number} has been refunded. Associated course access has been revoked.",
+                'payment',
+                route('student.orders')
+            );
+
+            AuditLog::record('payment.refund_approved', $lockedRefund, [
+                'order_number' => $order->order_number,
+                'amount' => $lockedRefund->amount,
+                'reason' => $lockedRefund->reason,
+            ], $approver->id);
+
+            return $lockedRefund;
+        });
+    }
+
     public function refundPayment(Payment $payment, float $amount, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($payment, $amount, $reason, $admin) {

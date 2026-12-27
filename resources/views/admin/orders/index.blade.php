@@ -46,28 +46,51 @@
                     </td>
                     <td class="px-4 py-3 text-right space-x-2">
                         @if($payment && $payment->status === 'pending')
-                            @if($payment->gateway === 'eps')
+                            @if($payment->gateway === 'eps' && auth()->user()->hasAnyPermission('payments.reconcile|orders.manage'))
                                 <form method="POST" action="{{ route('admin.payments.sync-eps', $payment) }}" class="inline">
                                     @csrf
                                     <button class="px-2.5 py-1 rounded bg-[#A8844A] text-white text-xs font-semibold hover:bg-[#8f6e3a] cursor-pointer">Sync EPS (Auto)</button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
-                                @csrf <input type="hidden" name="status" value="paid">
-                                <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600 cursor-pointer">Verify &amp; Unlock</button>
-                            </form>
-                            <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
-                                @csrf <input type="hidden" name="status" value="failed">
-                                <button class="px-2.5 py-1 rounded bg-stone-200 text-stone-700 text-xs font-semibold hover:bg-stone-300 cursor-pointer">Reject</button>
-                            </form>
+                            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                                <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
+                                    @csrf <input type="hidden" name="status" value="paid">
+                                    <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600 cursor-pointer">Verify &amp; Unlock</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
+                                    @csrf <input type="hidden" name="status" value="failed">
+                                    <button class="px-2.5 py-1 rounded bg-stone-200 text-stone-700 text-xs font-semibold hover:bg-stone-300 cursor-pointer">Reject</button>
+                                </form>
+                            @endif
                         @endif
                         @if($payment && $payment->status === 'paid')
-                            <form method="POST" action="{{ route('admin.payments.refund', $payment) }}" class="inline">
-                                @csrf
-                                <input type="hidden" name="amount" value="{{ $payment->amount }}">
-                                <input type="hidden" name="reason" value="Admin refund">
-                                <button class="px-2.5 py-1 rounded bg-rose-700 text-white text-xs font-semibold">Refund &amp; Revoke</button>
-                            </form>
+                            @php($pendingRefund = $payment->refunds->firstWhere('status', 'pending_approval'))
+                            @if($pendingRefund)
+                                @if(auth()->user()->hasAnyPermission('payments.refund.approve|orders.manage'))
+                                    <form method="POST" action="{{ route('admin.refunds.approve', $pendingRefund) }}" class="inline"
+                                          onsubmit="return confirm('Approve refund of {{ $currency }}{{ number_format($pendingRefund->amount) }} and revoke course access?');">
+                                        @csrf
+                                        <button class="px-2.5 py-1 rounded bg-rose-700 text-white text-xs font-semibold cursor-pointer">Approve Refund</button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] text-amber-700 font-medium">Refund Pending Approval</span>
+                                @endif
+                            @elseif(auth()->user()->hasAnyPermission('payments.refund.approve|orders.manage'))
+                                <form method="POST" action="{{ route('admin.payments.refund', $payment) }}" class="inline"
+                                      onsubmit="return confirm('Process refund of {{ $currency }}{{ number_format($payment->amount) }} and revoke course access?');">
+                                    @csrf
+                                    <input type="hidden" name="amount" value="{{ $payment->amount }}">
+                                    <input type="hidden" name="reason" value="Admin refund">
+                                    <button class="px-2.5 py-1 rounded bg-rose-700 text-white text-xs font-semibold cursor-pointer">Refund &amp; Revoke</button>
+                                </form>
+                            @elseif(auth()->user()->hasPermission('payments.refund.initiate'))
+                                <form method="POST" action="{{ route('admin.payments.refund.initiate', $payment) }}" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="amount" value="{{ $payment->amount }}">
+                                    <input type="hidden" name="reason" value="Staff initiated refund">
+                                    <button class="px-2.5 py-1 rounded bg-amber-600 text-white text-xs font-semibold cursor-pointer">Initiate Refund</button>
+                                </form>
+                            @endif
                         @endif
                     </td>
                 </tr>

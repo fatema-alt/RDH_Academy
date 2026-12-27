@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -60,14 +61,74 @@ class User extends Authenticatable
             return true;
         }
 
+        $heldSlugs = $this->allPermissionSlugs();
+        if (in_array($permissionSlug, $heldSlugs, true)) {
+            return true;
+        }
+
+        // Backward-compatible legacy umbrella -> granular resolution
+        $umbrellaMap = config('rbac.umbrella_map', []);
+        foreach ($heldSlugs as $held) {
+            if (isset($umbrellaMap[$held]) && in_array($permissionSlug, $umbrellaMap[$held], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasAnyPermission(string|array $permissions): bool
+    {
+        $slugs = is_string($permissions) ? explode('|', $permissions) : $permissions;
+        foreach ($slugs as $slug) {
+            $slug = trim((string) $slug);
+            if ($slug !== '' && $this->hasPermission($slug)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function allPermissionSlugs(): array
+    {
         return $this->roles()
-            ->whereHas('permissions', fn ($q) => $q->where('slug', $permissionSlug))
-            ->exists();
+            ->with('permissions:id,slug')
+            ->get()
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function isStaff(): bool
     {
+        if ($this->roles()->where('is_staff', true)->exists()) {
+            return true;
+        }
+
         return $this->hasRole(['super-admin', 'course-manager', 'instructor', 'support-staff']);
+    }
+
+    public function isScopedTrainer(): bool
+    {
+        if (!$this->hasRole(['instructor', 'trainer'])) {
+            return false;
+        }
+
+        return !$this->hasRole(['super-admin', 'academy-manager', 'course-manager', 'academic-coordinator']);
+    }
+
+    public function instructorProfile(): HasOne
+    {
+        return $this->hasOne(Instructor::class);
+    }
+
+    public function assignedCourseIds(): array
+    {
+        return Course::whereHas('instructor', fn ($q) => $q->where('user_id', $this->id))
+            ->pluck('id')
+            ->all();
     }
 
     public function deviceSessions(): HasMany

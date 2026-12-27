@@ -7,7 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
-    protected $fillable = ['name', 'slug', 'description'];
+    protected $fillable = ['name', 'slug', 'description', 'is_staff', 'is_system'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_staff' => 'boolean',
+            'is_system' => 'boolean',
+        ];
+    }
 
     public function permissions(): BelongsToMany
     {

@@ -15,7 +15,7 @@ class EnsureStaffPermission
             abort(403, 'Unauthorized staff access.');
         }
 
-        if ($permission && !$user->hasPermission($permission)) {
+        if ($permission && !$user->hasAnyPermission($permission)) {
             abort(403, 'You do not have permission to perform this action.');
         }
 

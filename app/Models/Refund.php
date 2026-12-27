@@ -7,14 +7,29 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Refund extends Model
 {
-    protected $fillable = ['payment_id', 'order_id', 'amount', 'reason', 'status', 'processed_by', 'processed_at'];
+    protected $fillable = [
+        'payment_id', 'order_id', 'amount', 'reason', 'status',
+        'processed_by', 'processed_at', 'initiated_by', 'initiated_at', 'approved_by', 'approved_at',
+    ];
 
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
             'processed_at' => 'datetime',
+            'initiated_at' => 'datetime',
+            'approved_at' => 'datetime',
         ];
+    }
+
+    public function initiator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'initiated_by');
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function payment(): BelongsTo

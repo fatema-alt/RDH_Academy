@@ -118,11 +118,17 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/account', [AdminDashboardController::class, 'account'])->name('account.edit');
     Route::put('/account/password', [AdminDashboardController::class, 'updatePassword'])->name('account.password.update');
 
-    Route::middleware('staff:courses.manage')->group(function () {
+    Route::middleware('staff:courses.view|courses.manage')->group(function () {
         Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
+    });
+
+    Route::middleware('staff:courses.create|courses.manage')->group(function () {
         Route::get('/courses/create', [AdminCourseController::class, 'create'])->name('courses.create');
         Route::post('/courses', [AdminCourseController::class, 'store'])->name('courses.store');
-        Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
+    });
+
+    Route::middleware('staff:courses.update|courses.manage')->group(function () {
         Route::put('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
         Route::post('/courses/{course}/variants', [AdminCourseController::class, 'storeVariant'])->name('courses.variants.store');
         Route::post('/courses/{course}/variants/generate', [AdminCourseController::class, 'generateVariants'])->name('courses.variants.generate');
@@ -140,74 +146,122 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::post('/lessons/{lesson}/resources', [AdminCourseController::class, 'storeResource'])->name('lessons.resources.store');
         Route::put('/lessons/{lesson}/resources/{resource}', [AdminCourseController::class, 'updateResource'])->name('lessons.resources.update');
         Route::delete('/lessons/{lesson}/resources/{resource}', [AdminCourseController::class, 'destroyResource'])->name('lessons.resources.destroy');
+    });
 
+    Route::middleware('staff:media.manage|courses.manage')->group(function () {
         Route::get('/media', [AdminMediaController::class, 'index'])->name('media.index');
         Route::post('/media', [AdminMediaController::class, 'store'])->name('media.store');
         Route::delete('/media/{media}', [AdminMediaController::class, 'destroy'])->name('media.destroy');
     });
 
-    Route::middleware('staff:batches.manage')->group(function () {
+    Route::middleware('staff:batches.update|batches.manage')->group(function () {
         Route::post('/courses/{course}/batches', [AdminCourseController::class, 'storeBatch'])->name('courses.batches.store');
         Route::delete('/courses/{course}/batches/{batch}', [AdminCourseController::class, 'destroyBatch'])->name('courses.batches.destroy');
         Route::post('/batches/{batch}/attendance', [AdminCourseController::class, 'markAttendance'])->name('batches.attendance');
     });
 
-    Route::middleware('staff:orders.manage')->group(function () {
-        Route::get('/orders', [AdminCommerceController::class, 'orders'])->name('orders.index');
+    Route::get('/orders', [AdminCommerceController::class, 'orders'])
+        ->middleware('staff:payments.view|orders.manage')
+        ->name('orders.index');
+    Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])
+        ->middleware('staff:payments.verify|orders.manage')
+        ->name('payments.verify');
+    Route::post('/payments/{payment}/sync-eps', [AdminCommerceController::class, 'syncEpsPayment'])
+        ->middleware('staff:payments.reconcile|orders.manage')
+        ->name('payments.sync-eps');
+    Route::post('/payments/{payment}/refund-initiate', [AdminCommerceController::class, 'initiateRefund'])
+        ->middleware('staff:payments.refund.initiate|orders.manage')
+        ->name('payments.refund.initiate');
+    Route::post('/refunds/{refund}/approve', [AdminCommerceController::class, 'approveRefund'])
+        ->middleware('staff:payments.refund.approve|orders.manage')
+        ->name('refunds.approve');
+    Route::post('/payments/{payment}/refund', [AdminCommerceController::class, 'refundPayment'])
+        ->middleware('staff:payments.refund.approve|orders.manage')
+        ->name('payments.refund');
+
+    Route::middleware('staff:coupons.manage|orders.manage')->group(function () {
         Route::get('/coupons', [AdminCommerceController::class, 'coupons'])->name('coupons.index');
         Route::post('/coupons', [AdminCommerceController::class, 'storeCoupon'])->name('coupons.store');
         Route::put('/coupons/{coupon}', [AdminCommerceController::class, 'updateCoupon'])->name('coupons.update');
         Route::post('/coupons/{coupon}/toggle', [AdminCommerceController::class, 'toggleCoupon'])->name('coupons.toggle');
         Route::delete('/coupons/{coupon}', [AdminCommerceController::class, 'destroyCoupon'])->name('coupons.destroy');
+    });
+
+    Route::middleware('staff:crm.leads.view|orders.manage')->group(function () {
         Route::get('/abandoned-carts', [AdminCommerceController::class, 'abandonedCarts'])->name('abandoned-carts.index');
         Route::get('/abandoned-carts/export', [AdminCommerceController::class, 'exportAbandonedCarts'])->name('abandoned-carts.export');
-        Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])->name('abandoned-carts.status');
-        Route::delete('/abandoned-carts/{abandonedCart}', [AdminCommerceController::class, 'destroyAbandonedCart'])->name('abandoned-carts.destroy');
-        Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])->name('payments.verify');
-        Route::post('/payments/{payment}/sync-eps', [AdminCommerceController::class, 'syncEpsPayment'])->name('payments.sync-eps');
-        Route::post('/payments/{payment}/refund', [AdminCommerceController::class, 'refundPayment'])->name('payments.refund');
     });
+    Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])
+        ->middleware('staff:crm.leads.update|orders.manage')
+        ->name('abandoned-carts.status');
+    Route::delete('/abandoned-carts/{abandonedCart}', [AdminCommerceController::class, 'destroyAbandonedCart'])
+        ->middleware('staff:crm.leads.delete|orders.manage')
+        ->name('abandoned-carts.destroy');
 
-    Route::middleware('staff:students.manage')->group(function () {
-        Route::get('/students', [AdminCommerceController::class, 'students'])->name('students.index');
-        Route::post('/students/{user}/toggle-status', [AdminCommerceController::class, 'toggleStudentStatus'])->name('students.toggle');
-        Route::delete('/students/{user}', [AdminCommerceController::class, 'destroyStudent'])->name('students.destroy');
-        Route::post('/devices/{registeredDevice}/revoke', [AdminCommerceController::class, 'revokeDevice'])->name('devices.revoke');
-        Route::put('/enrollments/{enrollment}', [AdminCommerceController::class, 'updateEnrollment'])->name('enrollments.update');
-    });
+    Route::get('/students', [AdminCommerceController::class, 'students'])
+        ->middleware('staff:students.view|students.manage')
+        ->name('students.index');
+    Route::post('/students/{user}/toggle-status', [AdminCommerceController::class, 'toggleStudentStatus'])
+        ->middleware('staff:students.status.manage|students.manage')
+        ->name('students.toggle');
+    Route::delete('/students/{user}', [AdminCommerceController::class, 'destroyStudent'])
+        ->middleware('staff:students.delete|students.manage')
+        ->name('students.destroy');
+    Route::post('/devices/{registeredDevice}/revoke', [AdminCommerceController::class, 'revokeDevice'])
+        ->middleware('staff:students.status.manage|students.manage')
+        ->name('devices.revoke');
+    Route::put('/enrollments/{enrollment}', [AdminCommerceController::class, 'updateEnrollment'])
+        ->middleware('staff:students.update|students.manage')
+        ->name('enrollments.update');
 
-    Route::middleware('staff:support.manage')->group(function () {
-        Route::get('/tickets', [AdminCommerceController::class, 'tickets'])->name('tickets.index');
-        Route::post('/tickets/{ticket}/reply', [AdminCommerceController::class, 'replyTicket'])->name('tickets.reply');
+    Route::get('/tickets', [AdminCommerceController::class, 'tickets'])
+        ->middleware('staff:support.view|support.manage')
+        ->name('tickets.index');
+    Route::post('/tickets/{ticket}/reply', [AdminCommerceController::class, 'replyTicket'])
+        ->middleware('staff:support.reply|support.manage')
+        ->name('tickets.reply');
+
+    Route::middleware('staff:content.view|content.manage')->group(function () {
+        Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
+        Route::get('/landing-builder', [AdminLandingBuilderController::class, 'index'])->name('landing-builder');
     });
 
     Route::middleware('staff:content.manage')->group(function () {
-        Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
         Route::post('/content/posts', [AdminContentController::class, 'storePost'])->name('content.posts.store');
         Route::post('/content/testimonials', [AdminContentController::class, 'storeTestimonial'])->name('content.testimonials.store');
         Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');
-        Route::post('/content/settings', [AdminContentController::class, 'updateSettings'])->name('content.settings.update');
         Route::put('/content/enquiries/{enquiry}', [AdminContentController::class, 'updateEnquiry'])->name('content.enquiries.update');
-
-        Route::get('/landing-builder', [AdminLandingBuilderController::class, 'index'])->name('landing-builder');
         Route::post('/landing-builder/preview', [AdminLandingBuilderController::class, 'preview'])->name('landing-builder.preview');
         Route::post('/landing-builder', [AdminLandingBuilderController::class, 'save'])->name('landing-builder.save');
         Route::post('/landing-builder/reset', [AdminLandingBuilderController::class, 'reset'])->name('landing-builder.reset');
         Route::post('/landing-builder/upload-media', [AdminLandingBuilderController::class, 'uploadMedia'])->name('landing-builder.upload');
     });
 
-    Route::middleware('staff:roles.manage')->group(function () {
-        Route::get('/roles', [AdminCommerceController::class, 'staffRoles'])->name('roles.index');
+    Route::post('/content/settings', [AdminContentController::class, 'updateSettings'])
+        ->middleware('staff:settings.manage|content.manage')
+        ->name('content.settings.update');
+
+    Route::get('/roles', [AdminCommerceController::class, 'staffRoles'])
+        ->middleware('staff:security.roles.view|roles.manage')
+        ->name('roles.index');
+    Route::middleware('staff:security.roles.manage|roles.manage')->group(function () {
+        Route::post('/roles', [AdminCommerceController::class, 'storeRole'])->name('roles.store');
+        Route::put('/roles/{role}', [AdminCommerceController::class, 'updateRole'])->name('roles.update');
+        Route::delete('/roles/{role}', [AdminCommerceController::class, 'destroyRole'])->name('roles.destroy');
         Route::post('/roles/assign/{user}', [AdminCommerceController::class, 'assignRole'])->name('roles.assign');
     });
 
-    Route::middleware('staff:reports.view')->group(function () {
-        Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
-        Route::get('/reports/export-sales', [AdminDashboardController::class, 'exportSalesCsv'])->name('reports.export');
-    });
+    Route::get('/reports', [AdminDashboardController::class, 'reports'])
+        ->middleware('staff:reports.view')
+        ->name('reports');
+    Route::get('/reports/export-sales', [AdminDashboardController::class, 'exportSalesCsv'])
+        ->middleware('staff:reports.export|reports.view')
+        ->name('reports.export');
 
-    Route::middleware('staff:logs.view')->group(function () {
-        Route::get('/logs', [AdminDashboardController::class, 'logs'])->name('logs');
+    Route::get('/logs', [AdminDashboardController::class, 'logs'])
+        ->middleware('staff:security.audit.view|logs.view')
+        ->name('logs');
+    Route::middleware('staff:backups.manage|logs.view')->group(function () {
         Route::get('/backups', [AdminBackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [AdminBackupController::class, 'store'])->name('backups.store');
         Route::get('/backups/{filename}/download', [AdminBackupController::class, 'download'])->name('backups.download');

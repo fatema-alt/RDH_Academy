@@ -40,11 +40,21 @@ class DatabaseSeeder extends Seeder
     protected function seedRbacAndUsers(): void
     {
         $roles = [
-            ['name' => 'Super Admin', 'slug' => 'super-admin', 'description' => 'Full platform access'],
-            ['name' => 'Course Manager', 'slug' => 'course-manager', 'description' => 'Manage courses, curriculum, batches, and certificates'],
-            ['name' => 'Instructor', 'slug' => 'instructor', 'description' => 'Manage assigned courses, batches, and attendance'],
-            ['name' => 'Support Staff', 'slug' => 'support-staff', 'description' => 'Manage students, enquiries, and support tickets'],
-            ['name' => 'Student', 'slug' => 'student', 'description' => 'Learner account'],
+            ['name' => 'Super Admin', 'slug' => 'super-admin', 'description' => 'Full platform access', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Academy Manager', 'slug' => 'academy-manager', 'description' => 'Full operational oversight across academy, students, and finance', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Academic Coordinator', 'slug' => 'academic-coordinator', 'description' => 'Coordinate courses, batches, instructors, and certificates', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Course Manager', 'slug' => 'course-manager', 'description' => 'Manage courses, curriculum, batches, and certificates', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Instructor', 'slug' => 'instructor', 'description' => 'Manage assigned courses, batches, and attendance', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Trainer', 'slug' => 'trainer', 'description' => 'Deliver assigned courses, batches, and attendance', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Admission Officer', 'slug' => 'admission-officer', 'description' => 'Manage CRM leads, enquiries, and student onboarding', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Accountant', 'slug' => 'accountant', 'description' => 'Verify payments, approve refunds, and export financial reports', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Marketing Manager', 'slug' => 'marketing-manager', 'description' => 'Manage coupons, leads, and promotional content', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Content Manager', 'slug' => 'content-manager', 'description' => 'Manage website content, landing builder, and media', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Support Executive', 'slug' => 'support-executive', 'description' => 'Handle student support tickets and access assistance', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Support Staff', 'slug' => 'support-staff', 'description' => 'Manage students, enquiries, and support tickets', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'HR / Staff Manager', 'slug' => 'hr-staff-manager', 'description' => 'Manage staff roles, permissions, and instructors', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Report Analyst', 'slug' => 'report-analyst', 'description' => 'View and export analytics, orders, and audit reports', 'is_staff' => true, 'is_system' => true],
+            ['name' => 'Student', 'slug' => 'student', 'description' => 'Learner account', 'is_staff' => false, 'is_system' => true],
         ];
 
         $roleMap = [];
@@ -52,42 +62,90 @@ class DatabaseSeeder extends Seeder
             $roleMap[$r['slug']] = Role::updateOrCreate(['slug' => $r['slug']], $r);
         }
 
-        $permissions = [
-            ['name' => 'View Admin Dashboard', 'slug' => 'admin.dashboard', 'group' => 'dashboard'],
-            ['name' => 'Manage Courses & Curriculum', 'slug' => 'courses.manage', 'group' => 'courses'],
-            ['name' => 'Manage Batches & Attendance', 'slug' => 'batches.manage', 'group' => 'batches'],
-            ['name' => 'Manage Students & Enrollments', 'slug' => 'students.manage', 'group' => 'students'],
-            ['name' => 'Manage Orders & Payments', 'slug' => 'orders.manage', 'group' => 'commerce'],
-            ['name' => 'Manage Content & Settings', 'slug' => 'content.manage', 'group' => 'content'],
-            ['name' => 'Manage Support Tickets', 'slug' => 'support.manage', 'group' => 'support'],
-            ['name' => 'View Reports & Export', 'slug' => 'reports.view', 'group' => 'reports'],
-            ['name' => 'Manage Roles & Permissions', 'slug' => 'roles.manage', 'group' => 'security'],
-            ['name' => 'View Audit & Playback Logs', 'slug' => 'logs.view', 'group' => 'security'],
-        ];
+        $permissions = config('rbac.permissions', []);
 
         $permMap = [];
         foreach ($permissions as $p) {
             $permMap[$p['slug']] = Permission::updateOrCreate(['slug' => $p['slug']], $p);
         }
 
+        $syncPerms = function (string $roleSlug, array $slugs) use ($roleMap, $permMap): void {
+            $ids = collect($slugs)->map(fn (string $s) => $permMap[$s]->id ?? null)->filter()->values()->all();
+            $roleMap[$roleSlug]->permissions()->sync($ids);
+        };
+
         $roleMap['super-admin']->permissions()->sync(collect($permMap)->pluck('id'));
-        $roleMap['course-manager']->permissions()->sync([
-            $permMap['admin.dashboard']->id,
-            $permMap['courses.manage']->id,
-            $permMap['batches.manage']->id,
-            $permMap['reports.view']->id,
+
+        $syncPerms('academy-manager', [
+            'admin.dashboard', 'courses.view', 'courses.create', 'courses.update', 'courses.publish', 'courses.pricing.manage',
+            'batches.view', 'batches.create', 'batches.update', 'instructors.view', 'instructors.manage', 'certificates.manage',
+            'students.view', 'students.create', 'students.update', 'students.status.manage',
+            'crm.leads.view', 'crm.leads.create', 'crm.leads.update', 'crm.leads.assign',
+            'payments.view', 'payments.verify', 'payments.refund.initiate', 'payments.refund.approve', 'payments.reconcile',
+            'coupons.manage', 'content.view', 'support.view', 'support.reply', 'reports.view', 'reports.export',
         ]);
-        $roleMap['instructor']->permissions()->sync([
-            $permMap['admin.dashboard']->id,
-            $permMap['courses.manage']->id,
-            $permMap['batches.manage']->id,
+
+        $syncPerms('academic-coordinator', [
+            'admin.dashboard', 'courses.view', 'courses.create', 'courses.update', 'courses.publish',
+            'batches.view', 'batches.create', 'batches.update', 'instructors.view', 'instructors.manage',
+            'certificates.manage', 'students.view', 'reports.view',
         ]);
-        $roleMap['support-staff']->permissions()->sync([
-            $permMap['admin.dashboard']->id,
-            $permMap['students.manage']->id,
-            $permMap['support.manage']->id,
-            $permMap['orders.manage']->id,
+
+        // Legacy Course Manager preserved
+        $syncPerms('course-manager', [
+            'admin.dashboard', 'courses.manage', 'batches.manage', 'reports.view',
+            'courses.view', 'courses.create', 'courses.update', 'courses.delete', 'courses.publish', 'courses.pricing.manage',
+            'batches.view', 'batches.create', 'batches.update', 'batches.delete', 'media.manage',
+            'instructors.view', 'certificates.manage', 'reports.export',
         ]);
+
+        // Legacy Instructor & Trainer (scoped to assigned courses via CoursePolicy / BatchPolicy)
+        foreach (['instructor', 'trainer'] as $trainerSlug) {
+            $syncPerms($trainerSlug, [
+                'admin.dashboard', 'courses.manage', 'batches.manage',
+                'courses.view', 'courses.update', 'batches.view', 'batches.update', 'students.view',
+            ]);
+        }
+
+        $syncPerms('admission-officer', [
+            'admin.dashboard', 'crm.leads.view', 'crm.leads.create', 'crm.leads.update', 'crm.leads.assign',
+            'students.view', 'students.create', 'students.update', 'payments.view',
+        ]);
+
+        $syncPerms('accountant', [
+            'admin.dashboard', 'payments.view', 'payments.verify', 'payments.refund.approve', 'payments.reconcile',
+            'reports.view', 'reports.export', 'coupons.manage',
+        ]);
+
+        $syncPerms('marketing-manager', [
+            'admin.dashboard', 'coupons.manage', 'crm.leads.view', 'crm.leads.create', 'crm.leads.update',
+            'content.view', 'reports.view',
+        ]);
+
+        $syncPerms('content-manager', [
+            'admin.dashboard', 'content.view', 'content.manage', 'media.manage',
+        ]);
+
+        $syncPerms('support-executive', [
+            'admin.dashboard', 'support.view', 'support.reply', 'students.view', 'students.status.manage', 'crm.leads.view',
+        ]);
+
+        // Legacy Support Staff preserved
+        $syncPerms('support-staff', [
+            'admin.dashboard', 'students.manage', 'support.manage', 'orders.manage',
+            'students.view', 'students.update', 'students.status.manage', 'support.view', 'support.reply',
+            'payments.view', 'payments.verify', 'payments.refund.initiate', 'crm.leads.view', 'crm.leads.update',
+        ]);
+
+        $syncPerms('hr-staff-manager', [
+            'admin.dashboard', 'security.roles.view', 'security.roles.manage', 'instructors.view', 'instructors.manage', 'security.audit.view',
+        ]);
+
+        $syncPerms('report-analyst', [
+            'admin.dashboard', 'reports.view', 'reports.export', 'payments.view', 'crm.leads.view', 'security.audit.view',
+        ]);
+
+        $roleMap['student']->permissions()->sync([]);
 
         $users = [
             ['name' => 'RDH Super Admin', 'email' => 'admin@rdhacademy.com', 'phone' => '01632956412', 'role' => 'super-admin'],
