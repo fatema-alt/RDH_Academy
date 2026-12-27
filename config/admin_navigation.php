@@ -174,7 +174,26 @@ return [
         ],
     ],
     [
-        'heading' => 'Website & Support',
+        'heading' => 'Marketing & Growth',
+        'items' => [
+            [
+                'label' => 'Campaigns & Referrals',
+                'route_name' => 'admin.marketing.index',
+                'active_pattern' => 'admin.marketing.*',
+                'icon' => 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z',
+                'permissions' => ['coupons.manage', 'content.manage', 'orders.manage'],
+            ],
+            [
+                'label' => 'Coupons & Discounts',
+                'route_name' => 'admin.coupons.index',
+                'active_pattern' => 'admin.coupons.*',
+                'icon' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+                'permissions' => ['coupons.manage', 'orders.manage'],
+            ],
+        ],
+    ],
+    [
+        'heading' => 'Website & Content',
         'items' => [
             [
                 'label' => 'Landing Page Builder',
@@ -184,11 +203,30 @@ return [
                 'permissions' => ['content.view', 'content.manage'],
             ],
             [
+                'label' => 'Pages, Blog & SEO',
+                'route_name' => 'admin.pages.index',
+                'active_pattern' => 'admin.pages.*',
+                'icon' => 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9',
+                'permissions' => ['content.view', 'content.manage'],
+            ],
+            [
                 'label' => 'Content & Settings',
                 'route_name' => 'admin.content.index',
                 'active_pattern' => 'admin.content.*',
                 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
                 'permissions' => ['content.view', 'content.manage', 'settings.manage'],
+            ],
+        ],
+    ],
+    [
+        'heading' => 'Communication & Support',
+        'items' => [
+            [
+                'label' => 'Communications',
+                'route_name' => 'admin.communications.index',
+                'active_pattern' => 'admin.communications.*',
+                'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+                'permissions' => ['support.view', 'support.manage', 'content.manage'],
             ],
             [
                 'label' => 'Support Tickets',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminBatchController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCertificateController;
 use App\Http\Controllers\Admin\AdminCommerceController;
+use App\Http\Controllers\Admin\AdminCommunicationController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCourseController;
 use App\Http\Controllers\Admin\AdminCrmController;
@@ -13,7 +14,9 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFacilityController;
 use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminLandingBuilderController;
+use App\Http\Controllers\Admin\AdminMarketingController;
 use App\Http\Controllers\Admin\AdminMediaController;
+use App\Http\Controllers\Admin\AdminPageSeoController;
 use App\Http\Controllers\Admin\AdminPeopleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
@@ -340,6 +343,30 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::middleware('staff:content.view|content.manage')->group(function () {
         Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
         Route::get('/landing-builder', [AdminLandingBuilderController::class, 'index'])->name('landing-builder');
+        Route::get('/pages-seo', [AdminPageSeoController::class, 'index'])->name('pages.index');
+    });
+
+    Route::middleware('staff:content.manage')->group(function () {
+        Route::post('/pages-seo/pages', [AdminPageSeoController::class, 'storePage'])->name('pages.store');
+        Route::put('/pages-seo/pages/{page}', [AdminPageSeoController::class, 'updatePage'])->name('pages.update');
+        Route::patch('/pages-seo/posts/{post}/status', [AdminPageSeoController::class, 'updatePostStatus'])->name('posts.status');
+        Route::post('/pages-seo/redirects', [AdminPageSeoController::class, 'storeRedirect'])->name('redirects.store');
+        Route::delete('/pages-seo/redirects/{redirect}', [AdminPageSeoController::class, 'destroyRedirect'])->name('redirects.destroy');
+    });
+
+    Route::middleware('staff:coupons.manage|content.manage|orders.manage')->group(function () {
+        Route::get('/marketing', [AdminMarketingController::class, 'index'])->name('marketing.index');
+        Route::post('/marketing/campaigns', [AdminMarketingController::class, 'storeCampaign'])->name('marketing.campaigns.store');
+        Route::post('/marketing/banners', [AdminMarketingController::class, 'storeBanner'])->name('marketing.banners.store');
+        Route::post('/marketing/referrals', [AdminMarketingController::class, 'storeReferral'])->name('marketing.referrals.store');
+        Route::post('/marketing/subscribers', [AdminMarketingController::class, 'storeSubscriber'])->name('marketing.subscribers.store');
+    });
+
+    Route::middleware('staff:support.view|support.manage|content.manage')->group(function () {
+        Route::get('/communications', [AdminCommunicationController::class, 'index'])->name('communications.index');
+        Route::post('/communications/templates', [AdminCommunicationController::class, 'storeTemplate'])->name('communications.templates.store');
+        Route::post('/communications/send', [AdminCommunicationController::class, 'send'])->name('communications.send');
+        Route::put('/communications/preferences/{user}', [AdminCommunicationController::class, 'updatePreferences'])->name('communications.preferences');
     });
 
     Route::middleware('staff:content.manage')->group(function () {

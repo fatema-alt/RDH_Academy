@@ -188,37 +188,75 @@ class AdminCommerceController extends Controller
         return back()->with('status', 'Enrollment access updated.');
     }
 
-    public function tickets(): View
+    public function tickets(Request $request): View
     {
-        $tickets = SupportTicket::with(['user', 'course', 'order'])->latest()->paginate(20);
-        return view('admin.tickets.index', compact('tickets'));
+        $status = (string) $request->query('status', 'all');
+        $priority = (string) $request->query('priority', 'all');
+
+        $query = SupportTicket::with(['user', 'course', 'order', 'assignee', 'replies.user'])->latest();
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+        if ($priority !== 'all') {
+            $query->where('priority', $priority);
+        }
+
+        $tickets = $query->paginate(20)->withQueryString();
+        $staffUsers = User::whereHas('roles', fn ($q) => $q->where('is_staff', true))->orderBy('name')->get();
+        $staffPerformance = SupportTicket::whereNotNull('replied_by')
+            ->with('replier:id,name')
+            ->selectRaw("replied_by, COUNT(*) as replies_count, SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved_count")
+            ->groupBy('replied_by')
+            ->get();
+
+        return view('admin.tickets.index', compact('tickets', 'staffUsers', 'staffPerformance', 'status', 'priority'));
     }
 
     public function replyTicket(Request $request, SupportTicket $ticket): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', 'in:open,in_progress,resolved,closed'],
+            'priority' => ['sometimes', 'in:low,normal,high,urgent'],
+            'assigned_to' => ['nullable', 'exists:users,id'],
             'admin_reply' => ['required', 'string', 'max:3000'],
+            'internal_notes' => ['nullable', 'string', 'max:2000'],
+            'is_internal' => ['nullable', 'boolean'],
+        ]);
+
+        $isInternal = $request->boolean('is_internal');
+
+        \App\Models\SupportTicketReply::create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => auth()->id(),
+            'message' => $data['admin_reply'],
+            'is_internal' => $isInternal,
         ]);
 
         $ticket->update([
             'status' => $data['status'],
-            'admin_reply' => $data['admin_reply'],
+            'priority' => $data['priority'] ?? $ticket->priority,
+            'assigned_to' => array_key_exists('assigned_to', $data) ? $data['assigned_to'] : $ticket->assigned_to,
+            'admin_reply' => $isInternal ? $ticket->admin_reply : $data['admin_reply'],
+            'internal_notes' => $data['internal_notes'] ?? $ticket->internal_notes,
             'replied_by' => auth()->id(),
             'replied_at' => now(),
+            'resolved_at' => in_array($data['status'], ['resolved', 'closed'], true) ? ($ticket->resolved_at ?? now()) : null,
         ]);
 
-        UserNotification::notifyUser(
-            $ticket->user_id,
-            "Support Ticket {$ticket->ticket_number} Updated",
-            "Our team replied to your ticket: {$ticket->subject}",
-            'info',
-            route('student.tickets')
-        );
+        if (!$isInternal) {
+            UserNotification::notifyUser(
+                $ticket->user_id,
+                "Support Ticket {$ticket->ticket_number} Updated",
+                "Our team replied to your ticket: {$ticket->subject}",
+                'info',
+                route('student.tickets')
+            );
+        }
 
-        AuditLog::record('ticket.replied', $ticket, ['status' => $data['status']]);
+        AuditLog::record('ticket.replied', $ticket, ['status' => $data['status'], 'is_internal' => $isInternal]);
 
-        return back()->with('status', 'Reply sent to student.');
+        return back()->with('status', $isInternal ? 'Internal note saved.' : 'Reply sent to student.');
     }
 
     public function staffRoles(): View

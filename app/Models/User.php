@@ -31,6 +31,9 @@ class User extends Authenticatable
         'email_verified_at',
         'phone_verified_at',
         'last_login_at',
+        'email_opt_in',
+        'sms_opt_in',
+        'whatsapp_opt_in',
     ];
 
     protected $hidden = [
