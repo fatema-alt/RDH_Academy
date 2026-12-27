@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Models\Batch;
 use App\Models\Course;
+use App\Models\CrmLead;
 use App\Models\Enrollment;
 use App\Models\Role;
 use App\Policies\BatchPolicy;
 use App\Policies\CoursePolicy;
+use App\Policies\CrmLeadPolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\RolePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -32,5 +34,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Batch::class, BatchPolicy::class);
         Gate::policy(Enrollment::class, EnrollmentPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(CrmLead::class, CrmLeadPolicy::class);
     }
 }

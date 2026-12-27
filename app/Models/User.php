@@ -123,6 +123,15 @@ class User extends Authenticatable
         return !$this->hasRole(['super-admin', 'academy-manager', 'course-manager', 'academic-coordinator']);
     }
 
+    public function isScopedAdmissionOfficer(): bool
+    {
+        if (!$this->hasRole('admission-officer')) {
+            return false;
+        }
+
+        return !$this->hasRole(['super-admin', 'academy-manager', 'marketing-manager', 'support-staff']);
+    }
+
     public function instructorProfile(): HasOne
     {
         return $this->hasOne(Instructor::class);

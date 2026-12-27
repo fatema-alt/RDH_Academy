@@ -182,7 +182,8 @@ class PublicController extends Controller
             'message' => ['required', 'string', 'max:3000'],
         ]);
 
-        Enquiry::create($data);
+        $enquiry = Enquiry::create($data);
+        app(\App\Services\CrmService::class)->captureFromEnquiry($enquiry);
 
         return back()->with('status', 'Thank you! Your enquiry has been received. Our admissions team will reach out shortly.');
     }

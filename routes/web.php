@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminCertificateController;
 use App\Http\Controllers\Admin\AdminCommerceController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCourseController;
+use App\Http\Controllers\Admin\AdminCrmController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFacilityController;
 use App\Http\Controllers\Admin\AdminLandingBuilderController;
@@ -229,10 +230,40 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::delete('/coupons/{coupon}', [AdminCommerceController::class, 'destroyCoupon'])->name('coupons.destroy');
     });
 
-    Route::middleware('staff:crm.leads.view|orders.manage')->group(function () {
+    Route::middleware('staff:crm.leads.view|orders.manage|content.manage')->group(function () {
+        Route::get('/crm', [AdminCrmController::class, 'index'])->name('crm.index');
+        Route::get('/crm/admissions', [AdminCrmController::class, 'admissions'])->name('crm.admissions');
+        Route::get('/crm/leads/{lead}', [AdminCrmController::class, 'show'])->name('crm.show');
         Route::get('/abandoned-carts', [AdminCommerceController::class, 'abandonedCarts'])->name('abandoned-carts.index');
         Route::get('/abandoned-carts/export', [AdminCommerceController::class, 'exportAbandonedCarts'])->name('abandoned-carts.export');
     });
+    Route::post('/crm/leads', [AdminCrmController::class, 'store'])
+        ->middleware('staff:crm.leads.create|crm.leads.update|orders.manage')
+        ->name('crm.store');
+    Route::post('/crm/sync', [AdminCrmController::class, 'syncSources'])
+        ->middleware('staff:crm.leads.create|crm.leads.update|orders.manage')
+        ->name('crm.sync');
+    Route::patch('/crm/leads/{lead}/stage', [AdminCrmController::class, 'updateStage'])
+        ->middleware('staff:crm.leads.update|orders.manage|content.manage')
+        ->name('crm.stage');
+    Route::post('/crm/leads/{lead}/assign', [AdminCrmController::class, 'assign'])
+        ->middleware('staff:crm.leads.assign|orders.manage')
+        ->name('crm.assign');
+    Route::post('/crm/leads/{lead}/follow-ups', [AdminCrmController::class, 'storeFollowUp'])
+        ->middleware('staff:crm.leads.update|orders.manage|content.manage')
+        ->name('crm.follow-ups.store');
+    Route::post('/crm/follow-ups/{followUp}/complete', [AdminCrmController::class, 'completeFollowUp'])
+        ->middleware('staff:crm.leads.update|orders.manage|content.manage')
+        ->name('crm.follow-ups.complete');
+    Route::post('/crm/leads/{lead}/convert', [AdminCrmController::class, 'convert'])
+        ->middleware('staff:crm.leads.update|orders.manage')
+        ->name('crm.convert');
+    Route::delete('/crm/leads/{lead}', [AdminCrmController::class, 'destroy'])
+        ->middleware('staff:crm.leads.delete|orders.manage')
+        ->name('crm.destroy');
+    Route::post('/crm/admissions/{admission}/confirm', [AdminCrmController::class, 'confirmAdmission'])
+        ->middleware('staff:crm.leads.assign|orders.manage')
+        ->name('crm.admissions.confirm');
     Route::post('/abandoned-carts/{abandonedCart}/status', [AdminCommerceController::class, 'updateAbandonedCartStatus'])
         ->middleware('staff:crm.leads.update|orders.manage')
         ->name('abandoned-carts.status');

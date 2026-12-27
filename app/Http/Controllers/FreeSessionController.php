@@ -186,6 +186,8 @@ class FreeSessionController extends Controller
                 route('student.courses')
             );
 
+            app(\App\Services\CrmService::class)->captureFromFreeSession($user, $course);
+
             AuditLog::record('free_session.booked', $order, [
                 'course_id' => $course->id,
                 'whatsapp' => $data['whatsapp_number'],

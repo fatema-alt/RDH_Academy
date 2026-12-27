@@ -337,6 +337,7 @@ class CheckoutController extends Controller
             'last_activity_at' => now(),
         ]);
         $record->save();
+        app(\App\Services\CrmService::class)->captureFromAbandonedCart($record);
 
         return response()->json(['ok' => true, 'id' => $record->id]);
     }
