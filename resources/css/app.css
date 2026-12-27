@@ -297,6 +297,17 @@
     box-shadow: 0 0 0 3px rgba(168, 132, 74, 0.16);
     outline: none;
 }
+.rdh-admin {
+    font-family: 'Poppins', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.rdh-admin h1,
+.rdh-admin h2,
+.rdh-admin h3,
+.rdh-admin h4 {
+    font-family: 'Poppins', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
 .rdh-admin ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
