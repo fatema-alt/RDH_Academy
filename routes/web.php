@@ -231,6 +231,12 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/finance/reports', [AdminFinanceController::class, 'financialReport'])
         ->middleware('staff:reports.view|payments.view|orders.manage')
         ->name('finance.reports');
+    Route::get('/finance/payment-settings', [AdminFinanceController::class, 'paymentSettings'])
+        ->middleware('staff:settings.manage|content.manage|payments.view')
+        ->name('finance.payment-settings');
+    Route::post('/finance/payment-settings', [AdminFinanceController::class, 'updatePaymentSettings'])
+        ->middleware('staff:settings.manage|content.manage')
+        ->name('finance.payment-settings.update');
     Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])
         ->middleware('staff:payments.verify|orders.manage')
         ->name('payments.verify');

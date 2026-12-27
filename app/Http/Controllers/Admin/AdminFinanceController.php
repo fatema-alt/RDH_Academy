@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\PaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
@@ -72,6 +73,14 @@ class AdminFinanceController extends Controller
             'transaction_reference' => ['required', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($data['gateway'] === 'cash' && Setting::getValue('offline_cash_enabled', '1') !== '1') {
+            return back()->withErrors(['payment' => 'Offline Cash payments are currently disabled in Payment Settings.']);
+        }
+
+        if ($data['gateway'] === 'bank_transfer' && Setting::getValue('offline_bank_enabled', '1') !== '1') {
+            return back()->withErrors(['payment' => 'Offline Bank Transfer payments are currently disabled in Payment Settings.']);
+        }
 
         if (Payment::where('transaction_reference', $data['transaction_reference'])->exists()) {
             return back()->withErrors(['payment' => 'Duplicate transaction reference detected. Each payment reference must be unique.']);
@@ -218,5 +227,88 @@ class AdminFinanceController extends Controller
         return view('admin.finance.reports', compact(
             'grossSales', 'discounts', 'netCollections', 'refundTotal', 'pendingAmount', 'byMethod', 'byCourse', 'from', 'to'
         ));
+    }
+
+    public function paymentSettings(): View
+    {
+        $settings = [
+            'eps_enabled' => Setting::getValue('eps_enabled', '0'),
+            'eps_mode' => Setting::getValue('eps_mode', 'sandbox'),
+            'eps_username' => Setting::getValue('eps_username', ''),
+            'eps_password' => Setting::getValue('eps_password', ''),
+            'eps_hash_key' => Setting::getValue('eps_hash_key', ''),
+            'eps_merchant_id' => Setting::getValue('eps_merchant_id', ''),
+            'eps_store_id' => Setting::getValue('eps_store_id', ''),
+            'bkash_enabled' => Setting::getValue('bkash_enabled', '1'),
+            'bkash_number' => Setting::getValue('bkash_number', ''),
+            'nagad_enabled' => Setting::getValue('nagad_enabled', '1'),
+            'nagad_number' => Setting::getValue('nagad_number', '01816692115'),
+            'rocket_enabled' => Setting::getValue('rocket_enabled', '1'),
+            'rocket_number' => Setting::getValue('rocket_number', '01886092117'),
+            'offline_cash_enabled' => Setting::getValue('offline_cash_enabled', '1'),
+            'offline_bank_enabled' => Setting::getValue('offline_bank_enabled', '1'),
+        ];
+
+        return view('admin.finance.payment-settings', compact('settings'));
+    }
+
+    public function updatePaymentSettings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'eps_enabled' => ['required', 'in:0,1'],
+            'eps_mode' => ['required', 'in:sandbox,live'],
+            'eps_username' => ['nullable', 'string', 'max:255'],
+            'eps_password' => ['nullable', 'string', 'max:255'],
+            'eps_hash_key' => ['nullable', 'string', 'max:255'],
+            'eps_merchant_id' => ['nullable', 'string', 'max:255'],
+            'eps_store_id' => ['nullable', 'string', 'max:255'],
+            'bkash_enabled' => ['required', 'in:0,1'],
+            'bkash_number' => ['nullable', 'string', 'max:40'],
+            'nagad_enabled' => ['required', 'in:0,1'],
+            'nagad_number' => ['nullable', 'string', 'max:40'],
+            'rocket_enabled' => ['required', 'in:0,1'],
+            'rocket_number' => ['nullable', 'string', 'max:40'],
+            'offline_cash_enabled' => ['required', 'in:0,1'],
+            'offline_bank_enabled' => ['required', 'in:0,1'],
+        ]);
+
+        $nonSecretKeys = [
+            'eps_enabled',
+            'eps_mode',
+            'eps_username',
+            'eps_merchant_id',
+            'eps_store_id',
+            'bkash_enabled',
+            'bkash_number',
+            'nagad_enabled',
+            'nagad_number',
+            'rocket_enabled',
+            'rocket_number',
+            'offline_cash_enabled',
+            'offline_bank_enabled',
+        ];
+
+        foreach ($nonSecretKeys as $key) {
+            Setting::setValue($key, trim((string) ($data[$key] ?? '')), 'payment');
+        }
+
+        foreach (['eps_password', 'eps_hash_key'] as $secretKey) {
+            $value = trim((string) ($data[$secretKey] ?? ''));
+            if ($value !== '') {
+                Setting::setValue($secretKey, $value, 'payment');
+            }
+        }
+
+        AuditLog::record('finance.payment_settings.updated', null, [
+            'eps_enabled' => $data['eps_enabled'],
+            'eps_mode' => $data['eps_mode'],
+            'bkash_enabled' => $data['bkash_enabled'],
+            'nagad_enabled' => $data['nagad_enabled'],
+            'rocket_enabled' => $data['rocket_enabled'],
+            'offline_cash_enabled' => $data['offline_cash_enabled'],
+            'offline_bank_enabled' => $data['offline_bank_enabled'],
+        ], $request->user()?->id, $request);
+
+        return back()->with('status', 'Payment gateway and method settings updated successfully.');
     }
 }

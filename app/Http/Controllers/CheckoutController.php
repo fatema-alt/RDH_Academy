@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\DataLayerService;
 use App\Services\EpsPaymentService;
@@ -66,9 +67,10 @@ class CheckoutController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'title', 'slug', 'regular_price', 'sale_price']);
 
-        $epsEnabled = $eps->isEnabled();
+        $enabledMethods = $this->resolveEnabledMethods($eps);
+        $epsEnabled = in_array('eps', $enabledMethods, true);
 
-        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses', 'epsEnabled'));
+        return view('commerce.checkout', compact('items', 'subtotal', 'discount', 'total', 'coupon', 'addOnCourses', 'epsEnabled', 'enabledMethods'));
     }
 
     public function process(
@@ -77,8 +79,9 @@ class CheckoutController extends Controller
         DataLayerService $dataLayer,
         EpsPaymentService $eps
     ): RedirectResponse {
-        $epsEnabled = $eps->isEnabled();
-        $allowedMethods = $epsEnabled ? ['bkash', 'nagad', 'rocket', 'eps'] : ['bkash', 'nagad', 'rocket'];
+        $enabledMethods = $this->resolveEnabledMethods($eps);
+        $epsEnabled = in_array('eps', $enabledMethods, true);
+        $allowedMethods = $enabledMethods;
         $isEps = $epsEnabled && $request->input('payment_method') === 'eps';
 
         $rules = [
@@ -498,5 +501,30 @@ class CheckoutController extends Controller
 
         $trimmed = is_string($value) ? trim($value) : '';
         return $trimmed !== '' ? $trimmed : null;
+    }
+
+    /**
+     * Resolve currently enabled checkout payment methods in display order.
+     *
+     * @return array<int, string>
+     */
+    protected function resolveEnabledMethods(EpsPaymentService $eps): array
+    {
+        $methods = [];
+
+        if ($eps->isEnabled()) {
+            $methods[] = 'eps';
+        }
+        if (Setting::getValue('bkash_enabled', '1') === '1') {
+            $methods[] = 'bkash';
+        }
+        if (Setting::getValue('nagad_enabled', '1') === '1') {
+            $methods[] = 'nagad';
+        }
+        if (Setting::getValue('rocket_enabled', '1') === '1') {
+            $methods[] = 'rocket';
+        }
+
+        return $methods;
     }
 }

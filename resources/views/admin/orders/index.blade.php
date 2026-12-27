@@ -48,13 +48,16 @@
                     </td>
                     <td class="px-4 py-3 text-right space-x-2">
                         @if($payment && $payment->status === 'pending')
-                            @if($payment->gateway === 'eps' && auth()->user()->hasAnyPermission('payments.reconcile|orders.manage'))
-                                <form method="POST" action="{{ route('admin.payments.sync-eps', $payment) }}" class="inline">
-                                    @csrf
-                                    <button class="px-2.5 py-1 rounded bg-[#A8844A] text-white text-xs font-semibold hover:bg-[#8f6e3a] cursor-pointer">Sync EPS (Auto)</button>
-                                </form>
-                            @endif
-                            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                            @if($payment->gateway === 'eps')
+                                @if(auth()->user()->hasAnyPermission('payments.reconcile|orders.manage'))
+                                    <form method="POST" action="{{ route('admin.payments.sync-eps', $payment) }}" class="inline">
+                                        @csrf
+                                        <button class="px-2.5 py-1 rounded bg-[#A8844A] text-white text-xs font-semibold hover:bg-[#8f6e3a] cursor-pointer">Sync EPS (Auto)</button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] text-stone-500">Auto-verifies via EPS</span>
+                                @endif
+                            @elseif(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
                                 <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="inline">
                                     @csrf <input type="hidden" name="status" value="paid">
                                     <button class="px-2.5 py-1 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-600 cursor-pointer">Verify &amp; Unlock</button>

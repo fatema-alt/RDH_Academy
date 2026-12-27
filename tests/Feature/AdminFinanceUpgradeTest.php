@@ -137,4 +137,67 @@ class AdminFinanceUpgradeTest extends TestCase
         $this->actingAs($student)->post(route('cart.coupon.apply'), ['code' => 'ONLYCOURSE1'])
             ->assertSessionHas('status');
     }
+
+    public function test_admin_can_toggle_all_payment_methods_and_checkout_enforces_enabled_methods(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = Course::firstOrFail();
+
+        // Student cannot access payment settings
+        $this->actingAs($student)->get(route('admin.finance.payment-settings'))->assertForbidden();
+        $this->actingAs($student)->post(route('admin.finance.payment-settings.update'), [])->assertForbidden();
+
+        // Admin views dedicated payment settings page
+        $this->actingAs($admin)->get(route('admin.finance.payment-settings'))
+            ->assertOk()
+            ->assertSee('EPS Online Payment Gateway')
+            ->assertSee('Manual Mobile Banking')
+            ->assertSee('Admin Offline Payment Recording');
+
+        // Disable bKash, Rocket, and Offline Cash while keeping Nagad enabled
+        $this->actingAs($admin)->post(route('admin.finance.payment-settings.update'), [
+            'eps_enabled' => '0',
+            'eps_mode' => 'sandbox',
+            'bkash_enabled' => '0',
+            'bkash_number' => '01700000001',
+            'nagad_enabled' => '1',
+            'nagad_number' => '01800000002',
+            'rocket_enabled' => '0',
+            'rocket_number' => '01900000003',
+            'offline_cash_enabled' => '0',
+            'offline_bank_enabled' => '1',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('audit_logs', ['action' => 'finance.payment_settings.updated']);
+
+        // Offline cash recording is now rejected when disabled
+        $this->actingAs($admin)->post(route('admin.finance.offline.store'), [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'gateway' => 'cash',
+            'amount' => 1500,
+            'transaction_reference' => 'CASH-DISABLED-01',
+        ])->assertSessionHasErrors('payment');
+
+        // Checkout page hides disabled methods and keeps Nagad visible
+        Cart::create(['user_id' => $student->id, 'course_id' => $course->id, 'quantity' => 1]);
+        $this->actingAs($student)->get(route('checkout.show'))
+            ->assertOk()
+            ->assertSee('Nagad')
+            ->assertDontSee('value="bkash"', false)
+            ->assertDontSee('value="rocket"', false);
+
+        // Submitting disabled bKash at checkout fails validation
+        $this->actingAs($student)->post(route('checkout.process'), [
+            'student_name' => $student->name,
+            'student_email' => $student->email,
+            'student_phone' => '01711112222',
+            'billing_address' => 'Dhaka',
+            'payment_method' => 'bkash',
+            'sender_number' => '01711112222',
+            'transaction_reference' => 'TRX-DISABLED-01',
+            'terms' => '1',
+        ])->assertSessionHasErrors('payment_method');
+    }
 }

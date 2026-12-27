@@ -83,70 +83,15 @@
                 <textarea name="upgrade_alert_message" rows="2" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">{{ $settings['upgrade_alert_message'] ?? 'You are currently on Free Session access. Upgrade to a Pro paid course to unlock full HD practical modules, downloadable guides, and your verifiable RDH certificate.' }}</textarea>
             </div>
         </div>
-        <div class="pt-2 border-t border-stone-100 space-y-2">
-            <div class="text-xs font-bold text-amber-700">Checkout Payment Numbers (bKash / Nagad / Rocket)</div>
-            <div class="grid grid-cols-3 gap-2">
+        <div class="pt-2 border-t border-stone-100">
+            <div class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <label class="block text-xs font-semibold mb-1">bKash Number</label>
-                    <input type="text" name="bkash_number" value="{{ $settings['bkash_number'] ?? '' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+                    <div class="text-xs font-bold text-amber-800">Payment Gateways &amp; Checkout Methods</div>
+                    <p class="text-[11px] text-stone-600 mt-0.5">Manage EPS, bKash, Nagad, Rocket, and Offline Cash/Bank toggles in the dedicated Payment Settings screen.</p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Nagad Number</label>
-                    <input type="text" name="nagad_number" value="{{ $settings['nagad_number'] ?? '01816692115' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Rocket Number</label>
-                    <input type="text" name="rocket_number" value="{{ $settings['rocket_number'] ?? '01886092117' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
-                </div>
-            </div>
-        </div>
-        <div class="pt-2 border-t border-stone-100 space-y-2">
-            <div class="text-xs font-bold text-amber-700">EPS Payment Gateway (Online Payment)</div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-xs font-semibold mb-1">EPS Gateway Status</label>
-                    <select name="eps_enabled" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
-                        <option value="0" @selected(($settings['eps_enabled'] ?? '0') === '0')>Disabled</option>
-                        <option value="1" @selected(($settings['eps_enabled'] ?? '0') === '1')>Enabled</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Environment Mode</label>
-                    <select name="eps_mode" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
-                        <option value="sandbox" @selected(($settings['eps_mode'] ?? 'sandbox') === 'sandbox')>Sandbox (Testing)</option>
-                        <option value="live" @selected(($settings['eps_mode'] ?? 'sandbox') === 'live')>Live (Production)</option>
-                    </select>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-xs font-semibold mb-1">EPS Username</label>
-                    <input type="text" name="eps_username" value="{{ $settings['eps_username'] ?? '' }}" placeholder="merchant@example.com" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">EPS Password</label>
-                    <div class="relative">
-                        <input type="password" name="eps_password" value="{{ $settings['eps_password'] ?? '' }}" autocomplete="new-password" class="w-full rounded-lg border border-stone-300 pl-3 pr-9 py-1.5">
-                        <button type="button" onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password';" class="absolute inset-y-0 right-0 px-2.5 text-xs text-stone-500 hover:text-stone-800">Show</button>
-                    </div>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold mb-1">EPS Hash Key</label>
-                <div class="relative">
-                    <input type="password" name="eps_hash_key" value="{{ $settings['eps_hash_key'] ?? '' }}" autocomplete="off" class="w-full rounded-lg border border-stone-300 pl-3 pr-12 py-1.5 font-mono text-xs">
-                    <button type="button" onclick="const i=this.previousElementSibling; i.type=i.type==='password'?'text':'password';" class="absolute inset-y-0 right-0 px-2.5 text-xs text-stone-500 hover:text-stone-800">Show</button>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-xs font-semibold mb-1">EPS Merchant ID</label>
-                    <input type="text" name="eps_merchant_id" value="{{ $settings['eps_merchant_id'] ?? '' }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 font-mono text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">EPS Store ID</label>
-                    <input type="text" name="eps_store_id" value="{{ $settings['eps_store_id'] ?? '' }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 font-mono text-xs">
-                </div>
+                <a href="{{ route('admin.finance.payment-settings') }}" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-semibold hover:bg-amber-800 whitespace-nowrap">
+                    Open Payment Settings &rarr;
+                </a>
             </div>
         </div>
         <div class="pt-2 border-t border-stone-100 space-y-2">

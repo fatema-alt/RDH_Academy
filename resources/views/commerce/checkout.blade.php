@@ -123,46 +123,63 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->beginChe
 
                 <div class="pt-5 border-t border-[#E3D2B4] space-y-4">
                     @php
-                        $defaultMethod = old('payment_method', !empty($epsEnabled) ? 'eps' : 'bkash');
+                        $enabledMethods = $enabledMethods ?? (!empty($epsEnabled) ? ['eps', 'bkash', 'nagad', 'rocket'] : ['bkash', 'nagad', 'rocket']);
+                        $defaultMethod = old('payment_method', $enabledMethods[0] ?? '');
+                        $gridColsClass = match (count($enabledMethods)) {
+                            1 => 'grid-cols-1',
+                            2 => 'grid-cols-2',
+                            3 => 'grid-cols-3',
+                            default => 'grid-cols-2 sm:grid-cols-4',
+                        };
                     @endphp
                     <div>
                         <h3 class="font-serif text-xl font-medium text-[#2B2118]">Select Payment Method</h3>
                         <p class="text-xs text-[#7B6B58] mt-0.5">
-                            @if(!empty($epsEnabled))
-                                Pay instantly online via EPS (Cards, bKash, Nagad, Rocket &amp; Banks) or choose manual Send Money below.
+                            @if(empty($enabledMethods))
+                                Online and manual checkout payment methods are currently disabled by the administrator.
+                            @elseif(!empty($epsEnabled))
+                                Pay instantly online via EPS (Cards, bKash, Nagad, Rocket &amp; Banks) or choose an enabled manual Send Money method below.
                             @else
-                                Choose bKash, Nagad, or Rocket, send the exact amount, and paste your Transaction ID below.
+                                Choose an enabled payment method below, send the exact amount, and paste your Transaction ID.
                             @endif
                         </p>
                     </div>
 
-                    <div class="grid {{ !empty($epsEnabled) ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3' }} gap-3">
-                        @if(!empty($epsEnabled))
-                            <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'eps' ? 'border-emerald-700 bg-emerald-50/60' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                                <input type="radio" name="payment_method" value="eps" class="sr-only" @checked($defaultMethod === 'eps') onchange="selectMfs('eps')">
-                                <div class="font-bold text-sm text-emerald-800">EPS Online</div>
-                                <div class="text-[11px] text-[#7B6B58]">Instant Unlock</div>
-                            </label>
-                        @endif
+                    @if(!empty($enabledMethods))
+                        <div class="grid {{ $gridColsClass }} gap-3">
+                            @if(in_array('eps', $enabledMethods, true))
+                                <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'eps' ? 'border-emerald-700 bg-emerald-50/60' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                    <input type="radio" name="payment_method" value="eps" class="sr-only" @checked($defaultMethod === 'eps') onchange="selectMfs('eps')">
+                                    <div class="font-bold text-sm text-emerald-800">EPS Online</div>
+                                    <div class="text-[11px] text-[#7B6B58]">Instant Unlock</div>
+                                </label>
+                            @endif
 
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked($defaultMethod === 'bkash') onchange="selectMfs('bkash')">
-                            <div class="font-bold text-sm text-pink-700">bKash</div>
-                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                        </label>
+                            @if(in_array('bkash', $enabledMethods, true))
+                                <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'bkash' ? 'border-pink-600 bg-pink-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                    <input type="radio" name="payment_method" value="bkash" class="sr-only" @checked($defaultMethod === 'bkash') onchange="selectMfs('bkash')">
+                                    <div class="font-bold text-sm text-pink-700">bKash</div>
+                                    <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                                </label>
+                            @endif
 
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked($defaultMethod === 'nagad') onchange="selectMfs('nagad')">
-                            <div class="font-bold text-sm text-orange-700">Nagad</div>
-                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                        </label>
+                            @if(in_array('nagad', $enabledMethods, true))
+                                <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'nagad' ? 'border-orange-600 bg-orange-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                    <input type="radio" name="payment_method" value="nagad" class="sr-only" @checked($defaultMethod === 'nagad') onchange="selectMfs('nagad')">
+                                    <div class="font-bold text-sm text-orange-700">Nagad</div>
+                                    <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                                </label>
+                            @endif
 
-                        <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
-                            <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked($defaultMethod === 'rocket') onchange="selectMfs('rocket')">
-                            <div class="font-bold text-sm text-purple-700">Rocket</div>
-                            <div class="text-[11px] text-[#7B6B58]">Send Money</div>
-                        </label>
-                    </div>
+                            @if(in_array('rocket', $enabledMethods, true))
+                                <label class="mfs-option cursor-pointer border-2 p-3 text-center transition {{ $defaultMethod === 'rocket' ? 'border-purple-600 bg-purple-50/50' : 'border-[#E3D2B4] hover:border-[#A8844A]' }}">
+                                    <input type="radio" name="payment_method" value="rocket" class="sr-only" @checked($defaultMethod === 'rocket') onchange="selectMfs('rocket')">
+                                    <div class="font-bold text-sm text-purple-700">Rocket</div>
+                                    <div class="text-[11px] text-[#7B6B58]">Send Money</div>
+                                </label>
+                            @endif
+                        </div>
+                    @endif
 
                     @if(!empty($epsEnabled))
                         <div id="eps-instructions" class="bg-white border border-[#E3D2B4] p-4 space-y-3 {{ $defaultMethod === 'eps' ? '' : 'hidden' }}">
