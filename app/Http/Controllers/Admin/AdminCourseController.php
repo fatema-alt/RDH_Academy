@@ -66,7 +66,7 @@ class AdminCourseController extends Controller
             'regular_price' => ['required', 'numeric', 'min:0'],
             'sale_price' => ['nullable', 'numeric', 'min:0'],
             'access_duration_days' => ['nullable', 'integer', 'min:1'],
-            'status' => ['required', 'in:draft,published,archived'],
+            'status' => ['required', 'in:draft,review,published,archived'],
             'is_featured' => ['sometimes', 'boolean'],
             'thumbnail' => ['nullable', 'image', 'max:5120'],
             'thumbnail_path' => ['nullable', 'string', 'max:255'],
@@ -74,6 +74,7 @@ class AdminCourseController extends Controller
 
         $data['slug'] = Str::slug($data['title']) . '-' . Str::lower(Str::random(4));
         $data['is_featured'] = $request->boolean('is_featured');
+        abort_if($data['status'] === 'published' && !auth()->user()->hasAnyPermission('courses.publish|courses.manage'), 403, 'You do not have permission to publish courses.');
 
         if ($request->hasFile('thumbnail')) {
             $file = $request->file('thumbnail');
@@ -129,7 +130,7 @@ class AdminCourseController extends Controller
             'regular_price' => ['required', 'numeric', 'min:0'],
             'sale_price' => ['nullable', 'numeric', 'min:0'],
             'access_duration_days' => ['nullable', 'integer', 'min:1'],
-            'status' => ['required', 'in:draft,published,archived'],
+            'status' => ['required', 'in:draft,review,published,archived'],
             'is_featured' => ['sometimes', 'boolean'],
             'thumbnail' => ['nullable', 'image', 'max:5120'],
             'thumbnail_path' => ['nullable', 'string', 'max:255'],
@@ -511,6 +512,7 @@ class AdminCourseController extends Controller
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date'],
             'seat_limit' => ['required', 'integer', 'min:1'],
+            'instructor_id' => ['nullable', 'exists:instructors,id'],
             'venue' => ['nullable', 'string', 'max:255'],
             'meeting_link' => ['nullable', 'string', 'max:255'],
         ]);
@@ -557,7 +559,7 @@ class AdminCourseController extends Controller
         ]);
 
         foreach ($data['statuses'] as $userId => $status) {
-            if (in_array($status, ['present', 'absent', 'late'], true)) {
+            if (in_array($status, ['present', 'absent', 'late', 'excused'], true)) {
                 Attendance::updateOrCreate(
                     ['batch_id' => $batch->id, 'user_id' => (int) $userId, 'session_date' => $data['session_date']],
                     ['status' => $status]

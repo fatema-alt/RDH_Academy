@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Batch extends Model
 {
     protected $fillable = [
-        'course_id', 'name', 'start_date', 'end_date', 'seat_limit', 'venue', 'meeting_link', 'status',
+        'course_id', 'instructor_id', 'name', 'start_date', 'end_date', 'seat_limit', 'venue', 'meeting_link', 'status',
     ];
 
     protected function casts(): array
@@ -23,6 +23,16 @@ class Batch extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function instructor(): BelongsTo
+    {
+        return $this->belongsTo(Instructor::class);
+    }
+
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class)->orderBy('session_date');
     }
 
     public function schedules(): HasMany

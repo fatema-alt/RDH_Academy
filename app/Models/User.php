@@ -24,10 +24,13 @@ class User extends Authenticatable
         'password',
         'avatar',
         'bio',
+        'job_title',
+        'admin_notes',
         'status',
         'max_concurrent_sessions',
         'email_verified_at',
         'phone_verified_at',
+        'last_login_at',
     ];
 
     protected $hidden = [
@@ -40,6 +43,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -179,6 +183,31 @@ class User extends Authenticatable
     public function lessonProgress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class);
+    }
+
+    public function examAttempts(): HasMany
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
+
+    public function practicalAssessments(): HasMany
+    {
+        return $this->hasMany(PracticalAssessment::class);
+    }
+
+    public function kitDistributions(): HasMany
+    {
+        return $this->hasMany(TrainingKitDistribution::class);
     }
 
     public function maskedEmail(): string

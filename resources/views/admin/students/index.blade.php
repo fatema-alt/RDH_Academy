@@ -22,6 +22,9 @@
                     <div class="text-xs text-stone-500">Phone: {{ $student->phone }} • Status: <strong>{{ ucfirst($student->status) }}</strong></div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.students.show', $student) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-950 text-amber-300 hover:bg-stone-900">
+                        360° Profile
+                    </a>
                     <form method="POST" action="{{ route('admin.students.toggle', $student) }}">
                         @csrf
                         <button class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer {{ $student->status === 'active' ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">

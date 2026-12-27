@@ -9,12 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Instructor extends Model
 {
     protected $fillable = [
-        'user_id', 'name', 'slug', 'title', 'bio', 'experience_years', 'photo', 'achievements', 'is_founder', 'sort_order', 'is_active',
+        'user_id', 'name', 'slug', 'email', 'phone', 'title', 'qualifications', 'specializations',
+        'bio', 'experience_years', 'photo', 'achievements', 'is_founder', 'sort_order', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'specializations' => 'array',
             'achievements' => 'array',
             'is_founder' => 'boolean',
             'is_active' => 'boolean',
@@ -29,5 +31,20 @@ class Instructor extends Model
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class);
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->hasMany(Batch::class);
+    }
+
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
+
+    public function practicalAssessments(): HasMany
+    {
+        return $this->hasMany(PracticalAssessment::class);
     }
 }

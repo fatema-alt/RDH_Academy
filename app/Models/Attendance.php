@@ -9,7 +9,7 @@ class Attendance extends Model
 {
     protected $table = 'attendance';
 
-    protected $fillable = ['batch_id', 'user_id', 'session_date', 'status', 'remarks'];
+    protected $fillable = ['batch_id', 'class_session_id', 'user_id', 'session_date', 'status', 'remarks'];
 
     protected function casts(): array
     {
@@ -19,6 +19,11 @@ class Attendance extends Model
     public function batch(): BelongsTo
     {
         return $this->belongsTo(Batch::class);
+    }
+
+    public function classSession(): BelongsTo
+    {
+        return $this->belongsTo(ClassSession::class);
     }
 
     public function user(): BelongsTo

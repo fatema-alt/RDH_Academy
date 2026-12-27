@@ -1,12 +1,18 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAssessmentController;
 use App\Http\Controllers\Admin\AdminBackupController;
+use App\Http\Controllers\Admin\AdminBatchController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminCertificateController;
 use App\Http\Controllers\Admin\AdminCommerceController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCourseController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminFacilityController;
 use App\Http\Controllers\Admin\AdminLandingBuilderController;
 use App\Http\Controllers\Admin\AdminMediaController;
+use App\Http\Controllers\Admin\AdminPeopleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -158,6 +164,42 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
         Route::post('/courses/{course}/batches', [AdminCourseController::class, 'storeBatch'])->name('courses.batches.store');
         Route::delete('/courses/{course}/batches/{batch}', [AdminCourseController::class, 'destroyBatch'])->name('courses.batches.destroy');
         Route::post('/batches/{batch}/attendance', [AdminCourseController::class, 'markAttendance'])->name('batches.attendance');
+
+        Route::get('/batches', [AdminBatchController::class, 'index'])->name('batches.index');
+        Route::post('/batches', [AdminBatchController::class, 'store'])->name('batches.store');
+        Route::get('/batches/{batch}', [AdminBatchController::class, 'show'])->name('batches.show');
+        Route::put('/batches/{batch}', [AdminBatchController::class, 'update'])->name('batches.update');
+        Route::post('/batches/{batch}/schedules', [AdminBatchController::class, 'storeSchedule'])->name('batches.schedules.store');
+        Route::post('/batches/{batch}/sessions', [AdminBatchController::class, 'storeSession'])->name('batches.sessions.store');
+        Route::patch('/class-sessions/{classSession}/status', [AdminBatchController::class, 'updateSessionStatus'])->name('class-sessions.status');
+        Route::post('/batches/{batch}/session-attendance', [AdminBatchController::class, 'markSessionAttendance'])->name('batches.session-attendance');
+    });
+
+    Route::middleware('staff:courses.update|courses.manage')->group(function () {
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::get('/assessments', [AdminAssessmentController::class, 'index'])->name('assessments.index');
+        Route::post('/assessments/assignments', [AdminAssessmentController::class, 'storeAssignment'])->name('assessments.assignments.store');
+        Route::post('/assessments/assignments/{assignment}/submit', [AdminAssessmentController::class, 'submitAssignment'])->name('assessments.assignments.submit');
+        Route::post('/assessments/submissions/{submission}/grade', [AdminAssessmentController::class, 'gradeSubmission'])->name('assessments.submissions.grade');
+        Route::post('/assessments/exams', [AdminAssessmentController::class, 'storeExamination'])->name('assessments.exams.store');
+        Route::post('/assessments/exams/{examination}/questions', [AdminAssessmentController::class, 'storeExamQuestion'])->name('assessments.exams.questions.store');
+        Route::post('/assessments/exams/{examination}/attempt', [AdminAssessmentController::class, 'recordExamAttempt'])->name('assessments.exams.attempt');
+        Route::post('/assessments/practicals', [AdminAssessmentController::class, 'storePractical'])->name('assessments.practicals.store');
+
+        Route::get('/facilities', [AdminFacilityController::class, 'index'])->name('facilities.index');
+        Route::post('/facilities/rooms', [AdminFacilityController::class, 'storeRoom'])->name('facilities.rooms.store');
+        Route::post('/facilities/materials', [AdminFacilityController::class, 'storeMaterial'])->name('facilities.materials.store');
+        Route::post('/facilities/distribute', [AdminFacilityController::class, 'distributeKit'])->name('facilities.distribute');
+    });
+
+    Route::middleware('staff:certificates.manage|courses.manage')->group(function () {
+        Route::get('/certificates', [AdminCertificateController::class, 'index'])->name('certificates.index');
+        Route::post('/certificates/issue/{enrollment}', [AdminCertificateController::class, 'issue'])->name('certificates.issue');
+        Route::post('/certificates/{certificate}/revoke', [AdminCertificateController::class, 'revoke'])->name('certificates.revoke');
     });
 
     Route::get('/orders', [AdminCommerceController::class, 'orders'])
@@ -201,6 +243,27 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/students', [AdminCommerceController::class, 'students'])
         ->middleware('staff:students.view|students.manage')
         ->name('students.index');
+    Route::get('/students/{user}', [AdminPeopleController::class, 'showStudent'])
+        ->middleware('staff:students.view|students.manage')
+        ->name('students.show');
+    Route::put('/students/{user}/notes', [AdminPeopleController::class, 'updateStudentNotes'])
+        ->middleware('staff:students.update|students.manage')
+        ->name('students.notes.update');
+    Route::post('/students/{user}/enroll', [AdminPeopleController::class, 'grantEnrollment'])
+        ->middleware('staff:students.update|students.manage')
+        ->name('students.enroll');
+    Route::get('/trainers', [AdminPeopleController::class, 'trainers'])
+        ->middleware('staff:instructors.view|instructors.manage|courses.manage')
+        ->name('trainers.index');
+    Route::post('/trainers', [AdminPeopleController::class, 'storeTrainer'])
+        ->middleware('staff:instructors.manage|courses.manage')
+        ->name('trainers.store');
+    Route::get('/staff', [AdminPeopleController::class, 'staff'])
+        ->middleware('staff:security.roles.view|roles.manage')
+        ->name('staff.index');
+    Route::post('/staff', [AdminPeopleController::class, 'storeStaff'])
+        ->middleware('staff:security.roles.manage|roles.manage')
+        ->name('staff.store');
     Route::post('/students/{user}/toggle-status', [AdminCommerceController::class, 'toggleStudentStatus'])
         ->middleware('staff:students.status.manage|students.manage')
         ->name('students.toggle');

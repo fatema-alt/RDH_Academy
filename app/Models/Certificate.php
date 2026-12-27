@@ -7,11 +7,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Certificate extends Model
 {
-    protected $fillable = ['certificate_code', 'user_id', 'course_id', 'enrollment_id', 'issued_at', 'status'];
+    protected $fillable = [
+        'certificate_code', 'user_id', 'course_id', 'enrollment_id', 'issued_at', 'status',
+        'issued_by', 'revoked_at', 'revoked_reason',
+    ];
 
     protected function casts(): array
     {
-        return ['issued_at' => 'datetime'];
+        return [
+            'issued_at' => 'datetime',
+            'revoked_at' => 'datetime',
+        ];
+    }
+
+    public function issuer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'issued_by');
     }
 
     public function user(): BelongsTo
