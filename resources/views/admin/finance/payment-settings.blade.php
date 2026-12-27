@@ -188,7 +188,7 @@
 
         @if($canUpdate)
             <div class="flex justify-end">
-                <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-700 to-amber-600 text-white font-semibold shadow-sm hover:from-amber-800 hover:to-amber-700 cursor-pointer">
+                <button type="submit" style="background-color:#92400e;color:#ffffff;" class="px-6 py-2.5 rounded-2xl bg-amber-800 hover:bg-amber-900 text-white font-semibold shadow-md cursor-pointer transition">
                     Save Payment Settings
                 </button>
             </div>
