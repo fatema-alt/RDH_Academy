@@ -54,6 +54,20 @@ class CertificateService
             'course_id' => $enrollment->course_id,
         ], $enrollment->user_id);
 
+        $enrollment->loadMissing('user');
+        if ($enrollment->user?->email) {
+            app(CommunicationService::class)->sendTemplateOrFallback(
+                $enrollment->user,
+                'email',
+                $enrollment->user->email,
+                'certificate_issued',
+                "Certificate Issued — {$enrollment->course->title}",
+                "Congratulations {{name}},\n\nYour certificate ({$code}) for {$enrollment->course->title} has been issued. Verify it anytime at " . route('certificates.verify', ['code' => $code]),
+                ['name' => $enrollment->user->name, 'certificate_code' => $code],
+                $enrollment->user_id
+            );
+        }
+
         return $certificate;
     }
 }

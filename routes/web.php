@@ -128,6 +128,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/account', [AdminDashboardController::class, 'account'])->name('account.edit');
     Route::put('/account/password', [AdminDashboardController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/notifications/read', [AdminDashboardController::class, 'markNotificationsRead'])->name('notifications.read');
 
     Route::middleware('staff:courses.view|courses.manage')->group(function () {
         Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');

@@ -200,4 +200,88 @@ class AdminMarketingSeoCommSupportTest extends TestCase
 
         $this->assertNotNull($ticket->fresh()->resolved_at);
     }
+
+    public function test_end_to_end_notifications_for_tickets_staff_and_sms_provider(): void
+    {
+        Mail::fake();
+        \Illuminate\Support\Facades\Http::fake([
+            'https://sms.example.test/*' => \Illuminate\Support\Facades\Http::response(['ok' => true], 200),
+        ]);
+
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $student->update(['email_opt_in' => true, 'sms_opt_in' => true, 'phone' => '01711112222']);
+
+        // 1. Student submits a support ticket -> staff receives in-app notification & can mark read
+        $this->actingAs($student)->post(route('student.tickets.store'), [
+            'subject' => 'Login assistance needed',
+            'category' => 'general',
+            'message' => 'Please help with my account.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $admin->id,
+            'type' => 'support',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Login assistance needed');
+
+        $this->actingAs($admin)->post(route('admin.notifications.read'))->assertRedirect();
+        $this->assertSame(0, \App\Models\UserNotification::where('user_id', $admin->id)->whereNull('read_at')->count());
+
+        // 2. Admin replies to ticket -> student receives in-app notification + automated email
+        $ticket = SupportTicket::where('user_id', $student->id)->latest()->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.tickets.reply', $ticket), [
+            'status' => 'in_progress',
+            'admin_reply' => 'We have reset your session.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $student->id,
+            'type' => 'info',
+            'action_url' => route('student.tickets'),
+        ]);
+        $this->assertDatabaseHas('communication_logs', [
+            'user_id' => $student->id,
+            'event_key' => 'support_ticket_reply',
+            'channel' => 'email',
+            'status' => 'sent',
+        ]);
+
+        // Student notifications page renders clickable action_url
+        $this->actingAs($student)->get(route('student.notifications'))
+            ->assertOk()
+            ->assertSee(route('student.tickets'));
+
+        // 3. SMS with token but no endpoint URL -> skipped_no_provider; with URL -> sent via HTTP
+        \App\Models\Setting::setValue('sms_api_key', 'test-sms-token', 'communication');
+        $this->actingAs($admin)->post(route('admin.communications.send'), [
+            'user_id' => $student->id,
+            'channel' => 'sms',
+            'event_key' => 'custom_notice',
+            'body' => 'Hello {{name}}',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('communication_logs', [
+            'user_id' => $student->id,
+            'channel' => 'sms',
+            'status' => 'skipped_no_provider',
+        ]);
+
+        \App\Models\Setting::setValue('sms_gateway_url', 'https://sms.example.test/send', 'communication');
+        $this->actingAs($admin)->post(route('admin.communications.send'), [
+            'user_id' => $student->id,
+            'channel' => 'sms',
+            'event_key' => 'custom_notice',
+            'body' => 'Hello again {{name}}',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('communication_logs', [
+            'user_id' => $student->id,
+            'channel' => 'sms',
+            'status' => 'sent',
+        ]);
+    }
 }

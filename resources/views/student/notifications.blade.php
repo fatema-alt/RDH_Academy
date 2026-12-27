@@ -22,6 +22,13 @@
                     </div>
                     <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $n->title }}</div>
                     <p class="text-sm text-[#7B6B58] mt-0.5">{{ $n->message }}</p>
+                    @if($n->action_url)
+                        <div class="mt-2">
+                            <a href="{{ $n->action_url }}" class="inline-flex items-center gap-1 text-xs font-medium text-[#A8844A] hover:underline">
+                                View details &rarr;
+                            </a>
+                        </div>
+                    @endif
                 </div>
             @empty
                 <div class="p-10 text-center text-[#7B6B58] text-sm">No notifications yet.</div>

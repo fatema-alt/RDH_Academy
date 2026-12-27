@@ -285,7 +285,7 @@ class StudentController extends Controller
             'message' => ['required', 'string', 'max:3000'],
         ]);
 
-        SupportTicket::create([
+        $ticket = SupportTicket::create([
             'ticket_number' => 'TKT-' . strtoupper(Str::random(7)),
             'user_id' => auth()->id(),
             'course_id' => $data['course_id'] ?? null,
@@ -295,6 +295,23 @@ class StudentController extends Controller
             'message' => $data['message'],
             'status' => 'open',
         ]);
+
+        // Notify support staff in-app
+        $staffRecipients = \App\Models\User::where('status', 'active')
+            ->whereHas('roles', fn ($q) => $q->where('is_staff', true))
+            ->take(15)
+            ->get()
+            ->filter(fn ($staff) => $staff->hasAnyPermission(['support.manage', 'support.view']));
+
+        foreach ($staffRecipients as $staff) {
+            UserNotification::notifyUser(
+                $staff->id,
+                "New Support Ticket {$ticket->ticket_number}",
+                auth()->user()->name . ": {$ticket->subject}",
+                'support',
+                route('admin.tickets.index')
+            );
+        }
 
         return back()->with('status', 'Support ticket submitted. Our team will respond shortly.');
     }

@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\ClassSession;
 use App\Models\Course;
+use App\Models\CrmFollowUp;
 use App\Models\DeviceSession;
+use App\Models\Enrollment;
 use App\Models\IpChangeLog;
 use App\Models\Order;
 use App\Models\PlaybackLog;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\UserNotification;
 use App\Services\AdminAnalyticsService;
 use App\Services\EpsPaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -23,9 +27,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDashboardController extends Controller
 {
-    public function index(AdminAnalyticsService $analytics): View
+    public function index(Request $request, AdminAnalyticsService $analytics, EpsPaymentService $eps): View
     {
-        $data = $analytics->executiveDashboard();
+        $range = (string) $request->query('range', '7d');
+        $data = $analytics->executiveDashboard($range);
 
         $topCourses = Course::published()
             ->with('category')
@@ -35,14 +40,44 @@ class AdminDashboardController extends Controller
             ->get();
 
         $recentOrders = Order::with('user')->latest()->take(6)->get();
+        $recentEnrollments = Enrollment::with(['user', 'course'])->latest()->take(5)->get();
         $openTickets = SupportTicket::with('user')->whereIn('status', ['open', 'in_progress'])->latest()->take(5)->get();
         $recentLogs = AuditLog::with('user')->latest()->take(7)->get();
+
+        $upcomingClasses = Schema::hasTable('class_sessions')
+            ? ClassSession::with(['batch.course', 'instructor.user'])
+                ->where('status', 'scheduled')
+                ->whereDate('session_date', '>=', now()->toDateString())
+                ->orderBy('session_date')
+                ->orderBy('start_time')
+                ->take(4)
+                ->get()
+            : collect();
+
+        $followUpsDueCount = Schema::hasTable('crm_follow_ups')
+            ? CrmFollowUp::where('status', 'pending')
+                ->where('scheduled_at', '<=', now()->endOfDay())
+                ->count()
+            : 0;
+
+        $systemHealth = [
+            'php_version' => PHP_VERSION,
+            'laravel_version' => app()->version(),
+            'queue_driver' => config('queue.default'),
+            'failed_jobs' => Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0,
+            'eps_enabled' => $eps->isEnabled(),
+            'eps_mode' => $eps->mode(),
+        ];
 
         return view('admin.dashboard', array_merge($data, compact(
             'topCourses',
             'recentOrders',
+            'recentEnrollments',
             'openTickets',
-            'recentLogs'
+            'recentLogs',
+            'upcomingClasses',
+            'followUpsDueCount',
+            'systemHealth'
         )));
     }
 
@@ -182,5 +217,14 @@ class AdminDashboardController extends Controller
         AuditLog::record('admin.password_updated', $user, ['email' => $user->email]);
 
         return back()->with('status', 'Admin password updated successfully.');
+    }
+
+    public function markNotificationsRead(): RedirectResponse
+    {
+        UserNotification::where('user_id', auth()->id())
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back()->with('status', 'All staff notifications marked as read.');
     }
 }

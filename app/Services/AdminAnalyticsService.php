@@ -26,8 +26,19 @@ use Illuminate\Support\Facades\DB;
 
 class AdminAnalyticsService
 {
-    public function executiveDashboard(): array
+    public function executiveDashboard(string $range = '7d'): array
     {
+        $rangeDays = match ($range) {
+            '30d' => 30,
+            '90d' => 90,
+            default => 7,
+        };
+        $range = match ($rangeDays) {
+            30 => '30d',
+            90 => '90d',
+            default => '7d',
+        };
+
         $stats = [
             'students' => User::whereHas('roles', fn ($q) => $q->where('slug', 'student'))->count(),
             'new_students_week' => User::whereHas('roles', fn ($q) => $q->where('slug', 'student'))
@@ -46,22 +57,22 @@ class AdminAnalyticsService
             'new_enquiries' => Enquiry::where('status', 'new')->count(),
         ];
 
-        $startDay = Carbon::today()->subDays(6);
+        $startDay = Carbon::today()->subDays($rangeDays - 1);
 
-        // Single aggregated query for 7-day revenue
+        // Single aggregated query for range revenue
         $revByDay = Order::where('status', 'paid')
             ->where('created_at', '>=', $startDay->copy()->startOfDay())
             ->selectRaw('DATE(created_at) as day, SUM(total_amount) as total')
             ->groupBy('day')
             ->pluck('total', 'day');
 
-        // Single aggregated query for 7-day enrollments
+        // Single aggregated query for range enrollments
         $enrByDay = Enrollment::where('created_at', '>=', $startDay->copy()->startOfDay())
             ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
             ->groupBy('day')
             ->pluck('total', 'day');
 
-        // Single aggregated query for 7-day student playback activity
+        // Single aggregated query for range student playback activity
         $activityByDay = PlaybackLog::where('created_at', '>=', $startDay->copy()->startOfDay())
             ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
             ->groupBy('day')
@@ -71,7 +82,7 @@ class AdminAnalyticsService
         $trendRevenue = [];
         $trendEnrollments = [];
         $trendActivity = [];
-        for ($i = 6; $i >= 0; $i--) {
+        for ($i = $rangeDays - 1; $i >= 0; $i--) {
             $day = Carbon::today()->subDays($i);
             $key = $day->toDateString();
             $trendLabels[] = $day->format('d M');
@@ -109,6 +120,8 @@ class AdminAnalyticsService
             ->pluck('total', 'status');
 
         return compact(
+            'range',
+            'rangeDays',
             'stats',
             'trendLabels',
             'trendRevenue',

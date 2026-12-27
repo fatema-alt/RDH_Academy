@@ -252,6 +252,20 @@ class AdminCommerceController extends Controller
                 'info',
                 route('student.tickets')
             );
+
+            $ticket->loadMissing('user');
+            if ($ticket->user?->email) {
+                app(\App\Services\CommunicationService::class)->sendTemplateOrFallback(
+                    $ticket->user,
+                    'email',
+                    $ticket->user->email,
+                    'support_ticket_reply',
+                    "Update on Ticket {$ticket->ticket_number}: {$ticket->subject}",
+                    "Hello {{name}},\n\nOur support team has replied to your ticket ({$ticket->ticket_number}):\n\n{$data['admin_reply']}\n\nView your tickets in the Student Portal.",
+                    ['name' => $ticket->user->name, 'ticket_number' => $ticket->ticket_number],
+                    auth()->id()
+                );
+            }
         }
 
         AuditLog::record('ticket.replied', $ticket, ['status' => $data['status'], 'is_internal' => $isInternal]);

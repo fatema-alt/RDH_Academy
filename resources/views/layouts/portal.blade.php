@@ -77,13 +77,22 @@
                         </div>
                         <div class="max-h-80 overflow-y-auto divide-y divide-[#E3D2B4]">
                             @forelse($portalNotifications as $n)
-                                <div class="px-4 py-3 text-xs {{ $n->read_at ? '' : 'bg-[#F0E5D1]/40' }}">
+                                <div class="px-4 py-3 text-xs {{ $n->read_at ? '' : 'bg-[#F0E5D1]/40' }} hover:bg-[#F0E5D1]/25 transition">
                                     <div class="flex items-start gap-2.5">
                                         <span class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 {{ $n->read_at ? 'bg-[#E3D2B4]' : 'bg-[#A8844A]' }}"></span>
                                         <div class="flex-1 min-w-0">
-                                            <div class="font-medium text-[#2B2118]">{{ $n->title }}</div>
+                                            @if($n->action_url)
+                                                <a href="{{ $n->action_url }}" class="font-medium text-[#2B2118] hover:text-[#A8844A] transition block">{{ $n->title }}</a>
+                                            @else
+                                                <div class="font-medium text-[#2B2118]">{{ $n->title }}</div>
+                                            @endif
                                             <div class="text-[#7B6B58] mt-0.5 leading-relaxed">{{ $n->message }}</div>
-                                            <div class="text-[10px] text-[#A8844A] mt-1">{{ $n->created_at->diffForHumans() }}</div>
+                                            <div class="flex items-center justify-between gap-2 mt-1">
+                                                <span class="text-[10px] text-[#A8844A]">{{ $n->created_at->diffForHumans() }}</span>
+                                                @if($n->action_url)
+                                                    <a href="{{ $n->action_url }}" class="text-[10px] font-medium text-[#A8844A] hover:underline">Open &rarr;</a>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -91,6 +100,9 @@
                                 <div class="px-4 py-8 text-center text-xs text-[#7B6B58]">{{ __('No notifications yet.') }}</div>
                             @endforelse
                         </div>
+                        <a href="{{ route('student.notifications') }}" class="block px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.1em] text-[#A8844A] border-t border-[#E3D2B4] bg-[#F0E5D1]/30 hover:bg-[#F0E5D1]/60 transition">
+                            {{ __('View all notifications') }} &rarr;
+                        </a>
                     </div>
                 </div>
 

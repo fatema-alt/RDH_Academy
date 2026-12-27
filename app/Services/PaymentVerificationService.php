@@ -107,6 +107,20 @@ class PaymentVerificationService
                 'gateway' => $lockedPayment->gateway,
             ], $verifiedBy?->id ?? $order->user_id);
 
+            $order->loadMissing('user');
+            if ($order->user?->email) {
+                app(CommunicationService::class)->sendTemplateOrFallback(
+                    $order->user,
+                    'email',
+                    $order->user->email,
+                    'payment_success',
+                    "Payment Verified — Order {$order->order_number}",
+                    "Hello {{name}},\n\nYour payment of {$lockedPayment->amount} BDT for Order {$order->order_number} has been verified. Your courses are now unlocked in the Student Portal.",
+                    ['name' => $order->user->name, 'order_number' => $order->order_number],
+                    $verifiedBy?->id
+                );
+            }
+
             return $lockedPayment;
         });
     }
