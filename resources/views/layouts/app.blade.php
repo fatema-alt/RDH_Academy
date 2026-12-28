@@ -37,14 +37,14 @@
     </div>
 
     <header class="sticky top-0 z-40 bg-[#2B2118]/95 backdrop-blur-md border-b border-[#A8844A]/30 text-[#F3E8D4] shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 py-2 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 py-2 flex items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" onclick="document.getElementById('public-mobile-menu').classList.toggle('hidden')"
-                        class="lg:hidden p-2 rounded-lg border border-[#A8844A]/40 text-[#F3E8D4] hover:border-[#DCC38B] transition" aria-label="Menu">
+                        class="lg:hidden p-2 rounded-lg border border-[#A8844A]/40 text-[#F3E8D4] hover:border-[#DCC38B] transition shrink-0" aria-label="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <a href="{{ route('home') }}" class="flex items-center shrink-0">
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-12 sm:h-14 w-auto object-contain">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-10 sm:h-14 w-auto object-contain">
                 </a>
             </div>
 
@@ -74,32 +74,32 @@
                 <a href="{{ route('contact') }}" class="py-1.5 border-b {{ request()->routeIs('contact') ? 'border-[#DCC38B] text-[#DCC38B] font-semibold' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Contact') }}</a>
             </nav>
 
-            <div class="flex items-center gap-2 sm:gap-2.5 {{ $isBn ? 'text-sm tracking-normal' : 'text-xs tracking-[0.12em] uppercase' }}">
-                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-xs font-medium tracking-normal" role="group" aria-label="Language">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 {{ $isBn ? 'text-xs sm:text-sm tracking-normal' : 'text-[11px] sm:text-xs tracking-[0.08em] sm:tracking-[0.12em] uppercase' }}">
+                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[11px] sm:text-xs font-medium tracking-normal shrink-0" role="group" aria-label="Language">
                     <a href="{{ route('locale.switch', 'bn') }}"
-                       class="px-3 py-1 rounded-full transition {{ $isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
+                       class="px-2 sm:px-3 py-1 rounded-full whitespace-nowrap transition {{ $isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
                     <a href="{{ route('locale.switch', 'en') }}"
-                       class="px-3 py-1 rounded-full transition {{ !$isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
+                       class="px-2 sm:px-3 py-1 rounded-full whitespace-nowrap transition {{ !$isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
                 </div>
                 @auth
                     @if(auth()->user()->isStaff())
-                        <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium">{{ __('Admin') }}</a>
+                        <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium whitespace-nowrap">{{ __('Admin') }}</a>
                     @endif
                     <a href="{{ route('student.dashboard') }}" aria-label="{{ __('Student Portal') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                       class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
                         </svg>
                         <span>{{ __('Portal') }}</span>
                     </a>
                 @else
                     <a href="{{ route('login') }}" aria-label="{{ __('Sign In') }}" title="{{ __('Sign In') }}"
-                       class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition">
+                       class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#A8844A]/45 bg-[#3A2D21] text-[#F3E8D4] hover:border-[#DCC38B] hover:text-[#DCC38B] transition shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
                         </svg>
                     </a>
-                    <a href="{{ route('register') }}" class="px-4 sm:px-5 py-2.5 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium">{{ __('Enroll') }}</a>
+                    <a href="{{ route('register') }}" class="px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#A8844A] text-white border border-[#A8844A] hover:bg-[#c09958] transition font-medium whitespace-nowrap">{{ __('Enroll') }}</a>
                 @endauth
             </div>
         </div>

@@ -23,14 +23,14 @@
     @endphp
 
     <header class="bg-[#2B2118]/95 backdrop-blur-md border-b border-[#A8844A]/30 text-[#F3E8D4] sticky top-0 z-40 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 py-2 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 py-2 flex items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
                 <button type="button" onclick="document.getElementById('portal-mobile-menu').classList.toggle('hidden')"
-                        class="md:hidden p-2 rounded-lg border border-[#A8844A]/40 text-[#F3E8D4] hover:border-[#DCC38B]" aria-label="Menu">
+                        class="md:hidden p-2 rounded-lg border border-[#A8844A]/40 text-[#F3E8D4] hover:border-[#DCC38B] shrink-0" aria-label="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <a href="{{ route('student.dashboard') }}" class="flex items-center shrink-0">
-                    <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-12 sm:h-13 w-auto object-contain">
+                    <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-10 sm:h-13 w-auto object-contain">
                 </a>
             </div>
 
@@ -44,16 +44,16 @@
                 <a href="{{ route('student.profile') }}" class="py-1.5 border-b {{ request()->routeIs('student.profile') ? 'border-[#DCC38B] text-[#DCC38B]' : 'border-transparent hover:border-[#DCC38B] hover:text-[#DCC38B]' }} transition">{{ __('Profile') }}</a>
             </nav>
 
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[10px] font-medium tracking-wider" role="group" aria-label="Language">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[10px] font-medium tracking-wider shrink-0" role="group" aria-label="Language">
                     <a href="{{ route('locale.switch', 'bn') }}"
-                       class="px-2 py-1 rounded-full transition {{ app()->getLocale() === 'bn' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
+                       class="px-2 py-1 rounded-full whitespace-nowrap transition {{ app()->getLocale() === 'bn' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
                     <a href="{{ route('locale.switch', 'en') }}"
-                       class="px-2 py-1 rounded-full transition {{ app()->getLocale() === 'en' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
+                       class="px-2 py-1 rounded-full whitespace-nowrap transition {{ app()->getLocale() === 'en' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
                 </div>
-                <div class="relative">
+                <div class="relative shrink-0">
                     <button type="button" onclick="toggleBellDropdown()" id="bell-btn"
-                            class="relative w-10 h-10 rounded-full bg-[#3A2D21] border border-[#A8844A]/45 text-[#F3E8D4] hover:text-[#DCC38B] hover:border-[#DCC38B] transition grid place-items-center cursor-pointer"
+                            class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#3A2D21] border border-[#A8844A]/45 text-[#F3E8D4] hover:text-[#DCC38B] hover:border-[#DCC38B] transition grid place-items-center cursor-pointer"
                             aria-label="Notifications">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                             <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
