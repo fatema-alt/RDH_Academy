@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'About RDH Academy of Beautification — Our Story, Founder & Training Philosophy')
+@section('title', __('About RDH Academy of Beautification — Our Story, Founder & Training Philosophy'))
 @section('meta_description', 'Learn about RDH Academy of Beautification in Mirpur, Dhaka — founded by Habiba Akter in 2020 with 80% practical beauty, makeup, hair, and skincare training.')
 
 @section('content')
@@ -82,8 +82,8 @@
                             <div class="hidden sm:flex items-center gap-3 bg-[#FFFDF9] border border-[#A8844A]/50 px-4 py-3 shadow-md absolute -left-6 bottom-8">
                                 <span class="w-2.5 h-2.5 rounded-full bg-[#A8844A]"></span>
                                 <div class="text-xs leading-tight">
-                                    <div class="font-semibold text-[#2B2118] tracking-[0.06em] uppercase">{{ $sec['badge_title'] ?? 'Est. 2020' }}</div>
-                                    <div class="text-[#7B6B58]">{{ $sec['badge_subtitle'] ?? 'Mirpur-6 Studio, Dhaka' }}</div>
+                                    <div class="font-semibold text-[#2B2118] tracking-[0.06em] uppercase">{{ __($sec['badge_title'] ?? 'Est. 2020') }}</div>
+                                    <div class="text-[#7B6B58]">{{ __($sec['badge_subtitle'] ?? 'Mirpur-6 Studio, Dhaka') }}</div>
                                 </div>
                             </div>
                         @endif
@@ -313,7 +313,7 @@
                         @endphp
                         @if($stTitle !== '')
                             <div class="bg-[#3A2D21]/80 border border-[#A8844A]/35 p-7 space-y-3 hover:border-[#DCC38B] transition">
-                                <div class="text-xs font-semibold tracking-[0.2em] uppercase text-[#DCC38B]">Stage {{ str_pad((string) ($sIdx + 1), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="text-xs font-semibold tracking-[0.2em] uppercase text-[#DCC38B]">{{ __('Stage') }} {{ str_pad((string) ($sIdx + 1), 2, '0', STR_PAD_LEFT) }}</div>
                                 <h3 class="font-serif text-3xl font-medium text-[#FBF7F0]">{{ $stTitle }}</h3>
                                 <div class="w-10 h-px bg-[#A8844A]"></div>
                                 @if($stDesc !== '')
@@ -537,8 +537,8 @@
                     <div class="bg-[#3A2D21] border border-[#A8844A]/35 p-5 space-y-1.5 text-sm">
                         <div class="text-[11px] uppercase tracking-[0.16em] text-[#DCC38B] font-semibold">{{ $sec['campus_label'] ?? 'Campus & Admissions Desk' }}</div>
                         <p class="text-[#F3E8D4]" style="font-family:'Hind Siliguri',sans-serif">{{ $contactAddress }}</p>
-                        <p class="text-[#CDBB9C]">Hotline: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="text-[#DCC38B] hover:underline">{{ $contactPhone }}</a></p>
-                        <p class="text-[#CDBB9C]">Email: {{ $contactEmail }}</p>
+                        <p class="text-[#CDBB9C]">{{ __('Hotline') }}: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="text-[#DCC38B] hover:underline">{{ $contactPhone }}</a></p>
+                        <p class="text-[#CDBB9C]">{{ __('Email') }}: {{ $contactEmail }}</p>
                     </div>
                 </div>
 
@@ -553,7 +553,7 @@
                             @endphp
                             @if($stepTitle !== '')
                                 <div class="p-4 border border-[#A8844A]/25 bg-[#2B2118]/60 space-y-1">
-                                    <div class="text-[11px] font-semibold tracking-[0.16em] text-[#DCC38B]">STEP {{ str_pad((string) ($stIdx + 1), 2, '0', STR_PAD_LEFT) }}</div>
+                                    <div class="text-[11px] font-semibold tracking-[0.16em] text-[#DCC38B]">{{ __('STEP') }} {{ str_pad((string) ($stIdx + 1), 2, '0', STR_PAD_LEFT) }}</div>
                                     <div class="font-serif text-xl font-medium text-[#FBF7F0]">{{ $stepTitle }}</div>
                                     @if($stepDesc !== '')
                                         <p class="text-xs text-[#CDBB9C] leading-relaxed">{{ $stepDesc }}</p>

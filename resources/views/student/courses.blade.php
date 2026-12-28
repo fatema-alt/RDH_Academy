@@ -33,7 +33,7 @@
                         </a>
                         @if($enr->course->drive_link)
                             <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
-                                {{ $enr->course->drive_link_title ?: 'Product List / Drive' }} &nearr;
+                                {{ $enr->course->drive_link_title ?: __('Product List / Drive') }} &nearr;
                             </a>
                         @endif
                     </div>
@@ -56,38 +56,38 @@
                         <a href="{{ route('learn.player', $enr->course->slug) }}" class="rdh-btn-outline w-full">{{ __('Review Lessons') }}</a>
                         @if($enr->course->drive_link)
                             <a href="{{ route('learn.course.drive', $enr->course->slug) }}" target="_blank" rel="noopener noreferrer" class="rdh-btn-outline w-full text-center">
-                                {{ $enr->course->drive_link_title ?: 'Product List / Drive' }} &nearr;
+                                {{ $enr->course->drive_link_title ?: __('Product List / Drive') }} &nearr;
                             </a>
                         @endif
                     </div>
                 @empty
-                    <p class="text-sm text-[#7B6B58] col-span-full">No completed courses yet.</p>
+                    <p class="text-sm text-[#7B6B58] col-span-full">{{ __('No completed courses yet.') }}</p>
                 @endforelse
             </div>
         </section>
 
         <section class="grid md:grid-cols-2 gap-6">
             <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6">
-                <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-[#A8844A] mb-3">Pending Verification ({{ $pendingOrders->count() }})</h2>
+                <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-[#A8844A] mb-3">{{ __('Pending Verification') }} ({{ $pendingOrders->count() }})</h2>
                 @forelse($pendingOrders as $order)
                     <div class="py-2.5 border-b last:border-0 border-[#E3D2B4] text-sm">
-                        <div class="font-medium text-[#2B2118]">Order {{ $order->order_number }}</div>
-                        <div class="text-xs text-[#7B6B58]">{{ $order->items->pluck('title')->join(', ') }} — Awaiting admin payment verification</div>
+                        <div class="font-medium text-[#2B2118]">{{ __('Order') }} {{ $order->order_number }}</div>
+                        <div class="text-xs text-[#7B6B58]">{{ $order->items->pluck('title')->join(', ') }} — {{ __('Awaiting admin payment verification') }}</div>
                     </div>
                 @empty
-                    <p class="text-xs text-[#7B6B58]">No pending course orders.</p>
+                    <p class="text-xs text-[#7B6B58]">{{ __('No pending course orders.') }}</p>
                 @endforelse
             </div>
 
             <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6">
-                <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-rose-800 mb-3">Expired / Revoked ({{ $expired->count() }})</h2>
+                <h2 class="font-medium text-xs uppercase tracking-[0.16em] text-rose-800 mb-3">{{ __('Expired / Revoked') }} ({{ $expired->count() }})</h2>
                 @forelse($expired as $enr)
                     <div class="py-2.5 border-b last:border-0 border-[#E3D2B4] text-sm">
                         <div class="font-medium text-[#2B2118]">{{ $enr->course->title }}</div>
-                        <div class="text-xs text-rose-800">Status: {{ ucfirst($enr->status) }} {{ $enr->revoked_reason ? "({$enr->revoked_reason})" : '' }}</div>
+                        <div class="text-xs text-rose-800">{{ __('Status') }}: {{ __(ucfirst($enr->status)) }} {{ $enr->revoked_reason ? "({$enr->revoked_reason})" : '' }}</div>
                     </div>
                 @empty
-                    <p class="text-xs text-[#7B6B58]">No expired or revoked courses.</p>
+                    <p class="text-xs text-[#7B6B58]">{{ __('No expired or revoked courses.') }}</p>
                 @endforelse
             </div>
         </section>

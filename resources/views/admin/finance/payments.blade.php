@@ -69,6 +69,7 @@
                     <th class="px-4 py-3">Amount</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Verified By</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-stone-100">
@@ -83,9 +84,19 @@
                         <td class="px-4 py-3 font-semibold">{{ $currency }}{{ number_format($p->amount) }}</td>
                         <td class="px-4 py-3">{{ ucfirst($p->status) }}</td>
                         <td class="px-4 py-3 text-stone-500">{{ $p->verifier?->name ?? 'Automated / Pending' }}</td>
+                        <td class="px-4 py-3 text-right">
+                            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                                <form method="POST" action="{{ route('admin.finance.payments.destroy', $p) }}" class="inline"
+                                      onsubmit="return confirm('Delete payment {{ $p->transaction_reference }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 rounded border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer">Delete</button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-6 text-center text-stone-500">No payments found.</td></tr>
+                    <tr><td colspan="7" class="px-4 py-6 text-center text-stone-500">No payments found.</td></tr>
                 @endforelse
             </tbody>
         </table>

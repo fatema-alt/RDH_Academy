@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Payment Gateway Verification — RDH Academy')
+@section('title', __('Payment Gateway Verification — RDH Academy'))
 
 @section('content')
 @php
@@ -11,12 +11,12 @@
 
 <div class="max-w-lg mx-auto px-4 py-14">
     <div class="bg-white rounded-2xl border border-stone-200 p-8 space-y-5">
-        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">Server-Verified Gateway Sandbox</span>
-        <h1 class="font-serif text-2xl font-bold">Authorize Payment</h1>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">{{ __('Server-Verified Gateway Sandbox') }}</span>
+        <h1 class="font-serif text-2xl font-bold">{{ __('Authorize Payment') }}</h1>
         <div class="text-sm space-y-1 text-stone-600">
-            <div><strong>Order:</strong> {{ $payment->order->order_number }}</div>
-            <div><strong>Transaction Ref:</strong> <code>{{ $payment->transaction_reference }}</code></div>
-            <div><strong>Amount:</strong> <span class="text-lg font-bold text-amber-700">{{ $currency }}{{ number_format($payment->amount) }}</span></div>
+            <div><strong>{{ __('Order') }}:</strong> {{ $payment->order->order_number }}</div>
+            <div><strong>{{ __('Transaction Ref') }}:</strong> <code>{{ $payment->transaction_reference }}</code></div>
+            <div><strong>{{ __('Amount') }}:</strong> <span class="text-lg font-bold text-amber-700">{{ $currency }}{{ number_format($payment->amount) }}</span></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-2">
@@ -27,7 +27,7 @@
                 <input type="hidden" name="gateway_status" value="paid">
                 <input type="hidden" name="signature" value="{{ $paidSig }}">
                 <button class="w-full py-3 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-600">
-                    Simulate Success Callback
+                    {{ __('Simulate Success Callback') }}
                 </button>
             </form>
 
@@ -38,7 +38,7 @@
                 <input type="hidden" name="gateway_status" value="failed">
                 <input type="hidden" name="signature" value="{{ $failSig }}">
                 <button class="w-full py-3 rounded-xl bg-rose-700 text-white font-semibold text-sm hover:bg-rose-600">
-                    Simulate Failed Callback
+                    {{ __('Simulate Failed Callback') }}
                 </button>
             </form>
         </div>

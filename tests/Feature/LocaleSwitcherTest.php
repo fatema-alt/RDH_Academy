@@ -40,4 +40,31 @@ class LocaleSwitcherTest extends TestCase
     {
         $this->get('/locale/fr')->assertNotFound();
     }
+
+    public function test_checkout_page_renders_in_bangla_and_english(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $student = \App\Models\User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = \App\Models\Course::firstOrFail();
+        \App\Models\Cart::create(['user_id' => $student->id, 'course_id' => $course->id, 'quantity' => 1]);
+
+        $this->actingAs($student)
+            ->withSession(['locale' => 'bn'])
+            ->get(route('checkout.show'))
+            ->assertOk()
+            ->assertSee('lang="bn"', false)
+            ->assertSee('চেকআউট ও পেমেন্ট')
+            ->assertSee('অর্ডারের সারসংক্ষেপ')
+            ->assertSee('পেমেন্ট মাধ্যম নির্বাচন করুন')
+            ->assertSee('পেমেন্ট জমা দিন ও অর্ডার সম্পন্ন করুন');
+
+        $this->actingAs($student)
+            ->withSession(['locale' => 'en'])
+            ->get(route('checkout.show'))
+            ->assertOk()
+            ->assertSee('lang="en"', false)
+            ->assertSee('Checkout &amp; Payment', false)
+            ->assertSee('Order Summary')
+            ->assertSee('Select Payment Method');
+    }
 }

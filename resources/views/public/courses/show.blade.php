@@ -16,7 +16,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
     $currency = \App\Models\Setting::getValue('currency_symbol', '৳');
     $totalLessons = $course->modules->sum(fn ($m) => $m->lessons->count());
     $totalMinutes = (int) round($course->modules->sum(fn ($m) => $m->lessons->sum('duration_seconds')) / 60);
-    $accessText = $course->access_duration_days ? $course->access_duration_days . ' days access' : 'Lifetime access';
+    $accessText = $course->access_duration_days ? __(':days days access', ['days' => $course->access_duration_days]) : __('Lifetime access');
     $user = auth()->user();
     $hasCourseAccess = $user && (
         $user->isStaff() || $user->enrollments()
@@ -101,7 +101,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                             @foreach($course->attributes as $attr)
                                 <div class="space-y-2">
                                     <div class="text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">
-                                        Choose {{ $attr['name'] }}
+                                        {{ __('Choose') }} {{ __($attr['name']) }}
                                     </div>
                                     <div class="grid {{ $isSingleAttr ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3' }} gap-2.5" data-attr-group="{{ $attr['name'] }}">
                                         @foreach($attr['values'] ?? [] as $vIdx => $val)
@@ -169,7 +169,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                         @elseif($course->variants->isNotEmpty())
                             <div class="space-y-2">
                                 <div class="text-[11px] tracking-[0.14em] uppercase font-semibold text-[#2B2118]">
-                                    Select Package / Pricing Option
+                                    {{ __('Select Package / Pricing Option') }}
                                 </div>
                                 <input type="hidden" name="course_variant_id" id="selected-variant-id" value="{{ $initialVariant->id }}">
                                 <div class="grid sm:grid-cols-2 gap-2.5" id="variant-card-group">
@@ -256,7 +256,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                     </div>
                 @endif
                 <div class="absolute bottom-5 left-5 px-4 py-2 bg-[#FFFDF9]/95 backdrop-blur border border-[#E3D2B4] text-[#2B2118] text-xs font-medium tracking-[0.06em]">
-                    {{ $totalLessons }} video lessons &middot; {{ $accessText }}
+                    {{ __(':count video lessons', ['count' => $totalLessons]) }} &middot; {{ $accessText }}
                 </div>
             </div>
         </div>
@@ -276,12 +276,12 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
             <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->delivery_format ?: __('HD video + support') }}</div>
         </div>
         <div class="py-5 px-4">
-            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">Access</div>
-            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->access_duration_days ? $course->access_duration_days . ' days' : 'Lifetime' }}</div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">{{ __('Access') }}</div>
+            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $course->access_duration_days ? __(':days days', ['days' => $course->access_duration_days]) : __('Lifetime') }}</div>
         </div>
         <div class="py-5 px-4">
-            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">Certificate</div>
-            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ $pageConfig['certificate_label'] }}</div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-[#7B6B58]">{{ __('Certificate') }}</div>
+            <div class="font-medium text-sm text-[#2B2118] mt-1">{{ __($pageConfig['certificate_label']) }}</div>
         </div>
     </div>
 </section>
@@ -293,12 +293,12 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="grid lg:grid-cols-12 gap-10 items-start">
             <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
-                <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A]">{{ $pageConfig['what_you_get_eyebrow'] }}</div>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-[#2B2118] leading-tight">{{ $pageConfig['what_you_get_heading'] }}</h2>
+                <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A]">{{ __($pageConfig['what_you_get_eyebrow']) }}</div>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-[#2B2118] leading-tight">{{ __($pageConfig['what_you_get_heading']) }}</h2>
 
                 @if(!empty($course->target_audience))
                     <div class="pt-2 space-y-2">
-                        <div class="text-xs font-medium uppercase tracking-[0.12em] text-[#2B2118]">Who it is for</div>
+                        <div class="text-xs font-medium uppercase tracking-[0.12em] text-[#2B2118]">{{ __('Who it is for') }}</div>
                         <div class="flex flex-wrap gap-2">
                             @foreach($course->target_audience as $aud)
                                 <span class="px-3.5 py-1.5 bg-[#FFFDF9] border border-[#E3D2B4] text-xs text-[#7B6B58]">{{ $aud }}</span>
@@ -328,7 +328,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 $isLongDesc = mb_strlen(strip_tags($rawDesc)) > 550;
             @endphp
             <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-7 sm:p-9 space-y-3">
-                <div class="text-[11px] font-medium uppercase tracking-[0.18em] text-[#A8844A]">Course Overview &amp; Syllabus Details</div>
+                <div class="text-[11px] font-medium uppercase tracking-[0.18em] text-[#A8844A]">{{ __('Course Overview & Syllabus Details') }}</div>
                 <div id="course-desc-box"
                      class="rdh-rich-content text-sm text-[#7B6B58] leading-relaxed max-w-none {{ $isLongDesc ? 'max-h-72 overflow-hidden relative' : '' }}">
                     {!! str_contains($rawDesc, '<') ? $rawDesc : nl2br(e($rawDesc)) !!}
@@ -338,7 +338,7 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
                 </div>
                 @if($isLongDesc)
                     <button type="button" onclick="toggleCourseDesc(this)" class="text-xs font-medium tracking-[0.1em] uppercase text-[#A8844A] hover:underline pt-1 cursor-pointer">
-                        Read full details &darr;
+                        {{ __('Read full details') }} &darr;
                     </button>
                 @endif
             </div>
@@ -352,7 +352,7 @@ function toggleCourseDesc(btn) {
     const expanded = box.classList.toggle('max-h-72');
     box.classList.toggle('overflow-hidden', expanded);
     if (fade) fade.classList.toggle('hidden', !expanded);
-    btn.innerHTML = expanded ? 'Read full details &darr;' : 'Show less &uarr;';
+    btn.innerHTML = expanded ? @json(__('Read full details') . ' &darr;') : @json(__('Show less') . ' &uarr;');
 }
 </script>
 @endif
@@ -367,11 +367,11 @@ function toggleCourseDesc(btn) {
             @endphp
             <div class="grid lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-4 space-y-2">
-                    <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#DCC38B]">{{ $pageConfig['curriculum_eyebrow'] }}</div>
+                    <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#DCC38B]">{{ __($pageConfig['curriculum_eyebrow']) }}</div>
                     <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#FBF7F0] leading-snug">{{ $module->title }}</h2>
                     <p class="text-xs text-[#CDBB9C]">
-                        {{ $module->lessons->count() }} {{ \Illuminate\Support\Str::plural('lesson', $module->lessons->count()) }}
-                        @if($modMinutes > 0) &middot; about {{ $modMinutes }} minutes @endif
+                        {{ $module->lessons->count() }} {{ __(\Illuminate\Support\Str::plural('lesson', $module->lessons->count())) }}
+                        @if($modMinutes > 0) &middot; {{ __('about :minutes minutes', ['minutes' => $modMinutes]) }} @endif
                     </p>
                 </div>
 
@@ -384,13 +384,13 @@ function toggleCourseDesc(btn) {
                                 </span>
                                 <span class="font-normal text-[#FBF7F0] truncate">{{ $lesson->title }}</span>
                                 @if($lesson->is_preview)
-                                    <span class="px-2.5 py-0.5 bg-[#DCC38B] text-[#2B2118] text-[10px] tracking-[0.08em] uppercase font-medium flex-shrink-0">Free preview</span>
+                                    <span class="px-2.5 py-0.5 bg-[#DCC38B] text-[#2B2118] text-[10px] tracking-[0.08em] uppercase font-medium flex-shrink-0">{{ __('Free preview') }}</span>
                                 @endif
                             </div>
                             <div class="flex items-center gap-3 text-xs text-[#CDBB9C] flex-shrink-0">
                                 <span>{{ $lesson->formattedDuration() }}</span>
                                 @if($lesson->is_preview && auth()->check())
-                                    <a href="{{ route('learn.player', [$course->slug, $lesson->slug]) }}" class="text-[#DCC38B] font-medium hover:underline">Watch</a>
+                                    <a href="{{ route('learn.player', [$course->slug, $lesson->slug]) }}" class="text-[#DCC38B] font-medium hover:underline">{{ __('Watch') }}</a>
                                 @endif
                             </div>
                         </div>
@@ -416,7 +416,7 @@ function toggleCourseDesc(btn) {
             </div>
         </div>
         <div class="md:col-span-8 space-y-3">
-            <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A]">Your Instructor</div>
+            <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-[#A8844A]">{{ __('Your Instructor') }}</div>
             <h2 class="font-serif text-3xl sm:text-4xl font-medium text-[#2B2118]">{{ $course->instructor->name }}</h2>
             <div class="text-xs tracking-[0.12em] uppercase font-medium text-[#A8844A]">{{ $course->instructor->title }}</div>
             <p class="text-sm text-[#7B6B58] leading-relaxed max-w-2xl">{{ $course->instructor->bio }}</p>
@@ -450,13 +450,13 @@ function toggleCourseDesc(btn) {
             <div>
                 <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#FBF7F0]">{{ $pageConfig['cta_heading'] }}</h2>
                 <p class="text-xs sm:text-sm text-[#CDBB9C] mt-1">
-                    {{ $course->title }} &middot; {{ $course->effectivePrice() > 0 ? $currency . number_format($course->effectivePrice()) : 'Free' }} &middot; {{ $accessText }}
+                    {{ $course->title }} &middot; {{ $course->effectivePrice() > 0 ? $currency . number_format($course->effectivePrice()) : __('Free') }} &middot; {{ $accessText }}
                 </p>
             </div>
             <form method="POST" action="{{ route('cart.add', $course) }}">
                 @csrf
                 <button type="submit" class="rdh-btn-gold cursor-pointer">
-                    {{ $pageConfig['cta_button_text'] ?? 'Enroll now' }}
+                    {{ __($pageConfig['cta_button_text'] ?? 'Enroll now') }}
                 </button>
             </form>
         </div>

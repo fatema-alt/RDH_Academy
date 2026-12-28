@@ -93,39 +93,39 @@
             </div>
             <button id="mark-complete-btn"
                     class="px-4 py-2 rounded-xl text-xs font-bold {{ $currentProgress?->is_completed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-stone-950 hover:bg-amber-400' }}">
-                {{ $currentProgress?->is_completed ? '✓ Completed' : 'Mark Lesson Complete' }}
+                {{ $currentProgress?->is_completed ? '✓ ' . __('Completed') : __('Mark Lesson Complete') }}
             </button>
             <form method="POST" action="{{ route('learn.session.end', $playbackSession) }}">
                 @csrf
-                <button class="px-3 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">End Playback</button>
+                <button class="px-3 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">{{ __('End Playback') }}</button>
             </form>
         </div>
 
         @if($course->drive_link)
             <div class="rounded-2xl bg-stone-900/90 border border-amber-500/40 p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Course Resources</div>
-                    <div class="font-semibold text-sm text-white mt-0.5">{{ $course->drive_link_title ?: 'Course Product List & Drive Resources' }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">{{ __('Course Resources') }}</div>
+                    <div class="font-semibold text-sm text-white mt-0.5">{{ $course->drive_link_title ?: __('Course Product List & Drive Resources') }}</div>
                 </div>
                 <a href="{{ route('learn.course.drive', $course->slug) }}" target="_blank" rel="noopener noreferrer"
                    class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400 transition">
-                    Open Google Drive &nearr;
+                    {{ __('Open Google Drive') }} &nearr;
                 </a>
             </div>
         @endif
 
         @if($lesson->resources->isNotEmpty())
             <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-5">
-                <h2 class="font-semibold text-sm text-white mb-3">Controlled Lesson Resources</h2>
+                <h2 class="font-semibold text-sm text-white mb-3">{{ __('Controlled Lesson Resources') }}</h2>
                 <div class="space-y-2">
                     @foreach($lesson->resources as $res)
                         @php($isExternalLink = in_array($res->file_type, ['drive', 'link'], true) || filter_var($res->file_path, FILTER_VALIDATE_URL))
                         <div class="flex items-center justify-between p-3 rounded-xl bg-stone-950 border border-stone-800 text-sm">
                             <span class="text-stone-200">{{ $res->title }} ({{ strtoupper($res->file_type) }})</span>
                             @if($isExternalLink)
-                                <a href="{{ route('learn.resource.download', $res) }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-400 hover:underline">Open Drive / Link &nearr;</a>
+                                <a href="{{ route('learn.resource.download', $res) }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-400 hover:underline">{{ __('Open Drive / Link') }} &nearr;</a>
                             @else
-                                <a href="{{ route('learn.resource.download', $res) }}" class="text-xs font-semibold text-amber-400 hover:underline">Download Licensed Copy</a>
+                                <a href="{{ route('learn.resource.download', $res) }}" class="text-xs font-semibold text-amber-400 hover:underline">{{ __('Download Licensed Copy') }}</a>
                             @endif
                         </div>
                     @endforeach
@@ -134,7 +134,7 @@
         @endif
 
         <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200">
-            <strong>Content Security Notice:</strong> Playback uses short-lived signed tokens (expires {{ $token->expires_at->format('H:i:s') }}), concurrent session limits, and a dynamic learner watermark. While we actively deter unauthorized sharing, no website can guarantee screen recording is 100% impossible.
+            <strong>{{ __('Content Security Notice:') }}</strong> {{ __('Playback uses short-lived signed tokens (expires :time), concurrent session limits, and a dynamic learner watermark. While we actively deter unauthorized sharing, no website can guarantee screen recording is 100% impossible.', ['time' => $token->expires_at->format('H:i:s')]) }}
         </div>
     </div>
 
@@ -142,7 +142,7 @@
         {{-- Video Completion Progress Card beside the video --}}
         <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Video Completion</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-stone-400">{{ __('Video Completion') }}</span>
                 <span id="rdh-video-pct" class="text-sm font-bold text-amber-400">{{ $currentProgress?->is_completed ? '100%' : '0%' }}</span>
             </div>
             <div class="h-2.5 w-full rounded-full bg-stone-800 overflow-hidden">
@@ -151,13 +151,13 @@
             </div>
             <div class="flex items-center justify-between text-[11px] text-stone-400">
                 <span id="rdh-video-time" class="font-mono">00:00 / {{ $lesson->formattedDuration() }}</span>
-                <span class="text-stone-500">Forward skip disabled</span>
+                <span class="text-stone-500">{{ __('Forward skip disabled') }}</span>
             </div>
         </div>
 
         <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="font-serif text-lg font-bold text-white">Course Curriculum</h2>
+            <h2 class="font-serif text-lg font-bold text-white">{{ __('Course Curriculum') }}</h2>
             @if($enrollment)
                 <span class="text-xs font-semibold text-amber-400">{{ $enrollment->completionPercentage() }}%</span>
             @endif
@@ -232,13 +232,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res.ok) {
             const data = await res.json();
             if (data.is_completed) {
-                completeBtn.textContent = '✓ Completed';
+                completeBtn.textContent = @json('✓ ' . __('Completed'));
                 completeBtn.classList.remove('bg-stone-900');
                 completeBtn.classList.add('bg-emerald-700');
                 if (sidePct) sidePct.textContent = '100%';
                 if (sideBar) sideBar.style.width = '100%';
                 if (completed && window.rdhToast) {
-                    window.rdhToast('Lesson marked as completed!');
+                    window.rdhToast(@json(__('Lesson marked as completed!')));
                 }
             }
         }

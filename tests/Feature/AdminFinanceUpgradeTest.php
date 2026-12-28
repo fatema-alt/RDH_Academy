@@ -200,4 +200,134 @@ class AdminFinanceUpgradeTest extends TestCase
             'terms' => '1',
         ])->assertSessionHasErrors('payment_method');
     }
+
+    public function test_admin_can_flexibly_change_order_payment_status(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = Course::firstOrFail();
+
+        $order = Order::create([
+            'order_number' => 'RDH-FLEX-001',
+            'user_id' => $student->id,
+            'student_name' => $student->name,
+            'student_email' => $student->email,
+            'student_phone' => '01711112222',
+            'billing_address' => 'Dhaka',
+            'subtotal' => 5000,
+            'discount_amount' => 0,
+            'total_amount' => 5000,
+            'payment_method' => 'bkash',
+            'status' => 'pending',
+        ]);
+        $order->items()->create([
+            'course_id' => $course->id,
+            'title' => $course->title,
+            'price' => 5000,
+            'quantity' => 1,
+        ]);
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'user_id' => $student->id,
+            'gateway' => 'bkash',
+            'transaction_reference' => 'FLEX-TRX-001',
+            'idempotency_key' => 'flex-key-001',
+            'amount' => 5000,
+            'currency' => 'BDT',
+            'status' => 'pending',
+        ]);
+
+        // Student cannot change status
+        $this->actingAs($student)
+            ->post(route('admin.orders.status', $order), ['status' => 'paid'])
+            ->assertForbidden();
+
+        // Admin marks pending -> paid (unlocks enrollment)
+        $this->actingAs($admin)
+            ->post(route('admin.orders.status', $order), ['status' => 'paid'])
+            ->assertRedirect();
+
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'active',
+        ]);
+
+        // Admin changes paid -> cancelled (revokes enrollment)
+        $this->actingAs($admin)
+            ->post(route('admin.orders.status', $order), ['status' => 'cancelled'])
+            ->assertRedirect();
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame('cancelled', $payment->fresh()->status);
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'revoked',
+        ]);
+
+        // Admin can switch back cancelled -> paid (re-activates enrollment)
+        $this->actingAs($admin)
+            ->post(route('admin.orders.status', $order), ['status' => 'paid'])
+            ->assertRedirect();
+
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_admin_can_delete_orders_payments_and_refunds(): void
+    {
+        $admin = User::where('email', 'admin@rdhacademy.com')->firstOrFail();
+        $student = User::where('email', 'student@rdhacademy.com')->firstOrFail();
+        $course = Course::firstOrFail();
+
+        $order = Order::create([
+            'order_number' => 'RDH-DEL-001',
+            'user_id' => $student->id,
+            'student_name' => $student->name,
+            'student_email' => $student->email,
+            'student_phone' => '01711112222',
+            'billing_address' => 'Dhaka',
+            'subtotal' => 2000,
+            'discount_amount' => 0,
+            'total_amount' => 2000,
+            'payment_method' => 'bkash',
+            'status' => 'paid',
+        ]);
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'user_id' => $student->id,
+            'gateway' => 'bkash',
+            'transaction_reference' => 'DEL-TRX-001',
+            'idempotency_key' => 'del-key-001',
+            'amount' => 2000,
+            'currency' => 'BDT',
+            'status' => 'paid',
+        ]);
+        $refund = \App\Models\Refund::create([
+            'payment_id' => $payment->id,
+            'order_id' => $order->id,
+            'amount' => 2000,
+            'reason' => 'Test refund',
+            'status' => 'processed',
+            'initiated_by' => $admin->id,
+        ]);
+
+        $this->actingAs($student)->delete(route('admin.orders.destroy', $order))->assertForbidden();
+
+        $this->actingAs($admin)->delete(route('admin.finance.refunds.destroy', $refund))->assertRedirect();
+        $this->assertDatabaseMissing('refunds', ['id' => $refund->id]);
+
+        $this->actingAs($admin)->delete(route('admin.finance.payments.destroy', $payment))->assertRedirect();
+        $this->assertDatabaseMissing('payments', ['id' => $payment->id]);
+
+        $this->actingAs($admin)->delete(route('admin.orders.destroy', $order))->assertRedirect(route('admin.orders.index'));
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+    }
 }

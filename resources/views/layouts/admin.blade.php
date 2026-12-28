@@ -81,12 +81,10 @@
         {{-- Brand Header (66px) --}}
         <div class="h-[66px] px-[18px] border-b border-[#46392C] flex items-center gap-3 flex-shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0">
-                <span class="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#B89658] border border-[#E5CFA2]/50 text-[12px] font-extrabold text-[#2B2118]">
-                    RDH
-                </span>
+                <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-9 w-auto object-contain flex-shrink-0">
                 <div class="min-w-0">
-                    <div class="text-[15px] font-bold leading-[1.1] text-[#F7F3EA] truncate">RDH Admin</div>
-                    <div class="text-[11px] text-[#B89658] truncate mt-0.5">Academy of Beautification</div>
+                    <div class="text-[14px] font-bold leading-[1.15] text-[#F7F3EA] truncate">RDH Admin</div>
+                    <div class="text-[10.5px] text-[#B89658] truncate mt-0.5">Academy of Beautification</div>
                 </div>
             </a>
         </div>
@@ -149,8 +147,8 @@
     <aside id="admin-mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-[#33291F] text-[#F7F3EA] flex flex-col border-r border-[#46392C] transform -translate-x-full transition-transform duration-200 ease-out lg:hidden">
         <div class="h-[66px] px-[18px] border-b border-[#46392C] flex items-center justify-between gap-3">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#B89658] text-[12px] font-extrabold text-[#2B2118]">RDH</span>
-                <span class="text-[15px] font-bold text-[#F7F3EA]">RDH Admin</span>
+                <img src="{{ asset('images/rdh-logo.webp') }}" alt="RDH Academy" class="h-8 w-auto object-contain flex-shrink-0">
+                <span class="text-[14px] font-bold text-[#F7F3EA]">RDH Admin</span>
             </a>
             <button type="button" onclick="toggleAdminDrawer(false)" class="p-1.5 rounded-lg text-[#EAE2D5]/80 hover:bg-white/10" aria-label="Close navigation">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

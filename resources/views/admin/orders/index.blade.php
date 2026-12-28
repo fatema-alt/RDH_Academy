@@ -42,9 +42,25 @@
                         @endif
                     </td>
                     <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $order->status === 'paid' ? 'bg-emerald-100 text-emerald-800' : ($order->status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">
-                            {{ ucfirst($order->status) }}
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $order->status === 'paid' ? 'bg-emerald-100 text-emerald-800' : ($order->status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">
+                                {{ ucfirst($order->status) }}
+                            </span>
+                            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="inline-flex items-center gap-1">
+                                    @csrf
+                                    <select name="status" aria-label="Change payment status"
+                                            class="border border-stone-300 bg-white rounded px-2 py-1 text-xs text-stone-800 focus:outline-none focus:border-[#A8844A]">
+                                        @foreach(['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'refunded' => 'Refunded', 'cancelled' => 'Cancelled'] as $val => $label)
+                                            <option value="{{ $val }}" @selected($order->status === $val)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="px-2 py-1 rounded bg-stone-800 text-white text-[11px] font-semibold hover:bg-stone-700 cursor-pointer">
+                                        Update
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-4 py-3 text-right space-x-2">
                         @if($payment && $payment->status === 'pending')
@@ -96,6 +112,14 @@
                                     <button class="px-2.5 py-1 rounded bg-amber-600 text-white text-xs font-semibold cursor-pointer">Initiate Refund</button>
                                 </form>
                             @endif
+                        @endif
+                        @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                            <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" class="inline"
+                                  onsubmit="return confirm('Delete order {{ $order->order_number }} and its related enrollments/payments?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-2.5 py-1 rounded border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer">Delete</button>
+                            </form>
                         @endif
                     </td>
                 </tr>

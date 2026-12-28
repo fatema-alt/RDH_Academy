@@ -80,7 +80,7 @@
                                 <span class="text-[10px] uppercase text-[#A8844A] mt-0.5">{{ $nextBatch->start_date?->format('M') ?? 'DEC' }}</span>
                             </div>
                             <div>
-                                <div class="text-[10px] uppercase tracking-[0.16em] text-[#A8844A] font-medium">Next Live Class</div>
+                                <div class="text-[10px] uppercase tracking-[0.16em] text-[#A8844A] font-medium">{{ __('Next Live Class') }}</div>
                                 <div class="font-medium text-sm text-[#2B2118]">{{ $nextBatch->name }}</div>
                                 <div class="text-xs text-[#7B6B58]">{{ $nextBatch->venue }}</div>
                             </div>
@@ -93,7 +93,7 @@
 
             <div class="lg:col-span-4 space-y-5">
                 <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 space-y-4">
-                    <h2 class="font-serif text-xl font-medium text-[#2B2118]">Your Progress</h2>
+                    <h2 class="font-serif text-xl font-medium text-[#2B2118]">{{ __('Your Progress') }}</h2>
                     <div class="flex items-center gap-3">
                         <div class="flex-1 h-1.5 bg-[#F0E5D1] rounded-full overflow-hidden">
                             <div class="h-full bg-[#A8844A] rounded-full" style="width: {{ $avgProgress }}%"></div>
@@ -103,50 +103,50 @@
                     <div class="grid grid-cols-2 gap-3 text-xs">
                         <div class="bg-[#FBF7F0] border border-[#E3D2B4] p-3.5">
                             <div class="font-serif text-2xl font-medium text-[#2B2118]">{{ $activeEnrollments->count() }}</div>
-                            <div class="text-[#7B6B58] mt-0.5">Active course</div>
+                            <div class="text-[#7B6B58] mt-0.5">{{ __('Active course') }}</div>
                         </div>
                         <div class="bg-[#FBF7F0] border border-[#E3D2B4] p-3.5">
                             <div class="font-serif text-2xl font-medium text-[#2B2118]">{{ $completedLessonsCount }}</div>
-                            <div class="text-[#7B6B58] mt-0.5">Lessons done</div>
+                            <div class="text-[#7B6B58] mt-0.5">{{ __('Lessons done') }}</div>
                         </div>
                         <div class="bg-[#FBF7F0] border border-[#E3D2B4] p-3.5">
                             <div class="font-serif text-2xl font-medium text-[#2B2118]">{{ $certificatesCount }}</div>
-                            <div class="text-[#7B6B58] mt-0.5">Certificates</div>
+                            <div class="text-[#7B6B58] mt-0.5">{{ __('Certificates') }}</div>
                         </div>
                         <div class="bg-[#FBF7F0] border border-[#E3D2B4] p-3.5">
                             <div class="font-serif text-2xl font-medium text-[#2B2118]">{{ $recentOrders->count() }}</div>
-                            <div class="text-[#7B6B58] mt-0.5">Orders</div>
+                            <div class="text-[#7B6B58] mt-0.5">{{ __('Orders') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 space-y-3">
-                    <h2 class="font-serif text-xl font-medium text-[#2B2118]">Finish Setting Up</h2>
+                    <h2 class="font-serif text-xl font-medium text-[#2B2118]">{{ __('Finish Setting Up') }}</h2>
                     @if(!$user->email_verified_at)
                         <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E3D2B4] text-xs">
                             <div>
-                                <div class="font-medium text-[#2B2118]">Verify your email</div>
-                                <div class="text-[#7B6B58]">Needed for certificates</div>
+                                <div class="font-medium text-[#2B2118]">{{ __('Verify your email') }}</div>
+                                <div class="text-[#7B6B58]">{{ __('Needed for certificates') }}</div>
                             </div>
                             <form method="POST" action="{{ route('student.profile.verify') }}">
                                 @csrf <input type="hidden" name="type" value="email">
-                                <button class="px-3 py-1.5 border border-[#A8844A] text-[#A8844A] font-medium hover:bg-[#A8844A] hover:text-white transition cursor-pointer">Verify</button>
+                                <button class="px-3 py-1.5 border border-[#A8844A] text-[#A8844A] font-medium hover:bg-[#A8844A] hover:text-white transition cursor-pointer">{{ __('Verify') }}</button>
                             </form>
                         </div>
                     @endif
                     <div class="flex items-center justify-between gap-2 text-xs">
                         <div>
-                            <div class="font-medium text-[#2B2118]">Devices: {{ $activeDevicesCount }} of {{ $user->max_concurrent_sessions }} in use</div>
-                            <div class="text-[#7B6B58]">{{ $latestDevice?->device_name ?? 'Active browser session' }}</div>
+                            <div class="font-medium text-[#2B2118]">{{ __('Devices') }}: {{ __(':active of :max in use', ['active' => $activeDevicesCount, 'max' => $user->max_concurrent_sessions]) }}</div>
+                            <div class="text-[#7B6B58]">{{ $latestDevice?->device_name ?? __('Active browser session') }}</div>
                         </div>
-                        <a href="{{ route('student.sessions') }}" class="px-3 py-1.5 border border-[#E3D2B4] text-[#2B2118] font-medium hover:border-[#A8844A] transition">Manage</a>
+                        <a href="{{ route('student.sessions') }}" class="px-3 py-1.5 border border-[#E3D2B4] text-[#2B2118] font-medium hover:border-[#A8844A] transition">{{ __('Manage') }}</a>
                     </div>
                 </div>
 
                 <div class="bg-[#FFFDF9] border border-[#E3D2B4] p-6 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="font-serif text-xl font-medium text-[#2B2118]">Recent Orders</h2>
-                        <a href="{{ route('student.orders') }}" class="text-[11px] font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline">View all</a>
+                        <h2 class="font-serif text-xl font-medium text-[#2B2118]">{{ __('Recent Orders') }}</h2>
+                        <a href="{{ route('student.orders') }}" class="text-[11px] font-medium uppercase tracking-[0.1em] text-[#A8844A] hover:underline">{{ __('View all') }}</a>
                     </div>
                     <div class="divide-y divide-[#E3D2B4] text-xs">
                         @forelse($recentOrders->take(3) as $order)
@@ -158,12 +158,12 @@
                                 <div class="text-right flex-shrink-0">
                                     <div class="font-medium text-[#2B2118]">{{ $currency }}{{ number_format($order->total_amount) }}</div>
                                     <div class="text-[10px] font-medium {{ $order->status === 'paid' ? 'text-emerald-700' : ($order->status === 'pending' ? 'text-[#A8844A]' : 'text-rose-700') }}">
-                                        {{ ucfirst($order->status) }}
+                                        {{ __(ucfirst($order->status)) }}
                                     </div>
                                 </div>
                             </div>
                         @empty
-                            <p class="text-[#7B6B58] py-2">No orders yet.</p>
+                            <p class="text-[#7B6B58] py-2">{{ __('No orders yet.') }}</p>
                         @endforelse
                     </div>
                 </div>

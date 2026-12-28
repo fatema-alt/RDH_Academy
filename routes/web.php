@@ -238,6 +238,18 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::post('/finance/payment-settings', [AdminFinanceController::class, 'updatePaymentSettings'])
         ->middleware('staff:settings.manage|content.manage')
         ->name('finance.payment-settings.update');
+    Route::post('/orders/{order}/status', [AdminCommerceController::class, 'updateOrderStatus'])
+        ->middleware('staff:payments.verify|orders.manage')
+        ->name('orders.status');
+    Route::delete('/orders/{order}', [AdminCommerceController::class, 'destroyOrder'])
+        ->middleware('staff:payments.verify|orders.manage')
+        ->name('orders.destroy');
+    Route::delete('/finance/payments/{payment}', [AdminCommerceController::class, 'destroyPayment'])
+        ->middleware('staff:payments.verify|orders.manage')
+        ->name('finance.payments.destroy');
+    Route::delete('/finance/refunds/{refund}', [AdminCommerceController::class, 'destroyRefund'])
+        ->middleware('staff:payments.refund.approve|orders.manage')
+        ->name('finance.refunds.destroy');
     Route::post('/payments/{payment}/verify', [AdminCommerceController::class, 'verifyManualPayment'])
         ->middleware('staff:payments.verify|orders.manage')
         ->name('payments.verify');

@@ -8,13 +8,13 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
             </div>
             <div>
-                <h3 class="font-serif text-base font-bold text-white">Please Confirm</h3>
+                <h3 class="font-serif text-base font-bold text-white">{{ __('Please Confirm') }}</h3>
                 <p id="rdh-confirm-message" class="text-xs text-stone-300 mt-1 leading-relaxed"></p>
             </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-            <button type="button" id="rdh-confirm-cancel" class="px-4 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">Cancel</button>
-            <button type="button" id="rdh-confirm-ok" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400">Confirm</button>
+            <button type="button" id="rdh-confirm-cancel" class="px-4 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">{{ __('Cancel') }}</button>
+            <button type="button" id="rdh-confirm-ok" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400">{{ __('Confirm') }}</button>
         </div>
     </div>
 </div>
@@ -24,8 +24,8 @@
         <h3 id="rdh-prompt-message" class="font-serif text-base font-bold text-white"></h3>
         <input type="text" id="rdh-prompt-input" class="w-full rounded-xl border border-stone-700 bg-stone-950 text-stone-100 px-3.5 py-2 text-xs focus:border-amber-500 focus:outline-none">
         <div class="flex justify-end gap-2 pt-1">
-            <button type="button" id="rdh-prompt-cancel" class="px-4 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">Cancel</button>
-            <button type="button" id="rdh-prompt-ok" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400">Apply</button>
+            <button type="button" id="rdh-prompt-cancel" class="px-4 py-2 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800">{{ __('Cancel') }}</button>
+            <button type="button" id="rdh-prompt-ok" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400">{{ __('Apply') }}</button>
         </div>
     </div>
 </div>

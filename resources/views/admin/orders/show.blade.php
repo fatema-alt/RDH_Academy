@@ -6,9 +6,36 @@
 @php($currency = \App\Models\Setting::getValue('currency_symbol', '৳'))
 
 <div class="space-y-6 text-xs">
-    <div class="flex justify-between items-center">
-        <span class="text-stone-500">Placed {{ $order->created_at->format('d M Y, H:i') }} · Status: <strong class="text-stone-900">{{ ucfirst($order->status) }}</strong></span>
-        <a href="{{ route('admin.orders.index') }}" class="text-amber-700 font-semibold hover:underline">&larr; Back to Orders</a>
+    <div class="flex flex-wrap justify-between items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="text-stone-500">Placed {{ $order->created_at->format('d M Y, H:i') }} · Status: <strong class="text-stone-900">{{ ucfirst($order->status) }}</strong></span>
+            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="inline-flex items-center gap-1.5">
+                    @csrf
+                    <select name="status" class="border border-stone-300 bg-white rounded px-2.5 py-1 text-xs text-stone-800 focus:outline-none focus:border-[#A8844A]">
+                        @foreach(['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'refunded' => 'Refunded', 'cancelled' => 'Cancelled'] as $val => $label)
+                            <option value="{{ $val }}" @selected($order->status === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="px-3 py-1 rounded bg-stone-900 text-white text-xs font-semibold hover:bg-stone-700 cursor-pointer">
+                        Update Status
+                    </button>
+                </form>
+            @endif
+        </div>
+        <div class="flex items-center gap-3">
+            @if(auth()->user()->hasAnyPermission('payments.verify|orders.manage'))
+                <form method="POST" action="{{ route('admin.orders.destroy', $order) }}"
+                      onsubmit="return confirm('Delete order {{ $order->order_number }} and its related enrollments/payments?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-3 py-1 rounded border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer">
+                        Delete Order
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route('admin.orders.index') }}" class="text-amber-700 font-semibold hover:underline">&larr; Back to Orders</a>
+        </div>
     </div>
 
     <div class="grid lg:grid-cols-3 gap-6">

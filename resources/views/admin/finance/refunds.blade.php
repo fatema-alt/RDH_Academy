@@ -38,12 +38,20 @@
                             </span>
                             @if($r->gateway_refund_reference)<div class="font-mono mt-1">Ref: {{ $r->gateway_refund_reference }}</div>@endif
                         </td>
-                        <td class="px-4 py-3 text-right">
+                        <td class="px-4 py-3 text-right space-x-1.5">
                             @if($r->status === 'pending_approval' && auth()->user()->hasAnyPermission('payments.refund.approve|orders.manage'))
                                 <form method="POST" action="{{ route('admin.refunds.approve', $r) }}" class="inline-flex items-center gap-1.5">
                                     @csrf
                                     <input type="text" name="gateway_refund_reference" placeholder="Manual Gateway Ref" class="rounded-lg border px-2 py-1 w-36">
                                     <button class="px-2.5 py-1 rounded-lg bg-rose-700 text-white font-semibold cursor-pointer">Approve &amp; Revoke</button>
+                                </form>
+                            @endif
+                            @if(auth()->user()->hasAnyPermission('payments.refund.approve|orders.manage'))
+                                <form method="POST" action="{{ route('admin.finance.refunds.destroy', $r) }}" class="inline"
+                                      onsubmit="return confirm('Delete refund record #{{ $r->id }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 font-semibold hover:bg-rose-50 cursor-pointer">Delete</button>
                                 </form>
                             @endif
                         </td>

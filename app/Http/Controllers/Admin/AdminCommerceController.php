@@ -44,6 +44,140 @@ class AdminCommerceController extends Controller
         return back()->with('status', "Payment {$payment->transaction_reference} marked as {$status}.");
     }
 
+    public function updateOrderStatus(Request $request, Order $order, PaymentVerificationService $service): RedirectResponse
+    {
+        $newStatus = $request->validate([
+            'status' => ['required', 'in:pending,paid,failed,refunded,cancelled'],
+        ])['status'];
+
+        $oldStatus = $order->status;
+
+        if ($oldStatus === $newStatus) {
+            return back()->with('status', "Order {$order->order_number} is already {$newStatus}.");
+        }
+
+        $payment = $order->payments()->latest('id')->first();
+
+        if ($newStatus === 'paid') {
+            if ($payment) {
+                $service->verifyAndCompletePayment($payment, 'paid', [
+                    'status_changed_by_admin' => auth()->user()->email,
+                ], auth()->user());
+            } else {
+                DB::transaction(function () use ($order, $oldStatus, $request) {
+                    $order->update(['status' => 'paid']);
+                    foreach ($order->items as $item) {
+                        $durationDays = $item->variant?->access_duration_days ?? $item->course?->access_duration_days;
+                        Enrollment::updateOrCreate(
+                            ['user_id' => $order->user_id, 'course_id' => $item->course_id],
+                            [
+                                'course_variant_id' => $item->course_variant_id,
+                                'order_id' => $order->id,
+                                'batch_id' => $item->batch_id,
+                                'status' => 'active',
+                                'enrolled_at' => now(),
+                                'expires_at' => $durationDays ? now()->addDays($durationDays) : null,
+                                'revoked_reason' => null,
+                            ]
+                        );
+                    }
+                    AuditLog::record('order.status_updated', $order, ['from' => $oldStatus, 'to' => 'paid'], auth()->id(), $request);
+                });
+            }
+
+            return back()->with('status', "Order {$order->order_number} updated to Paid and course access unlocked.");
+        }
+
+        DB::transaction(function () use ($order, $payment, $oldStatus, $newStatus, $request) {
+            $order->update(['status' => $newStatus]);
+
+            if ($payment) {
+                $payment->update([
+                    'status' => $newStatus,
+                    'gateway_payload' => array_merge($payment->gateway_payload ?? [], [
+                        'status_changed_by_admin' => auth()->user()->email,
+                        'status_changed_at' => now()->toIso8601String(),
+                    ]),
+                ]);
+            }
+
+            if ($oldStatus === 'paid' || $order->enrollments()->where('status', 'active')->exists()) {
+                $order->enrollments()
+                    ->where('status', 'active')
+                    ->update([
+                        'status' => 'revoked',
+                        'revoked_reason' => "Order status changed to {$newStatus} by admin",
+                    ]);
+            }
+
+            AuditLog::record('order.status_updated', $order, [
+                'from' => $oldStatus,
+                'to' => $newStatus,
+            ], auth()->id(), $request);
+        });
+
+        return back()->with('status', "Order {$order->order_number} status updated from {$oldStatus} to {$newStatus}.");
+    }
+
+    public function destroyOrder(Request $request, Order $order): RedirectResponse
+    {
+        $orderNumber = $order->order_number;
+        $orderId = $order->id;
+
+        DB::transaction(function () use ($order, $orderId, $orderNumber, $request) {
+            $order->enrollments()->delete();
+            AuditLog::record('order.deleted', null, [
+                'deleted_order_id' => $orderId,
+                'order_number' => $orderNumber,
+                'student_email' => $order->student_email,
+                'total_amount' => $order->total_amount,
+            ], auth()->id(), $request);
+            $order->delete();
+        });
+
+        return redirect()->route('admin.orders.index')->with('status', "Order {$orderNumber} and its related records have been deleted.");
+    }
+
+    public function destroyPayment(Request $request, Payment $payment): RedirectResponse
+    {
+        $ref = $payment->transaction_reference;
+        $paymentId = $payment->id;
+        $order = $payment->order;
+
+        DB::transaction(function () use ($payment, $paymentId, $ref, $order, $request) {
+            AuditLog::record('payment.deleted', null, [
+                'deleted_payment_id' => $paymentId,
+                'transaction_reference' => $ref,
+                'amount' => $payment->amount,
+                'order_id' => $order?->id,
+            ], auth()->id(), $request);
+
+            $payment->delete();
+
+            if ($order && !$order->payments()->where('status', 'paid')->exists() && $order->status === 'paid') {
+                $order->update(['status' => 'pending']);
+            }
+        });
+
+        return back()->with('status', "Payment {$ref} deleted.");
+    }
+
+    public function destroyRefund(Request $request, Refund $refund): RedirectResponse
+    {
+        $refundId = $refund->id;
+
+        DB::transaction(function () use ($refund, $refundId, $request) {
+            AuditLog::record('refund.deleted', null, [
+                'deleted_refund_id' => $refundId,
+                'order_id' => $refund->order_id,
+                'amount' => $refund->amount,
+            ], auth()->id(), $request);
+            $refund->delete();
+        });
+
+        return back()->with('status', "Refund #{$refundId} deleted.");
+    }
+
     public function syncEpsPayment(
         Request $request,
         Payment $payment,

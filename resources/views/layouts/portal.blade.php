@@ -90,7 +90,7 @@
                                             <div class="flex items-center justify-between gap-2 mt-1">
                                                 <span class="text-[10px] text-[#A8844A]">{{ $n->created_at->diffForHumans() }}</span>
                                                 @if($n->action_url)
-                                                    <a href="{{ $n->action_url }}" class="text-[10px] font-medium text-[#A8844A] hover:underline">Open &rarr;</a>
+                                                    <a href="{{ $n->action_url }}" class="text-[10px] font-medium text-[#A8844A] hover:underline">{{ __('Open') }} &rarr;</a>
                                                 @endif
                                             </div>
                                         </div>
