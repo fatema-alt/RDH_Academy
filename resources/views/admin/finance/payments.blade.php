@@ -90,7 +90,10 @@
                                       onsubmit="return confirm('Delete payment {{ $p->transaction_reference }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1 rounded border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer">Delete</button>
+                                    <button type="submit" title="Delete payment" aria-label="Delete payment"
+                                            class="inline-flex items-center justify-center p-1.5 rounded border border-rose-300 text-rose-700 hover:bg-rose-50 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12zM10 11v6M14 11v6"/></svg>
+                                    </button>
                                 </form>
                             @endif
                         </td>

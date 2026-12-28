@@ -179,14 +179,14 @@
                                     <button type="button"
                                             onclick="document.getElementById('edit-coupon-{{ $coupon->id }}').classList.toggle('hidden')"
                                             class="px-2.5 py-1 rounded-lg border border-[#A8844A] text-[#A8844A] hover:bg-[#A8844A] hover:text-white transition cursor-pointer">
-                                        Edit
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4 12.362-12.303z"/></svg>
                                     </button>
                                     <form method="POST" action="{{ route('admin.coupons.destroy', $coupon) }}"
                                           onsubmit="return confirm('Delete coupon {{ $coupon->code }}? Existing orders will retain their recorded discount.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition cursor-pointer">
-                                            Delete
+                                        <button type="submit" title="Delete" aria-label="Delete" class="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12zM10 11v6M14 11v6"/></svg>
                                         </button>
                                     </form>
                                 </div>

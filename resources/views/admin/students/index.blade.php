@@ -54,7 +54,9 @@
                                     @endforeach
                                 </select>
                                 <input type="date" name="expires_at" value="{{ $enr->expires_at?->format('Y-m-d') }}" class="rounded border border-stone-300 px-2 py-1">
-                                <button class="px-2.5 py-1 rounded bg-stone-900 text-white font-semibold">Update</button>
+                                <button title="Update" aria-label="Update" class="inline-flex items-center justify-center p-1.5 rounded bg-stone-900 text-white hover:bg-stone-700 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
                             </div>
                         </form>
                     @endforeach

@@ -64,7 +64,9 @@
                                     <option value="{{ $st }}" @selected($session->status === $st)>{{ ucfirst($st) }}</option>
                                 @endforeach
                             </select>
-                            <button class="px-2.5 py-1 rounded-lg bg-stone-950 text-amber-300 font-semibold cursor-pointer">Update</button>
+                            <button title="Update" aria-label="Update" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-stone-950 text-amber-300 hover:bg-stone-800 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </form>
                     </div>
                 @empty

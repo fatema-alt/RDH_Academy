@@ -618,7 +618,9 @@
                                                             <input type="url" name="drive_url" value="{{ $resource->file_path }}" placeholder="Google Drive / external link" class="flex-1 min-w-[200px] rounded border border-stone-300 px-2.5 py-1">
                                                         @endif
                                                         <input type="file" name="file" class="text-[11px] text-stone-600 max-w-[190px]" title="Optional replacement file">
-                                                        <button type="submit" class="px-2.5 py-1 rounded bg-stone-900 text-amber-400 font-semibold">Update</button>
+                                                        <button type="submit" title="Update" aria-label="Update" class="inline-flex items-center justify-center p-1.5 rounded bg-stone-900 text-amber-400 hover:bg-stone-800 cursor-pointer">
+                                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                        </button>
                                                     </form>
                                                     <div class="flex items-center justify-between text-[11px] text-stone-400">
                                                         <span class="truncate">{{ $resource->file_path }}</span>
