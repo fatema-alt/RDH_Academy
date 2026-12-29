@@ -62,7 +62,7 @@ class LessonDriveLinkTest extends TestCase
             ->get(route('learn.player', [$course->slug, $lesson->slug]))
             ->assertOk()
             ->assertSee('Bridal Product List Images (DRIVE)')
-            ->assertSee('Open Drive / Link');
+            ->assertSee('ড্রাইভ / লিংক খুলুন');
 
         $this->actingAs($student)
             ->get(route('learn.resource.download', $resource))
@@ -128,7 +128,7 @@ class LessonDriveLinkTest extends TestCase
             ->get(route('learn.player', [$course->slug, $lesson->slug]))
             ->assertOk()
             ->assertSee('Full Course Product List')
-            ->assertSee('Open Google Drive');
+            ->assertSee('গুগল ড্রাইভ খুলুন');
 
         $this->actingAs($student)
             ->get(route('learn.course.drive', $course->slug))

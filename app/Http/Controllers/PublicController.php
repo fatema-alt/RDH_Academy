@@ -99,12 +99,21 @@ class PublicController extends Controller
             $query->orderBy('sort_order')->latest();
         }
 
+        $filteredCourseTitles = ($categorySlug || $typeSlug || $search)
+            ? (clone $query)->pluck('title')->all()
+            : null;
+
         $courses = $query->paginate(12)->withQueryString();
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
         $courseTypes = CourseType::all();
+        $testimonials = Testimonial::where('is_featured', true)
+            ->when($filteredCourseTitles !== null, fn ($q) => $q->whereIn('course_title', $filteredCourseTitles))
+            ->orderBy('sort_order')
+            ->take(6)
+            ->get();
         $pageSections = $builder->getSectionsForPage('courses');
 
-        return view('public.courses.index', compact('courses', 'categories', 'courseTypes', 'pageSections'));
+        return view('public.courses.index', compact('courses', 'categories', 'courseTypes', 'testimonials', 'pageSections'));
     }
 
     public function courseShow(Course $course): View

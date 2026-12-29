@@ -244,7 +244,7 @@ class RdhAcademySpecificationTest extends TestCase
     {
         $this->get(route('free-session.show', ['utm_source' => 'facebook', 'utm_campaign' => 'free_session_ads']))
             ->assertOk()
-            ->assertSee('Book Your Free Session Seat')
+            ->assertSee('ফ্রি সেশনের সিট বুক করুন')
             ->assertSee('name="password"', false)
             ->assertSee('rdhTrackEvent');
 
@@ -352,8 +352,8 @@ class RdhAcademySpecificationTest extends TestCase
         // Should show Pro Upgrade Alert on dashboard and courses
         $this->actingAs($student)->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('Pro Upgrade Alert')
-            ->assertSee('Upgrade to Pro Courses');
+            ->assertSee('প্রো আপগ্রেড অ্যালার্ট')
+            ->assertSee('প্রো কোর্সে আপগ্রেড করুন');
 
         // Once student enrolls in a paid course, alert disappears
         Enrollment::create([
@@ -463,5 +463,14 @@ class RdhAcademySpecificationTest extends TestCase
             ->assertOk()
             ->assertSee('Nanoplastia Hair Treatment Master Class (Recorded Course)')
             ->assertDontSee('Online Beautification Course');
+    }
+
+    public function test_all_courses_page_displays_student_reviews_section(): void
+    {
+        $this->get(route('courses.index'))
+            ->assertOk()
+            ->assertSee('id="course-reviews"', false)
+            ->assertSee('Maliha Chowdhury')
+            ->assertSee('Nusrat Jahan');
     }
 }

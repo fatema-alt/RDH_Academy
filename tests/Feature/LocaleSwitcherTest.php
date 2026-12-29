@@ -9,39 +9,26 @@ class LocaleSwitcherTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_users_can_switch_between_bangla_and_english_locales(): void
+    public function test_website_renders_in_bangla_only_and_english_switch_is_removed(): void
     {
-        $this->from(route('home'))
-            ->get(route('locale.switch', 'bn'))
-            ->assertRedirect(route('home'))
-            ->assertCookie('rdh_locale', 'bn');
-
-        $this->withSession(['locale' => 'bn'])
-            ->get(route('home'))
+        $this->get(route('home'))
             ->assertOk()
             ->assertSee('lang="bn"', false)
             ->assertSee('কোর্সসমূহ')
-            ->assertSee('ফ্রি সেশন');
+            ->assertSee('ফ্রি সেশন')
+            ->assertDontSee('/locale/en');
 
-        $this->from(route('home'))
-            ->get(route('locale.switch', 'en'))
-            ->assertRedirect(route('home'))
-            ->assertCookie('rdh_locale', 'en');
+        $this->get('/locale/en')->assertNotFound();
+        $this->get('/locale/bn')->assertNotFound();
 
         $this->withSession(['locale' => 'en'])
-            ->get(route('home'))
+            ->get(route('home', ['lang' => 'en']))
             ->assertOk()
-            ->assertSee('lang="en"', false)
-            ->assertSee('Free Session')
-            ->assertSee('Courses');
+            ->assertSee('lang="bn"', false)
+            ->assertSee('কোর্সসমূহ');
     }
 
-    public function test_unsupported_locale_returns_not_found(): void
-    {
-        $this->get('/locale/fr')->assertNotFound();
-    }
-
-    public function test_checkout_page_renders_in_bangla_and_english(): void
+    public function test_checkout_page_renders_in_bangla(): void
     {
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
         $student = \App\Models\User::where('email', 'student@rdhacademy.com')->firstOrFail();
@@ -49,7 +36,6 @@ class LocaleSwitcherTest extends TestCase
         \App\Models\Cart::create(['user_id' => $student->id, 'course_id' => $course->id, 'quantity' => 1]);
 
         $this->actingAs($student)
-            ->withSession(['locale' => 'bn'])
             ->get(route('checkout.show'))
             ->assertOk()
             ->assertSee('lang="bn"', false)
@@ -57,14 +43,5 @@ class LocaleSwitcherTest extends TestCase
             ->assertSee('অর্ডারের সারসংক্ষেপ')
             ->assertSee('পেমেন্ট মাধ্যম নির্বাচন করুন')
             ->assertSee('পেমেন্ট জমা দিন ও অর্ডার সম্পন্ন করুন');
-
-        $this->actingAs($student)
-            ->withSession(['locale' => 'en'])
-            ->get(route('checkout.show'))
-            ->assertOk()
-            ->assertSee('lang="en"', false)
-            ->assertSee('Checkout &amp; Payment', false)
-            ->assertSee('Order Summary')
-            ->assertSee('Select Payment Method');
     }
 }

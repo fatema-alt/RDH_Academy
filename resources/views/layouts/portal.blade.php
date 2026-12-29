@@ -46,12 +46,6 @@
             </nav>
 
             <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[10px] font-medium tracking-wider shrink-0" role="group" aria-label="Language">
-                    <a href="{{ route('locale.switch', 'bn') }}"
-                       class="px-2 py-1 rounded-full whitespace-nowrap transition {{ app()->getLocale() === 'bn' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
-                    <a href="{{ route('locale.switch', 'en') }}"
-                       class="px-2 py-1 rounded-full whitespace-nowrap transition {{ app()->getLocale() === 'en' ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
-                </div>
                 <div class="relative shrink-0">
                     <button type="button" onclick="toggleBellDropdown()" id="bell-btn"
                             class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#3A2D21] border border-[#A8844A]/45 text-[#F3E8D4] hover:text-[#DCC38B] hover:border-[#DCC38B] transition grid place-items-center cursor-pointer"

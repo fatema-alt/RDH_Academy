@@ -82,12 +82,6 @@
             </nav>
 
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 {{ $isBn ? 'text-xs sm:text-sm tracking-normal' : 'text-[11px] sm:text-xs tracking-[0.08em] sm:tracking-[0.12em] uppercase' }}">
-                <div class="inline-flex items-center rounded-full border border-[#A8844A]/45 bg-[#1E1610]/80 p-0.5 text-[11px] sm:text-xs font-medium tracking-normal shrink-0" role="group" aria-label="Language">
-                    <a href="{{ route('locale.switch', 'bn') }}"
-                       class="px-2 sm:px-3 py-1 rounded-full whitespace-nowrap transition {{ $isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">বাংলা</a>
-                    <a href="{{ route('locale.switch', 'en') }}"
-                       class="px-2 sm:px-3 py-1 rounded-full whitespace-nowrap transition {{ !$isBn ? 'bg-[#A8844A] text-white' : 'text-[#CDBB9C] hover:text-[#FBF7F0]' }}">EN</a>
-                </div>
                 @auth
                     @if(auth()->user()->isStaff())
                         <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-block px-3.5 py-2 rounded-full border border-[#DCC38B]/50 text-[#DCC38B] hover:bg-[#DCC38B] hover:text-[#2B2118] transition font-medium whitespace-nowrap">{{ __('Admin') }}</a>

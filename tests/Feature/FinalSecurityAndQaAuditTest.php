@@ -108,11 +108,11 @@ class FinalSecurityAndQaAuditTest extends TestCase
             ->assertDontSee('SUPER_SECRET_HASH_KEY');
     }
 
-    public function test_bengali_and_english_locale_rendering_works(): void
+    public function test_bangla_locale_rendering_works(): void
     {
-        $this->get(route('locale.switch', 'bn'))->assertRedirect();
-        $this->get(route('home'))->assertOk();
-        $this->get(route('locale.switch', 'en'))->assertRedirect();
-        $this->get(route('home'))->assertOk();
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('lang="bn"', false);
+        $this->get('/locale/en')->assertNotFound();
     }
 }

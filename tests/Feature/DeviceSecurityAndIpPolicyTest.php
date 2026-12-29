@@ -184,15 +184,15 @@ class DeviceSecurityAndIpPolicyTest extends TestCase
             ->withCookie(DeviceSecurityService::COOKIE_NAME, $raw2)
             ->get(route('learn.player', [$this->course->slug, $this->lesson->slug]))
             ->assertOk()
-            ->assertSee('Another Playback Session Is Active')
-            ->assertSee('End Previous Session');
+            ->assertSee('অন্য একটি প্লেব্যাক সেশন চালু আছে')
+            ->assertSee('পূর্বের সেশন বন্ধ করুন ও এখানে চালান');
 
         // Takeover ends Device 1 session and starts playback on Device 2
         $this->actingAs($this->student)
             ->withCookie(DeviceSecurityService::COOKIE_NAME, $raw2)
             ->get(route('learn.player', [$this->course->slug, $this->lesson->slug, 'takeover' => 1]))
             ->assertOk()
-            ->assertDontSee('Another Playback Session Is Active');
+            ->assertDontSee('অন্য একটি প্লেব্যাক সেশন চালু আছে');
 
         $this->assertNotNull($dev1->playbackSessions()->first()->ended_at);
 
