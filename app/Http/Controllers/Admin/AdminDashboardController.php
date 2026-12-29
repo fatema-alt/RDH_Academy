@@ -11,12 +11,14 @@ use App\Models\DeviceSession;
 use App\Models\Enrollment;
 use App\Models\IpChangeLog;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PlaybackLog;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\AdminAnalyticsService;
 use App\Services\EpsPaymentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -226,5 +228,26 @@ class AdminDashboardController extends Controller
             ->update(['read_at' => now()]);
 
         return back()->with('status', 'All staff notifications marked as read.');
+    }
+
+    public function pollNotifications(): JsonResponse
+    {
+        $user = auth()->user();
+        $latest = UserNotification::where('user_id', $user->id)->latest('id')->first();
+        $unreadCount = UserNotification::where('user_id', $user->id)->whereNull('read_at')->count();
+        $pendingPayments = $user->hasAnyPermission(['payments.view', 'orders.manage'])
+            ? Payment::where('status', 'pending')->count()
+            : 0;
+        $openTickets = $user->hasAnyPermission(['support.view', 'support.manage'])
+            ? SupportTicket::whereIn('status', ['open', 'in_progress'])->count()
+            : 0;
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'alerts_count' => $pendingPayments + $openTickets + $unreadCount,
+            'latest_id' => $latest?->id ?? 0,
+            'latest_title' => $latest?->title,
+            'latest_message' => $latest?->message,
+        ]);
     }
 }

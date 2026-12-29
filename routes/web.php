@@ -107,6 +107,7 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     Route::delete('/devices/{registeredDevice}', [StudentController::class, 'removeRegisteredDevice'])->name('devices.remove');
     Route::post('/playback/{activePlaybackSession}/end', [StudentController::class, 'endPlaybackSession'])->name('playback.end');
     Route::get('/notifications', [StudentController::class, 'notifications'])->name('notifications');
+    Route::get('/notifications/poll', [StudentController::class, 'pollNotifications'])->name('notifications.poll');
     Route::post('/notifications/read', [StudentController::class, 'markNotificationsRead'])->name('notifications.read');
     Route::get('/tickets', [StudentController::class, 'tickets'])->name('tickets');
     Route::post('/tickets', [StudentController::class, 'storeTicket'])->name('tickets.store');
@@ -128,6 +129,7 @@ Route::middleware(['auth', 'staff:admin.dashboard'])->prefix('admin')->name('adm
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/account', [AdminDashboardController::class, 'account'])->name('account.edit');
     Route::put('/account/password', [AdminDashboardController::class, 'updatePassword'])->name('account.password.update');
+    Route::get('/notifications/poll', [AdminDashboardController::class, 'pollNotifications'])->name('notifications.poll');
     Route::post('/notifications/read', [AdminDashboardController::class, 'markNotificationsRead'])->name('notifications.read');
 
     Route::middleware('staff:courses.view|courses.manage')->group(function () {

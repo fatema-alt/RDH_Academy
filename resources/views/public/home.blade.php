@@ -9,6 +9,8 @@
     $contactEmail = \App\Models\Setting::getValue('contact_email', 'info@rdhacademyofbeautification.com');
     $contactAddress = \App\Models\Setting::getValue('contact_address', 'বাসা-২৬, রোড-০২, ব্লক-ডি, মিরপুর-৬, ঢাকা');
     $sectionsToRender = $pageSections ?? app(\App\Services\LandingPageBuilderService::class)->homeDefaultSections();
+    $heroSection = collect($sectionsToRender)->firstWhere('type', 'home_hero');
+    $heroImageUrl = asset(ltrim($heroSection['image'] ?? '/images/hero-salon.jpg', '/'));
 
     $testimonialPayload = $testimonials->map(fn ($t) => [
         'quote' => '“' . $t->quote . '”',
@@ -17,6 +19,10 @@
         'initial' => mb_strtoupper(mb_substr(trim($t->student_name), 0, 1)) ?: 'R',
     ])->values();
 @endphp
+
+@push('head')
+    <link rel="preload" as="image" href="{{ $heroImageUrl }}" fetchpriority="high">
+@endpush
 
 <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
     <defs>
@@ -48,6 +54,9 @@
         <header class="relative overflow-hidden pt-20 pb-24 sm:pt-32 sm:pb-44 text-center bg-[#2B2118]">
             <img src="{{ asset(ltrim($sec['image'] ?? '/images/hero-salon.jpg', '/')) }}"
                  alt="{{ $sec['heading'] ?? 'RDH Academy of Beautification Studio' }}"
+                 fetchpriority="high"
+                 loading="eager"
+                 decoding="async"
                  class="rdh-hero-kenburns absolute inset-0 w-full h-full object-cover object-center">
             <div class="absolute inset-0 bg-gradient-to-b from-[#2B2118]/75 via-[#2B2118]/50 to-[#2B2118]/90"></div>
             <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(25,17,11,0.55)_0%,rgba(25,17,11,0)_72%)] pointer-events-none"></div>
@@ -236,6 +245,7 @@
                             <div class="aspect-[3/4] rounded-t-full rounded-b-[40px] overflow-hidden outline outline-1 outline-[#A8844A] outline-offset-[8px] mb-6 transition duration-300 group-hover:-translate-y-1.5 relative bg-gradient-to-br"
                                  style="background: linear-gradient(170deg, {{ $st['from'] }}, {{ $st['to'] }});">
                                 <img src="{{ $archImage }}" alt="{{ $type->name }}"
+                                     loading="lazy" decoding="async"
                                      class="w-full h-full object-cover object-center transition duration-500 group-hover:scale-105">
                             </div>
                             <h3 class="font-serif text-[28px] font-medium text-[#2B2118] group-hover:text-[#A8844A] transition">{{ __($type->name) }}</h3>
@@ -288,6 +298,7 @@
                     <div class="relative w-full max-w-[340px] aspect-[3/4] rounded-t-full rounded-b-[6px] outline outline-1 outline-[#A8844A] outline-offset-[10px] bg-gradient-to-br from-[#bf9d63] to-[#5b4126]">
                         <img src="{{ asset(ltrim($sec['image'] ?? '/images/founder-award-2025.webp', '/')) }}"
                              alt="{{ $sec['name'] ?? $founder->name }}"
+                             loading="lazy" decoding="async"
                              class="w-full h-full object-cover rounded-t-full rounded-b-[6px]">
                         @if(!empty($sec['seal_text']))
                             <div class="absolute -right-5 sm:-right-10 bottom-8 w-28 h-28 rounded-full bg-[#FFFDF9] border border-[#A8844A] outline outline-1 outline-[#A8844A] -outline-offset-[6px] grid place-items-center text-center font-serif italic text-[13px] leading-tight p-3 text-[#2B2118] shadow-md">

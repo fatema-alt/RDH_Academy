@@ -5,12 +5,8 @@
     $ctaText = $ctaText ?? 'ভিডিও গাইড দেখুন ↓';
     $ctaUrl = trim((string) ($ctaUrl ?? '#course-guide-video'));
     $delayMs = max(0, (int) ($delayMs ?? 2000));
-    $position = ($position ?? 'bottom-right') === 'bottom-left' ? 'bottom-left' : 'bottom-right';
+    $position = ($position ?? 'bottom-left') === 'bottom-right' ? 'bottom-right' : 'bottom-left';
     $bgStyle = $bgStyle ?? 'ivory';
-
-    $posClass = $position === 'bottom-left'
-        ? 'sm:left-6 sm:right-auto'
-        : 'sm:left-auto sm:right-6';
 
     $surfaceClass = match ($bgStyle) {
         'champagne' => 'bg-[#F0E5D1]/95 border-[#A8844A]/45 text-[#2B2118]',
@@ -43,22 +39,48 @@
     .rdh-play-pulse {
         animation: rdhPlayPulse 2.8s ease-in-out infinite;
     }
+    .rdh-fg-wrap {
+        position: fixed;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: 16px;
+        right: auto;
+        z-index: 35;
+        max-width: min(360px, calc(100vw - 96px));
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+        transition: opacity .4s ease-out, transform .4s cubic-bezier(.2,.8,.2,1);
+    }
+    @media (min-width: 640px) {
+        .rdh-fg-wrap {
+            bottom: max(24px, env(safe-area-inset-bottom));
+            left: 24px;
+        }
+    }
+    .rdh-fg-wrap.is-visible {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+    }
 </style>
 @endonce
 
 <aside id="{{ $popupId }}"
        role="status"
        aria-live="polite"
-       class="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 right-3 {{ $posClass }} sm:bottom-6 sm:w-[360px] z-30 opacity-0 translate-y-4 pointer-events-none transition-all duration-500 ease-out">
-    <div class="relative backdrop-blur-md border rounded-2xl shadow-[0_18px_45px_-12px_rgba(43,33,24,0.28)] overflow-hidden {{ $surfaceClass }}">
+       class="rdh-fg-wrap">
+    {{-- Expanded Card --}}
+    <div data-rdh-fg-card="{{ $popupId }}"
+         class="relative backdrop-blur-md border rounded-2xl shadow-[0_18px_45px_-12px_rgba(43,33,24,0.28)] overflow-hidden {{ $surfaceClass }}">
         <div class="h-1 w-full bg-gradient-to-r from-[#A8844A] via-[#DCC38B] to-[#A8844A]"></div>
 
         <button type="button"
-                data-rdh-fg-close="{{ $popupId }}"
-                aria-label="নোটিফিকেশন বন্ধ করুন"
+                data-rdh-fg-min="{{ $popupId }}"
+                aria-label="{{ __('Minimize') }}"
+                title="{{ __('Minimize') }}"
                 class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full inline-flex items-center justify-center transition cursor-pointer {{ $closeBtnClass }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                <path d="M18 6 6 18M6 6l12 12"/>
+                <path d="M5 12h14"/>
             </svg>
         </button>
 
@@ -104,6 +126,20 @@
             </div>
         </div>
     </div>
+
+    {{-- Minimized Pill --}}
+    <button type="button"
+            data-rdh-fg-pill="{{ $popupId }}"
+            aria-label="{{ $heading !== '' ? $heading : __('Open guide') }}"
+            class="hidden items-center gap-2.5 pl-2 pr-3.5 py-2 rounded-full border backdrop-blur-md shadow-[0_12px_30px_-8px_rgba(43,33,24,0.32)] cursor-pointer transition hover:scale-[1.02] {{ $surfaceClass }}">
+        <span class="rdh-play-pulse w-8 h-8 rounded-full border flex items-center justify-center shrink-0 {{ $iconBadgeClass }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+            </svg>
+        </span>
+        <span class="text-xs font-semibold truncate max-w-[170px] {{ $titleClass }}">{{ $heading }}</span>
+    </button>
 </aside>
 
 <script>
@@ -116,26 +152,38 @@
         if (!toast || toast.dataset.rdhBound) return;
         toast.dataset.rdhBound = '1';
 
-        const closeBtn = toast.querySelector(`[data-rdh-fg-close="${popupId}"]`);
+        const card = toast.querySelector(`[data-rdh-fg-card="${popupId}"]`);
+        const pill = toast.querySelector(`[data-rdh-fg-pill="${popupId}"]`);
+        const minBtn = toast.querySelector(`[data-rdh-fg-min="${popupId}"]`);
         const ctaBtn = toast.querySelector(`[data-rdh-fg-cta="${popupId}"]`);
-        let dismissed = false;
 
         const showToast = () => {
-            if (dismissed) return;
-            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-            toast.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            toast.classList.add('is-visible');
         };
 
-        const hideToast = () => {
-            dismissed = true;
-            toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-            toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        const minimizeToast = () => {
+            if (card) card.classList.add('hidden');
+            if (pill) {
+                pill.classList.remove('hidden');
+                pill.classList.add('inline-flex');
+            }
+        };
+
+        const expandToast = () => {
+            if (pill) {
+                pill.classList.add('hidden');
+                pill.classList.remove('inline-flex');
+            }
+            if (card) card.classList.remove('hidden');
         };
 
         setTimeout(showToast, delayMs);
 
-        if (closeBtn) {
-            closeBtn.addEventListener('click', hideToast);
+        if (minBtn) {
+            minBtn.addEventListener('click', minimizeToast);
+        }
+        if (pill) {
+            pill.addEventListener('click', expandToast);
         }
 
         if (ctaBtn && ctaBtn.tagName === 'BUTTON') {
@@ -150,7 +198,7 @@
                     target.classList.add('scroll-mt-24');
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-                hideToast();
+                minimizeToast();
             });
         }
     };

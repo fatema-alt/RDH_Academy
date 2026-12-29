@@ -17,6 +17,7 @@ use App\Services\PaymentVerificationService;
 use App\Services\SessionSecurityService;
 use App\Services\UpgradeAlertService;
 use App\Services\VideoSecurityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -263,6 +264,21 @@ class StudentController extends Controller
     {
         UserNotification::where('user_id', auth()->id())->whereNull('read_at')->update(['read_at' => now()]);
         return back()->with('status', 'All notifications marked as read.');
+    }
+
+    public function pollNotifications(): JsonResponse
+    {
+        $userId = auth()->id();
+        $latest = UserNotification::where('user_id', $userId)->latest('id')->first();
+        $unreadCount = UserNotification::where('user_id', $userId)->whereNull('read_at')->count();
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'alerts_count' => $unreadCount,
+            'latest_id' => $latest?->id ?? 0,
+            'latest_title' => $latest?->title,
+            'latest_message' => $latest?->message,
+        ]);
     }
 
     public function tickets(): View

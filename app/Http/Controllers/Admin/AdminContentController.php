@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\Testimonial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -76,9 +77,15 @@ class AdminContentController extends Controller
 
     public function updateSettings(Request $request): RedirectResponse
     {
+        $request->validate([
+            'notification_sound_enabled' => ['nullable', 'in:0,1'],
+            'notification_sound_file' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac,webm,flac', 'max:5120'],
+        ]);
+
         $keys = [
             'site_name', 'site_tagline', 'primary_color', 'accent_color',
             'contact_phone', 'contact_email', 'contact_address',
+            'support_phone', 'whatsapp_number', 'messenger_url',
             'hero_title', 'hero_subtitle', 'footer_about',
             'facebook_url', 'instagram_url', 'youtube_url',
             'meta_pixel_id', 'ga4_id', 'gtm_id', 'stape_server_url', 'tiktok_pixel_id',
@@ -88,12 +95,35 @@ class AdminContentController extends Controller
             'max_registered_devices', 'max_concurrent_playback', 'new_device_otp_required',
             'student_device_removal_allowed', 'ip_monitoring_enabled', 'ip_change_notification_enabled',
             'ip_alert_threshold_24h', 'playback_session_ttl_minutes', 'ip_log_retention_days',
+            'notification_sound_enabled',
         ];
 
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 Setting::setValue($key, $request->input($key));
             }
+        }
+
+        if ($request->boolean('remove_notification_sound')) {
+            $oldPath = Setting::getValue('notification_sound_path');
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            Setting::setValue('notification_sound_path', null, 'notifications');
+            Setting::setValue('notification_sound_name', null, 'notifications');
+        }
+
+        if ($request->hasFile('notification_sound_file')) {
+            $oldPath = Setting::getValue('notification_sound_path');
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+
+            $file = $request->file('notification_sound_file');
+            $path = $file->store('sounds', 'public');
+
+            Setting::setValue('notification_sound_path', $path, 'notifications');
+            Setting::setValue('notification_sound_name', $file->getClientOriginalName(), 'notifications');
         }
 
         AuditLog::record('settings.updated', null, ['updated_by' => auth()->user()->email]);

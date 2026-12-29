@@ -225,11 +225,9 @@
                             <svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
-                            @if($headerAlertsCount > 0)
-                                <span class="absolute -top-0.5 -right-0.5 inline-flex min-w-[14px] h-[14px] items-center justify-center rounded-full bg-[#A86B64] px-1 text-[9px] font-bold text-white">
-                                    {{ $headerAlertsCount > 99 ? '99+' : $headerAlertsCount }}
-                                </span>
-                            @endif
+                            <span id="rdh-notif-badge" class="absolute -top-0.5 -right-0.5 inline-flex min-w-[14px] h-[14px] items-center justify-center rounded-full bg-[#A86B64] px-1 text-[9px] font-bold text-white {{ $headerAlertsCount > 0 ? '' : 'hidden' }}">
+                                {{ $headerAlertsCount > 99 ? '99+' : $headerAlertsCount }}
+                            </span>
                         </summary>
                         <div class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[#EAE2D5] bg-white shadow-xl overflow-hidden z-40 text-xs">
                             <div class="px-4 py-3 border-b border-[#EAE2D5] bg-[#F7F3EA]/60 flex items-center justify-between gap-2">
@@ -377,6 +375,13 @@
             }
         });
     </script>
+    @include('partials.notification-sound', [
+        'pollUrl' => route('admin.notifications.poll'),
+        'userId' => $user->id,
+        'initialLatestId' => $staffNotifications->first()?->id ?? 0,
+        'initialAlertsCount' => $headerAlertsCount,
+        'maxBadge' => 99,
+    ])
     @include('partials.in-app-dialogs')
 </body>
 </html>

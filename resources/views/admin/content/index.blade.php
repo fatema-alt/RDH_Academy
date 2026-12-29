@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="grid lg:grid-cols-2 gap-6 text-sm">
-    <form method="POST" action="{{ route('admin.content.settings.update') }}" class="bg-white rounded-xl border border-stone-200 p-5 space-y-3">
+    <form method="POST" action="{{ route('admin.content.settings.update') }}" enctype="multipart/form-data" class="bg-white rounded-xl border border-stone-200 p-5 space-y-3">
         @csrf
         <h2 class="font-semibold text-base">Website & Brand Settings</h2>
         <div>
@@ -28,6 +28,20 @@
             <div>
                 <label class="block text-xs font-semibold mb-1">Contact Email</label>
                 <input type="text" name="contact_email" value="{{ $settings['contact_email'] ?? '' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-semibold mb-1">WhatsApp Number</label>
+                <input type="text" name="whatsapp_number" value="{{ $settings['whatsapp_number'] ?? '' }}" placeholder="e.g. 01816692116" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1">Support Phone (Optional)</label>
+                <input type="text" name="support_phone" value="{{ $settings['support_phone'] ?? '' }}" placeholder="Defaults to Contact Phone" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1">Messenger URL (Optional)</label>
+                <input type="text" name="messenger_url" value="{{ $settings['messenger_url'] ?? '' }}" placeholder="https://m.me/yourpage" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
             </div>
         </div>
         <div class="pt-2 border-t border-stone-100">
@@ -142,6 +156,53 @@
                     <input type="number" min="2" name="playback_session_ttl_minutes" value="{{ $settings['playback_session_ttl_minutes'] ?? '10' }}" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
                 </div>
             </div>
+        </div>
+        @php
+            $soundEnabled = ($settings['notification_sound_enabled'] ?? '1') === '1';
+            $soundPath = $settings['notification_sound_path'] ?? null;
+            $soundName = $settings['notification_sound_name'] ?? ($soundPath ? basename($soundPath) : null);
+            $soundUrl = ($soundPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($soundPath))
+                ? \Illuminate\Support\Facades\Storage::disk('public')->url($soundPath)
+                : null;
+        @endphp
+        <div class="pt-3 border-t border-stone-100 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold text-amber-700">Notification Sound</div>
+                    <p class="text-[11px] text-stone-500">Play an alert sound when a new notification arrives in the Admin Panel or Student Portal.</p>
+                </div>
+                <button type="button" onclick="window.rdhPlayNotificationSound && window.rdhPlayNotificationSound(true)" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 cursor-pointer">
+                    Test Sound
+                </button>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 items-start">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Sound Alerts</label>
+                    <select name="notification_sound_enabled" class="w-full rounded-lg border border-stone-300 px-2 py-1.5">
+                        <option value="1" @selected($soundEnabled)>Enabled</option>
+                        <option value="0" @selected(!$soundEnabled)>Disabled</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold mb-1">Upload Custom Sound (MP3, WAV, OGG, M4A, AAC, WebM, FLAC — max 5 MB)</label>
+                    <input type="file" name="notification_sound_file" accept=".mp3,.wav,.ogg,.m4a,.aac,.webm,.flac,audio/*"
+                           class="w-full rounded-lg border border-stone-300 px-2.5 py-1 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-amber-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-amber-800 hover:file:bg-amber-100">
+                </div>
+            </div>
+            @if($soundUrl)
+                <div class="rounded-lg border border-stone-200 bg-stone-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                        <div class="text-[11px] font-semibold text-stone-700 truncate">Current Sound: {{ $soundName }}</div>
+                        <audio controls preload="none" src="{{ $soundUrl }}" class="h-8 max-w-full"></audio>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-700 cursor-pointer select-none shrink-0">
+                        <input type="checkbox" name="remove_notification_sound" value="1" class="rounded border-stone-300 text-rose-600">
+                        <span>Remove &amp; use default chime</span>
+                    </label>
+                </div>
+            @else
+                <div class="text-[11px] text-stone-500">Using built-in default notification chime. Upload any audio file above to customize it.</div>
+            @endif
         </div>
         <button class="px-4 py-2 rounded-lg bg-stone-950 text-amber-400 border border-amber-500/30 text-xs font-semibold">Save Settings</button>
     </form>

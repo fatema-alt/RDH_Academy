@@ -1,15 +1,22 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" translate="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title>@yield('title', \App\Models\Setting::getValue('site_name', 'RDH Academy of Beautification'))</title>
     <meta name="description" content="@yield('meta_description', \App\Models\Setting::getValue('site_tagline', 'Certified Beauty, Makeup & Skincare Training'))">
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/rdh-logo.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+    @php
+        $googleFontsUrl = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&family=Pinyon+Script&display=swap';
+    @endphp
+    <link rel="preload" as="style" href="{{ $googleFontsUrl }}">
+    <link href="{{ $googleFontsUrl }}" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="{{ $googleFontsUrl }}" rel="stylesheet"></noscript>
+    @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -44,7 +51,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <a href="{{ route('home') }}" class="flex items-center shrink-0">
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-10 sm:h-14 w-auto object-contain">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" width="140" height="56" decoding="async" class="h-10 sm:h-14 w-auto object-contain">
                 </a>
             </div>
 
@@ -149,7 +156,7 @@
         <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 text-sm">
             <div class="lg:col-span-4 space-y-3.5 min-w-0">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="h-12 w-auto object-contain shrink-0">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" width="120" height="48" loading="lazy" decoding="async" class="h-12 w-auto object-contain shrink-0">
                     <span class="leading-none">
                         <span class="block font-serif text-xl font-medium tracking-[0.12em] text-[#FBF7F0]">RDH</span>
                         <span class="block text-[9px] tracking-[0.18em] uppercase text-[#CDBB9C] mt-1">Academy of Beautification</span>
@@ -187,7 +194,7 @@
         @if(app(\App\Services\EpsPaymentService::class)->isEnabled())
             <div class="border-t border-[#A8844A]/20 py-4 px-4">
                 <div class="max-w-4xl mx-auto flex justify-center">
-                    <img src="{{ asset('images/eps-footer-dark.png') }}" alt="Verified by EPS Payment Gateway" class="w-full max-w-3xl h-auto rounded">
+                    <img src="{{ asset('images/eps-footer-dark.png') }}" alt="Verified by EPS Payment Gateway" width="768" height="100" loading="lazy" decoding="async" class="w-full max-w-3xl h-auto rounded">
                 </div>
             </div>
         @endif
@@ -198,6 +205,7 @@
             </div>
         </div>
     </footer>
+    @include('partials.floating-support')
     @include('partials.in-app-dialogs')
 </body>
 </html>

@@ -491,12 +491,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     el.value = saved[name];
                 }
                 if (el) {
-                    el.addEventListener('input', () => {
+                    const handleFieldUpdate = () => {
                         const cur = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
                         cur[name] = el.value;
                         sessionStorage.setItem(draftKey, JSON.stringify(cur));
                         scheduleCapture();
-                    });
+                    };
+                    el.addEventListener('input', handleFieldUpdate);
+                    el.addEventListener('change', handleFieldUpdate);
                 }
             });
             if (saved.payment_method) {

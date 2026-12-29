@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" translate="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title>@yield('title', __('Student Portal — RDH Academy'))</title>
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,11 +59,9 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                             <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
-                        @if($unreadCount > 0)
-                            <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DCC38B] text-[#2B2118] text-[10px] font-bold flex items-center justify-center">
-                                {{ $unreadCount > 9 ? '9+' : $unreadCount }}
-                            </span>
-                        @endif
+                        <span id="rdh-notif-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DCC38B] text-[#2B2118] text-[10px] font-bold flex items-center justify-center {{ $unreadCount > 0 ? '' : 'hidden' }}">
+                            {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                        </span>
                     </button>
 
                     <div id="bell-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#FFFDF9] border border-[#E3D2B4] text-[#2B2118] shadow-2xl overflow-hidden z-50">
@@ -165,6 +164,15 @@
         }
     });
     </script>
+    @if($portalUser)
+        @include('partials.notification-sound', [
+            'pollUrl' => route('student.notifications.poll'),
+            'userId' => $portalUser->id,
+            'initialLatestId' => $portalNotifications->first()?->id ?? 0,
+            'initialAlertsCount' => $unreadCount,
+            'maxBadge' => 9,
+        ])
+    @endif
     @include('partials.in-app-dialogs')
 </body>
 </html>

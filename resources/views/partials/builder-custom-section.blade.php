@@ -331,7 +331,7 @@
         'ctaText' => $sec['cta_text'] ?? 'ভিডিও গাইড দেখুন ↓',
         'ctaUrl' => $sec['cta_url'] ?? '#course-guide-video',
         'delayMs' => $sec['delay_ms'] ?? 2000,
-        'position' => $sec['position'] ?? 'bottom-right',
+        'position' => 'bottom-left',
         'bgStyle' => $bg,
     ])
 @endif
