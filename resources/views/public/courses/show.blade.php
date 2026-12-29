@@ -247,15 +247,19 @@ window.dataLayer.push(@json(app(\App\Services\DataLayerService::class)->viewItem
         </div>
 
         <div class="lg:col-span-6">
-            <div class="relative overflow-hidden bg-gradient-to-br from-[#E6D2B2] to-[#B68E58] shadow-md aspect-square max-w-[460px] mx-auto border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[10px]">
+            <div data-rdh-zoom-frame class="rdh-zoom-frame relative overflow-hidden bg-gradient-to-br from-[#E6D2B2] to-[#B68E58] shadow-md aspect-square max-w-[460px] mx-auto border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[10px]">
                 @if($course->thumbnail)
-                    <img src="{{ asset('storage/' . $course->thumbnail) }}" alt="{{ $course->title }}" class="w-full h-full object-cover">
+                    <img src="{{ asset('storage/' . $course->thumbnail) }}" alt="{{ $course->title }}" class="w-full h-full object-cover rdh-zoom-img">
+                    <span data-rdh-zoom-badge class="rdh-zoom-badge lg:hidden">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+                        <span data-rdh-zoom-label>{{ __('Tap to zoom') }}</span>
+                    </span>
                 @else
                     <div class="w-full h-full flex items-center justify-center p-8 text-center">
                         <span class="font-serif text-3xl font-medium text-white">{{ $course->title }}</span>
                     </div>
                 @endif
-                <div class="absolute bottom-5 left-5 px-4 py-2 bg-[#FFFDF9]/95 backdrop-blur border border-[#E3D2B4] text-[#2B2118] text-xs font-medium tracking-[0.06em]">
+                <div class="absolute bottom-5 left-5 px-4 py-2 bg-[#FFFDF9]/95 backdrop-blur border border-[#E3D2B4] text-[#2B2118] text-xs font-medium tracking-[0.06em] pointer-events-none">
                     {{ __(':count video lessons', ['count' => $totalLessons]) }} &middot; {{ $accessText }}
                 </div>
             </div>
@@ -407,12 +411,16 @@ function toggleCourseDesc(btn) {
 <section class="rdh-marble-bg py-16 border-b border-[#E3D2B4]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-10 items-center">
         <div class="md:col-span-4 flex justify-center">
-            <div class="w-full max-w-[280px] aspect-[3/4] rounded-t-full rounded-b-[6px] overflow-hidden bg-[#2B2118] outline outline-1 outline-[#A8844A] outline-offset-[8px]">
+            <div data-rdh-zoom-frame class="rdh-zoom-frame relative w-full max-w-[280px] aspect-[3/4] rounded-t-full rounded-b-[6px] overflow-hidden bg-[#2B2118] outline outline-1 outline-[#A8844A] outline-offset-[8px]">
                 @if($course->instructor->photo)
-                    <img src="{{ asset('storage/' . $course->instructor->photo) }}" alt="{{ $course->instructor->name }}" class="w-full h-full object-cover">
+                    <img src="{{ asset('storage/' . $course->instructor->photo) }}" alt="{{ $course->instructor->name }}" class="w-full h-full object-cover rdh-zoom-img">
                 @else
-                    <img src="{{ asset('images/founder-award-2025.webp') }}" alt="{{ $course->instructor->name }}" class="w-full h-full object-cover">
+                    <img src="{{ asset('images/founder-award-2025.webp') }}" alt="{{ $course->instructor->name }}" class="w-full h-full object-cover rdh-zoom-img">
                 @endif
+                <span data-rdh-zoom-badge class="rdh-zoom-badge lg:hidden" style="top: auto; bottom: 12px; right: 50%; transform: translateX(50%);">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+                    <span data-rdh-zoom-label>{{ __('Tap to zoom') }}</span>
+                </span>
             </div>
         </div>
         <div class="md:col-span-8 space-y-3">
@@ -463,4 +471,82 @@ function toggleCourseDesc(btn) {
     </div>
 </section>
 @endif
+
+<style>
+    .rdh-zoom-frame {
+        cursor: zoom-in;
+        touch-action: manipulation;
+        user-select: none;
+    }
+    .rdh-zoom-frame.is-zoomed {
+        cursor: zoom-out;
+    }
+    .rdh-zoom-img {
+        transition: transform .42s cubic-bezier(.2,.8,.2,1);
+        will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .rdh-zoom-frame:hover .rdh-zoom-img {
+            transform: scale(1.06);
+        }
+    }
+    .rdh-zoom-frame.is-zoomed .rdh-zoom-img {
+        transform: scale(1.18) !important;
+    }
+    .rdh-zoom-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 9999px;
+        background: rgba(43, 33, 24, 0.82);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(220, 195, 139, 0.45);
+        color: #DCC38B;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        transition: opacity .25s ease;
+    }
+</style>
+
+<script>
+(() => {
+    const tapLabel = @json(__('Tap to zoom'));
+    const resetLabel = @json(__('Tap to reset zoom'));
+    const frames = document.querySelectorAll('[data-rdh-zoom-frame]');
+    if (!frames.length) return;
+
+    frames.forEach((frame) => {
+        const img = frame.querySelector('.rdh-zoom-img');
+        if (!img) return;
+        const label = frame.querySelector('[data-rdh-zoom-label]');
+
+        frame.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const zoomed = frame.classList.toggle('is-zoomed');
+            if (label) {
+                label.textContent = zoomed ? resetLabel : tapLabel;
+            }
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        frames.forEach((frame) => {
+            if (!frame.contains(e.target) && frame.classList.contains('is-zoomed')) {
+                frame.classList.remove('is-zoomed');
+                const label = frame.querySelector('[data-rdh-zoom-label]');
+                if (label) label.textContent = tapLabel;
+            }
+        });
+    });
+})();
+</script>
 @endsection
