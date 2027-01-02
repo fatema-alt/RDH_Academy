@@ -13,7 +13,12 @@
             <input type="text" name="site_name" value="{{ $settings['site_name'] ?? '' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
         </div>
         <div>
-            <label class="block text-xs font-semibold mb-1">Hero Title</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold">Hero Title</label>
+                <a href="{{ route('admin.landing-builder', ['page' => 'home']) }}" class="text-[11px] font-semibold text-amber-700 hover:underline">
+                    Edit Full Home Page in Visual Builder &rarr;
+                </a>
+            </div>
             <input type="text" name="hero_title" value="{{ $settings['hero_title'] ?? '' }}" class="w-full rounded-lg border border-stone-300 px-3 py-1.5">
         </div>
         <div>

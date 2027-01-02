@@ -51,7 +51,7 @@
     @endif
 
     @if($sec['type'] === 'home_hero')
-        <header class="relative overflow-hidden pt-20 pb-24 sm:pt-28 sm:pb-40 text-center lg:text-left bg-[#1A130D]">
+        <header data-section-id="{{ $sec['id'] ?? '' }}" class="relative overflow-hidden pt-20 pb-24 sm:pt-28 sm:pb-40 text-center lg:text-left bg-[#1A130D]">
             <img src="{{ asset(ltrim($sec['image'] ?? '/images/hero-founder.jpg', '/')) }}"
                  alt="{{ $sec['heading'] ?? 'RDH Academy of Beautification Studio' }}"
                  fetchpriority="high"
@@ -60,14 +60,13 @@
                  class="rdh-hero-kenburns absolute inset-0 w-full h-full object-cover object-[78%_15%] lg:object-right">
             <div class="absolute inset-0 bg-gradient-to-b from-[#1A130D]/75 via-[#1A130D]/55 to-[#1A130D]/90 lg:bg-gradient-to-r lg:from-[#1A130D]/90 lg:via-[#1A130D]/55 lg:to-transparent"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-[#2B2118]/85 via-transparent to-[#2B2118]/30 pointer-events-none"></div>
-            <div class="hidden sm:block absolute inset-5 md:inset-8 border border-[#DCC38B]/20 pointer-events-none"></div>
 
             <div class="max-w-6xl mx-auto px-6 relative z-10">
                 <div class="max-w-2xl mx-auto lg:mx-0">
                     <div class="rdh-hero-stagger inline-flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4" style="--rdh-delay: 0ms;">
                         <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60"></span>
                         <span class="text-[10px] sm:text-[11px] font-medium tracking-[0.26em] uppercase text-[#DCC38B]">
-                            {{ __('Certified Beauty & Makeup Academy') }}
+                            {{ __($sec['eyebrow'] ?? 'Certified Beauty & Makeup Academy') }}
                         </span>
                         <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60 lg:hidden"></span>
                     </div>
@@ -109,7 +108,7 @@
         </header>
 
     @elseif($sec['type'] === 'home_trust_cards')
-        <div class="relative z-20 -mt-10 sm:-mt-16 pb-2 sm:pb-4">
+        <div data-section-id="{{ $sec['id'] ?? '' }}" class="relative z-20 -mt-10 sm:-mt-16 pb-2 sm:pb-4">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 <div class="rdh-reveal relative bg-[#FFFDF9] border border-[#E3D2B4] shadow-[0_10px_24px_rgba(43,33,24,0.08)] pt-7 pb-4 px-3 sm:pt-10 sm:pb-6 sm:px-5 text-center mt-3 sm:mt-0 hover:-translate-y-1 hover:border-[#A8844A]/60 transition duration-300" data-delay="0">
                     <div class="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2 w-9 h-10 sm:w-12 sm:h-14 rounded-t-full bg-[#FFFDF9] border border-[#E3D2B4] outline outline-1 outline-[#DCC38B] -outline-offset-[3px] sm:-outline-offset-4 grid place-items-center text-[#A8844A]">
@@ -150,7 +149,7 @@
         </div>
 
     @elseif($sec['type'] === 'home_courses')
-        <section id="courses" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
+        <section id="courses" data-section-id="{{ $sec['id'] ?? '' }}" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
             <svg class="hidden md:block absolute -left-10 top-10 w-64 h-96 text-[#2B2118] opacity-[0.06] blur-[3px] pointer-events-none -rotate-12" aria-hidden="true">
                 <use href="#rdh-leaf"/>
             </svg>
@@ -198,7 +197,7 @@
         </section>
 
     @elseif($sec['type'] === 'home_arches')
-        <section id="learn" class="bg-[#F0E5D1] py-20 sm:py-24">
+        <section id="learn" data-section-id="{{ $sec['id'] ?? '' }}" class="bg-[#F0E5D1] py-20 sm:py-24">
             <div class="max-w-6xl mx-auto px-6">
                 <div class="rdh-reveal rdh-section-title text-center mb-14">
                     <h2 class="font-editorial font-serif text-[clamp(32px,4.4vw,52px)] font-semibold tracking-[0.02em] text-[#2B2118]">
@@ -259,7 +258,7 @@
         </section>
 
     @elseif($sec['type'] === 'home_split_banners')
-        <div class="grid md:grid-cols-2">
+        <div data-section-id="{{ $sec['id'] ?? '' }}" class="grid md:grid-cols-2">
             <div class="rdh-reveal bg-gradient-to-br from-[#F0E5D1] to-[#E6D6B9] px-[8%] py-16 sm:py-20 min-h-[300px] flex flex-col justify-center items-start gap-4">
                 <h2 class="font-serif text-[clamp(30px,3.6vw,44px)] font-medium text-[#2B2118] leading-tight">
                     {{ __($sec['left_heading'] ?? 'Crafted for life’s special moments') }}
@@ -286,7 +285,7 @@
         </div>
 
     @elseif($sec['type'] === 'home_founder' && $founder)
-        <section id="about" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
+        <section id="about" data-section-id="{{ $sec['id'] ?? '' }}" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
             <svg class="hidden md:block absolute -left-12 top-16 w-60 h-72 text-[#A8844A] opacity-55 pointer-events-none" viewBox="0 0 220 280" fill="none" aria-hidden="true">
                 <path d="M0 30C65 40 110 85 85 145C60 205 115 235 45 265C20 275 5 255 0 225" stroke="currentColor" stroke-width="1.2"/>
             </svg>
@@ -334,7 +333,7 @@
         </section>
 
     @elseif($sec['type'] === 'home_stories' && $testimonialPayload->isNotEmpty())
-        <section id="stories" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
+        <section id="stories" data-section-id="{{ $sec['id'] ?? '' }}" class="rdh-marble-bg relative overflow-hidden py-20 sm:py-24">
             <div class="rdh-gold-blob rdh-float-slow hidden sm:block w-36 h-48 -left-20 top-14 opacity-90"></div>
             <svg class="hidden md:block absolute -right-10 bottom-8 w-56 h-72 text-[#A8844A] opacity-55 pointer-events-none" viewBox="0 0 220 280" fill="none" aria-hidden="true">
                 <path d="M220 35C155 45 120 95 140 155C160 215 95 235 160 268" stroke="currentColor" stroke-width="1.2"/>
@@ -387,7 +386,7 @@
         </section>
 
     @elseif($sec['type'] === 'home_faq_contact')
-        <section id="contact" class="bg-[#F0E5D1] py-20 sm:py-24">
+        <section id="contact" data-section-id="{{ $sec['id'] ?? '' }}" class="bg-[#F0E5D1] py-20 sm:py-24">
             <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-14 items-start">
                 <div class="rdh-reveal">
                     <h2 class="font-editorial font-serif text-[36px] sm:text-[42px] font-semibold text-[#2B2118] mb-6">

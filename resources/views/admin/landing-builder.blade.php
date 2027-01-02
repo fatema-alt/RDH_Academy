@@ -41,10 +41,10 @@
             Studio Engine
         </span>
 
-        <div class="hidden md:flex items-center gap-1.5 ml-2 pl-3 border-l border-white/10">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Page:</span>
+        <div class="flex items-center gap-1.5 ml-1 sm:ml-2 pl-2 sm:pl-3 border-l border-white/10">
+            <span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider text-stone-400">Page:</span>
             <select onchange="if(this.value) window.location.href=this.value;"
-                    class="bg-[#1a1f2e] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white font-medium focus:outline-none focus:border-[#DCC38B]">
+                    class="bg-[#1a1f2e] border border-white/10 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs text-white font-medium focus:outline-none focus:border-[#DCC38B] max-w-[150px] sm:max-w-none">
                 @foreach($pages as $slug => $meta)
                     <option value="{{ route('admin.landing-builder', ['page' => $slug]) }}" @selected($activePage === $slug)>
                         {{ $meta['label'] }} ({{ $meta['url'] }})
@@ -93,6 +93,19 @@
     </div>
 </header>
 
+@if(session('status'))
+    <div id="builder-flash" class="shrink-0 bg-emerald-500/15 border-b border-emerald-500/30 px-4 py-2 text-xs text-emerald-300 flex items-center justify-between gap-3">
+        <span>{{ session('status') }}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-200 hover:text-white cursor-pointer">&times;</button>
+    </div>
+@endif
+@if($errors->any())
+    <div id="builder-error" class="shrink-0 bg-rose-500/15 border-b border-rose-500/30 px-4 py-2 text-xs text-rose-300 flex items-center justify-between gap-3">
+        <span>{{ $errors->first() }}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-200 hover:text-white cursor-pointer">&times;</button>
+    </div>
+@endif
+
 {{-- 3-Pane Studio Workspace --}}
 <div class="flex-1 flex min-h-0 overflow-hidden">
 
@@ -100,15 +113,15 @@
     <aside class="w-72 shrink-0 bg-[#131722] border-r border-white/10 flex flex-col min-h-0">
         <div class="grid grid-cols-3 border-b border-white/10 text-xs font-medium">
             <button type="button" onclick="setLeftTab('elements')" id="ltab-elements"
-                    class="py-3 text-center border-b-2 border-[#DCC38B] text-white cursor-pointer">Elements</button>
+                    class="py-3 text-center border-b-2 border-transparent text-stone-400 hover:text-white cursor-pointer">Elements</button>
             <button type="button" onclick="setLeftTab('sections')" id="ltab-sections"
-                    class="py-3 text-center border-b-2 border-transparent text-stone-400 hover:text-white cursor-pointer">Sections</button>
+                    class="py-3 text-center border-b-2 border-[#DCC38B] text-white cursor-pointer">Sections</button>
             <button type="button" onclick="setLeftTab('history')" id="ltab-history"
                     class="py-3 text-center border-b-2 border-transparent text-stone-400 hover:text-white cursor-pointer">History</button>
         </div>
 
         {{-- Elements Tab --}}
-        <div id="lpanel-elements" class="flex-1 overflow-y-auto studio-scroll p-3.5 space-y-5">
+        <div id="lpanel-elements" class="hidden flex-1 overflow-y-auto studio-scroll p-3.5 space-y-5">
             <div>
                 <input type="text" id="widget-search" oninput="filterWidgets(this.value)" placeholder="Search 15 widgets & elements..."
                        class="w-full rounded-lg bg-[#0d1117] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#DCC38B]">
@@ -251,7 +264,7 @@
         </div>
 
         {{-- Sections Navigator Tab (Drag & Drop Reorderable) --}}
-        <div id="lpanel-sections" class="hidden flex-1 overflow-y-auto studio-scroll p-3 space-y-1.5"
+        <div id="lpanel-sections" class="flex-1 overflow-y-auto studio-scroll p-3 space-y-1.5"
              ondragover="event.preventDefault()" ondrop="onDropSectionEnd(event)"></div>
 
         {{-- History Tab --}}
@@ -422,11 +435,59 @@ function filterWidgets(q) {
     });
 }
 
-function selectSection(idx) {
+function selectSection(idx, scrollPreview = true) {
     activeIndex = idx;
     renderSectionsNav();
     renderInspector();
     updateFloatingBar();
+    if (scrollPreview && idx >= 0 && idx < sections.length) {
+        const frame = document.getElementById('preview-frame');
+        try {
+            const doc = frame?.contentDocument;
+            const sid = sections[idx].id;
+            const target = sid && doc ? doc.querySelector(`[data-section-id="${CSS.escape(sid)}"]`) : null;
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                highlightPreviewSection(doc, sid);
+            }
+        } catch (e) {}
+    }
+}
+
+function highlightPreviewSection(doc, activeId) {
+    if (!doc) return;
+    doc.querySelectorAll('[data-section-id]').forEach(el => {
+        el.style.outline = (activeId && el.dataset.sectionId === activeId) ? '2px dashed #DCC38B' : '';
+        el.style.outlineOffset = (activeId && el.dataset.sectionId === activeId) ? '-4px' : '';
+    });
+}
+
+function wirePreviewClickToSelect() {
+    const frame = document.getElementById('preview-frame');
+    if (!frame) return;
+    try {
+        const doc = frame.contentDocument;
+        if (!doc || doc.__rdhBuilderWired) return;
+        doc.__rdhBuilderWired = true;
+        doc.querySelectorAll('[data-section-id]').forEach(el => {
+            el.style.cursor = 'pointer';
+        });
+        doc.addEventListener('click', (e) => {
+            const anchor = e.target.closest('a');
+            if (anchor) e.preventDefault();
+            const secEl = e.target.closest('[data-section-id]');
+            if (!secEl) return;
+            const sid = secEl.dataset.sectionId;
+            const foundIdx = sections.findIndex(s => s.id === sid);
+            if (foundIdx !== -1) {
+                selectSection(foundIdx, false);
+                highlightPreviewSection(doc, sid);
+            }
+        }, true);
+        if (activeIndex >= 0 && sections[activeIndex]) {
+            highlightPreviewSection(doc, sections[activeIndex].id);
+        }
+    } catch (e) {}
 }
 
 function buildSectionTemplate(type) {
@@ -649,6 +710,7 @@ async function refreshLivePreview() {
         pendingScrollToBottom = false;
 
         frame.onload = () => {
+            wirePreviewClickToSelect();
             try {
                 if (scrollBottom) {
                     const docH = frame.contentDocument?.body?.scrollHeight || 0;
@@ -778,6 +840,7 @@ function renderContentFields(idx, sec) {
     const t = sec.type;
     if (t === 'home_hero') {
         return [
+            fieldInput(idx, 'eyebrow', 'Eyebrow Label'),
             fieldInput(idx, 'heading', 'Main Title'),
             fieldInput(idx, 'subtitle', 'Italic Subtitle'),
             fieldInput(idx, 'tagline', 'Uppercase Tagline'),
@@ -1195,6 +1258,7 @@ function renderAll(skipPreview = false) {
     }
 }
 
+document.getElementById('preview-frame')?.addEventListener('load', wirePreviewClickToSelect);
 renderAll(true);
 </script>
 </body>

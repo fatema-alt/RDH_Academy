@@ -104,6 +104,28 @@ class AdminContentController extends Controller
             }
         }
 
+        if ($request->filled('hero_title') || $request->filled('hero_subtitle')) {
+            $builder = app(\App\Services\LandingPageBuilderService::class);
+            $homeSections = $builder->getSectionsForPage('home');
+            $updated = false;
+            foreach ($homeSections as &$sec) {
+                if (($sec['type'] ?? '') === 'home_hero') {
+                    if ($request->filled('hero_title')) {
+                        $sec['heading'] = (string) $request->input('hero_title');
+                        $updated = true;
+                    }
+                    if ($request->filled('hero_subtitle')) {
+                        $sec['subtitle'] = (string) $request->input('hero_subtitle');
+                        $updated = true;
+                    }
+                }
+            }
+            unset($sec);
+            if ($updated) {
+                $builder->saveSectionsForPage('home', $homeSections);
+            }
+        }
+
         if ($request->boolean('remove_notification_sound')) {
             $oldPath = Setting::getValue('notification_sound_path');
             if ($oldPath && Storage::disk('public')->exists($oldPath)) {
