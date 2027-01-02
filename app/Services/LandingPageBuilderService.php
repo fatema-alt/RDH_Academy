@@ -137,7 +137,7 @@ class LandingPageBuilderService
                 'heading' => 'RDH ACADEMY',
                 'subtitle' => 'Where talent becomes a timeless craft',
                 'tagline' => 'Makeup · Hair · Bridal · Mirpur, Dhaka',
-                'image' => '/images/hero-salon.jpg',
+                'image' => '/images/hero-founder.jpg',
                 'primary_cta_text' => 'View Courses',
                 'primary_cta_url' => '#courses',
                 'secondary_cta_text' => 'Free Session',

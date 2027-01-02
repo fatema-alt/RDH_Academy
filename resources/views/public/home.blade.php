@@ -10,7 +10,7 @@
     $contactAddress = \App\Models\Setting::getValue('contact_address', 'বাসা-২৬, রোড-০২, ব্লক-ডি, মিরপুর-৬, ঢাকা');
     $sectionsToRender = $pageSections ?? app(\App\Services\LandingPageBuilderService::class)->homeDefaultSections();
     $heroSection = collect($sectionsToRender)->firstWhere('type', 'home_hero');
-    $heroImageUrl = asset(ltrim($heroSection['image'] ?? '/images/hero-salon.jpg', '/'));
+    $heroImageUrl = asset(ltrim($heroSection['image'] ?? '/images/hero-founder.jpg', '/'));
 
     $testimonialPayload = $testimonials->map(fn ($t) => [
         'quote' => '“' . $t->quote . '”',
@@ -51,53 +51,55 @@
     @endif
 
     @if($sec['type'] === 'home_hero')
-        <header class="relative overflow-hidden pt-20 pb-24 sm:pt-32 sm:pb-44 text-center bg-[#2B2118]">
-            <img src="{{ asset(ltrim($sec['image'] ?? '/images/hero-salon.jpg', '/')) }}"
+        <header class="relative overflow-hidden pt-20 pb-24 sm:pt-28 sm:pb-40 text-center lg:text-left bg-[#1A130D]">
+            <img src="{{ asset(ltrim($sec['image'] ?? '/images/hero-founder.jpg', '/')) }}"
                  alt="{{ $sec['heading'] ?? 'RDH Academy of Beautification Studio' }}"
                  fetchpriority="high"
                  loading="eager"
                  decoding="async"
-                 class="rdh-hero-kenburns absolute inset-0 w-full h-full object-cover object-center">
-            <div class="absolute inset-0 bg-gradient-to-b from-[#2B2118]/75 via-[#2B2118]/50 to-[#2B2118]/90"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(25,17,11,0.55)_0%,rgba(25,17,11,0)_72%)] pointer-events-none"></div>
+                 class="rdh-hero-kenburns absolute inset-0 w-full h-full object-cover object-[78%_15%] lg:object-right">
+            <div class="absolute inset-0 bg-gradient-to-b from-[#1A130D]/75 via-[#1A130D]/55 to-[#1A130D]/90 lg:bg-gradient-to-r lg:from-[#1A130D]/90 lg:via-[#1A130D]/55 lg:to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#2B2118]/85 via-transparent to-[#2B2118]/30 pointer-events-none"></div>
             <div class="hidden sm:block absolute inset-5 md:inset-8 border border-[#DCC38B]/20 pointer-events-none"></div>
 
             <div class="max-w-6xl mx-auto px-6 relative z-10">
-                <div class="rdh-hero-stagger inline-flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4" style="--rdh-delay: 0ms;">
-                    <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60"></span>
-                    <span class="text-[10px] sm:text-[11px] font-medium tracking-[0.26em] uppercase text-[#DCC38B]">
-                        {{ __('Certified Beauty & Makeup Academy') }}
-                    </span>
-                    <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60"></span>
-                </div>
+                <div class="max-w-2xl mx-auto lg:mx-0">
+                    <div class="rdh-hero-stagger inline-flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4" style="--rdh-delay: 0ms;">
+                        <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60"></span>
+                        <span class="text-[10px] sm:text-[11px] font-medium tracking-[0.26em] uppercase text-[#DCC38B]">
+                            {{ __('Certified Beauty & Makeup Academy') }}
+                        </span>
+                        <span class="w-8 sm:w-12 h-px bg-[#DCC38B]/60 lg:hidden"></span>
+                    </div>
 
-                <h1 class="font-editorial rdh-hero-stagger rdh-gold-text font-serif font-semibold text-[clamp(42px,10.5vw,124px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
-                    style="--rdh-delay: 100ms;">
-                    {{ $sec['heading'] ?? 'RDH ACADEMY' }}
-                </h1>
-                @if(!empty($sec['subtitle']))
-                    <p class="rdh-hero-stagger font-serif italic text-[clamp(18px,2.5vw,30px)] text-[#FBF7F0] mt-1 mb-2 drop-shadow-xs"
-                       style="--rdh-delay: 200ms;">
-                        {{ __($sec['subtitle']) }}
-                    </p>
-                @endif
-                @if(!empty($sec['tagline']))
-                    <p class="rdh-hero-stagger text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#E3D2B4] mb-8 sm:mb-10"
-                       style="--rdh-delay: 280ms;">
-                        {{ __($sec['tagline']) }}
-                    </p>
-                @endif
+                    <h1 class="font-editorial rdh-hero-stagger rdh-gold-text font-serif font-semibold text-[clamp(40px,8vw,96px)] leading-[1.02] tracking-[0.05em] pb-2 drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
+                        style="--rdh-delay: 100ms;">
+                        {{ $sec['heading'] ?? 'RDH ACADEMY' }}
+                    </h1>
+                    @if(!empty($sec['subtitle']))
+                        <p class="rdh-hero-stagger font-serif italic text-[clamp(18px,2.3vw,28px)] text-[#FBF7F0] mt-1 mb-2 drop-shadow-xs"
+                           style="--rdh-delay: 200ms;">
+                            {{ __($sec['subtitle']) }}
+                        </p>
+                    @endif
+                    @if(!empty($sec['tagline']))
+                        <p class="rdh-hero-stagger text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#E3D2B4] mb-8 sm:mb-10"
+                           style="--rdh-delay: 280ms;">
+                            {{ __($sec['tagline']) }}
+                        </p>
+                    @endif
 
-                <div class="rdh-hero-stagger flex flex-wrap items-center justify-center gap-3.5" style="--rdh-delay: 360ms;">
-                    @if(!empty($sec['primary_cta_text']))
-                        <a href="{{ $sec['primary_cta_url'] ?? '#courses' }}" class="rdh-btn-gold">{{ __($sec['primary_cta_text']) }}</a>
-                    @endif
-                    @if(!empty($sec['secondary_cta_text']))
-                        <a href="{{ $sec['secondary_cta_url'] ?? route('free-session.show') }}"
-                           class="inline-flex items-center justify-center px-7 py-3 bg-white/5 backdrop-blur-[2px] text-[#FBF7F0] border border-[#FBF7F0]/75 font-sans text-xs font-medium tracking-[0.16em] uppercase hover:bg-[#FBF7F0] hover:text-[#2B2118] transition duration-200">
-                            {{ __($sec['secondary_cta_text']) }}
-                        </a>
-                    @endif
+                    <div class="rdh-hero-stagger flex flex-wrap items-center justify-center lg:justify-start gap-3.5" style="--rdh-delay: 360ms;">
+                        @if(!empty($sec['primary_cta_text']))
+                            <a href="{{ $sec['primary_cta_url'] ?? '#courses' }}" class="rdh-btn-gold">{{ __($sec['primary_cta_text']) }}</a>
+                        @endif
+                        @if(!empty($sec['secondary_cta_text']))
+                            <a href="{{ $sec['secondary_cta_url'] ?? route('free-session.show') }}"
+                               class="inline-flex items-center justify-center px-7 py-3 bg-white/5 backdrop-blur-[2px] text-[#FBF7F0] border border-[#FBF7F0]/75 font-sans text-xs font-medium tracking-[0.16em] uppercase hover:bg-[#FBF7F0] hover:text-[#2B2118] transition duration-200">
+                                {{ __($sec['secondary_cta_text']) }}
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
 
